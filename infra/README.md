@@ -55,9 +55,11 @@ les journaux de l'application. `Usage` et `AzureActivity` gardent leur minimum A
 90 jours. Les ressources Application Insights workspace-based utilisent ces réglages de
 table du LAW ; le champ de rétention des composants Application Insights n'est pas défini.
 
-Cette politique contrôle la durée de conservation, pas le volume ingéré ni son coût.
-Après une réduction de rétention totale, Azure attend 30 jours avant de purger les données
-plus anciennes.
+Cette politique contrôle la durée de conservation, mais ne réduit pas le volume ni le coût
+d'ingestion. Pour novembre 2026, aucun coût de rétention n'apparaissait dans Cost
+Management ; les économies d'ingestion passent donc par la réduction du volume envoyé au
+LAW. Après une réduction de rétention totale, Azure attend 30 jours avant de purger les
+données plus anciennes.
 
 ## Inventaire historique des ressources West Europe
 
