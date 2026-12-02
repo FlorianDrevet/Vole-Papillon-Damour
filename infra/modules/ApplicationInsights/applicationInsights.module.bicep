@@ -22,9 +22,6 @@ param logAnalyticsWorkspaceId string
 @maxValue(100)
 param samplingPercentage int = 100
 
-@description('Number of days to retain data')
-param retentionInDays int = 90
-
 @description('Whether IP masking is disabled')
 param disableIpMasking bool = false
 
@@ -50,7 +47,6 @@ resource applicationInsights 'Microsoft.Insights/components@2020-02-02' = {
     Application_Type: 'web'
     WorkspaceResourceId: logAnalyticsWorkspaceId
     SamplingPercentage: samplingPercentage
-    RetentionInDays: retentionInDays
     DisableIpMasking: disableIpMasking
     DisableLocalAuth: disableLocalAuth
     IngestionMode: ingestionMode

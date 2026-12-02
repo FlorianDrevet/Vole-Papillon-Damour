@@ -1166,9 +1166,11 @@ Le workspace `PerGB2018` refuse une rétention par défaut de 7 jours (`InvalidP
 et reste à 30 jours. Les 14 tables Analytics applicatives et Container Apps qui reçoivent
 des logs sont réglées individuellement à 7 jours de rétention interactive et totale.
 `Usage` et `AzureActivity` imposent 90 jours minimum. La suppression des données plus
-anciennes attend la période de sécurité Azure de 30 jours. Les valeurs table-par-table
-ne sont pas encore exprimées dans l'IaC ; vérifier le comportement au prochain
-`Infra - deploy`.
+anciennes attend la période de sécurité Azure de 30 jours. La liste et la rétention des
+tables sont maintenant déclarées dans `infra/modules/LogAnalyticsWorkspace/`; le champ de
+rétention obsolète des composants Application Insights workspace-based a été retiré.
+Aucun déploiement IaC n'a encore été lancé avec ces changements ; après fusion, exécuter
+`Infra - deploy` en mode `what-if`, puis `deploy` après revue.
 
 ### Compteur de l’accueil Catalog — 2026-10-22
 
@@ -2658,8 +2660,9 @@ dans Azure sans être déductible du dépôt.
 Au 2026-12-02, le LAW `vpd-law-dev-fc` conserve 30 jours par défaut ; 14 tables Analytics
 applicatives/Container Apps sont individuellement configurées à 7 jours interactifs et
 7 jours totaux. `Usage` et `AzureActivity` restent à 90 jours, minimum Azure. L'essai de
-mise à 7 jours au niveau workspace a été rejeté par les limites du SKU. Pas de modification
-de code ni de déploiement dans cette session ; les réglages table-par-table sont manuels.
+mise à 7 jours au niveau workspace a été rejeté par les limites du SKU. La PR #429 déclare
+les réglages table-par-table dans Bicep ; ils n'ont pas encore été redéployés. Aucun autre
+changement Azure n'a été fait dans cette session.
 
 Au 2026-11-22, l’utilisateur confirme la fusion et le déploiement de la PR #419. La
 correction page dédiée/réimpression est uniquement dans le dépôt : aucun service, compte
