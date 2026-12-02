@@ -46,6 +46,21 @@ l'identite CI fournie. Les variables GitHub de depot sont `ACR_NAME`,
 Déploiement de l'environnement `development` : un Container App Environment
 hébergeant les six applications, chacune avec son Application Insights.
 
+### Rétention Log Analytics
+
+Le workspace conserve une rétention par défaut de 30 jours, compatible avec son SKU
+`PerGB2018`. Le module `LogAnalyticsWorkspace` fixe à 7 jours la rétention interactive
+et totale des 14 tables Analytics Application Insights et Container Apps qui reçoivent
+les journaux de l'application. `Usage` et `AzureActivity` gardent leur minimum Azure de
+90 jours. Les ressources Application Insights workspace-based utilisent ces réglages de
+table du LAW ; le champ de rétention des composants Application Insights n'est pas défini.
+
+Cette politique contrôle la durée de conservation, mais ne réduit pas le volume ni le coût
+d'ingestion. Pour novembre 2026, aucun coût de rétention n'apparaissait dans Cost
+Management ; les économies d'ingestion passent donc par la réduction du volume envoyé au
+LAW. Après une réduction de rétention totale, Azure attend 30 jours avant de purger les
+données plus anciennes.
+
 ## Inventaire historique des ressources West Europe
 
 Le tableau conserve les noms de l'ancienne pile pour référence. Les apps,
