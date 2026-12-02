@@ -1144,6 +1144,32 @@ les résumés de fonctions, les succès d’exécution, les avertissements et le
 les résumés et erreurs puis comparer l’ingestion `ContainerAppConsoleLogs`. Aucun
 changement Azure ni déploiement effectué.
 
+### Coût Azure Monitor et rétention LAW — 2026-12-02
+
+Relevé Azure en lecture seule après le déploiement Worker du 30 octobre (run
+[41041069071](https://github.com/FlorianDrevet/Vole-Papillon-Damour/actions/runs/41041069071)).
+Du 1er novembre au 1er décembre, la table `Usage` comptabilise 12,876 Go Analytics
+facturables : `AppMetrics` 5,278 Go (41 %), `AppDependencies` 2,953 Go (23 %),
+`ContainerAppConsoleLogs` 1,840 Go (14 %) et `AppRequests` 1,357 Go (11 %). Cost
+Management ActualCost attribue 30,75 € HT de novembre au seul compteur
+`Analytics Logs Data Ingestion` du LAW ; aucun compteur de rétention n'apparaît.
+
+Dans `AppMetrics`, l'API produit 2,380 Go de `http.client.open_connections` et 0,827 Go
+de `http.client.active_requests` (3,207 Go, 25 % de l'ingestion totale). Dans
+`AppDependencies`, 2,653 Go et 3,167 millions d'événements viennent des dépendances SQL
+de l'API. Les métriques ne sont pas réduites par l'échantillonnage OpenTelemetry ; une
+vue `AddView(..., MetricStreamConfiguration.Drop)` sur les deux instruments est une
+piste mesurée (~7,7 €/mois au prorata du coût Cost Management de novembre), pas appliquée.
+Le sampling des traces API/Worker reste à 100 % selon `11-observabilite.md`.
+
+Le workspace `PerGB2018` refuse une rétention par défaut de 7 jours (`InvalidParameter`)
+et reste à 30 jours. Les 14 tables Analytics applicatives et Container Apps qui reçoivent
+des logs sont réglées individuellement à 7 jours de rétention interactive et totale.
+`Usage` et `AzureActivity` imposent 90 jours minimum. La suppression des données plus
+anciennes attend la période de sécurité Azure de 30 jours. Les valeurs table-par-table
+ne sont pas encore exprimées dans l'IaC ; vérifier le comportement au prochain
+`Infra - deploy`.
+
 ### Compteur de l’accueil Catalog — 2026-10-22
 
 Dans le worktree `VPD-catalog-home-book-count-20261022`, le compteur sous la recherche compte tous les titres publics du catalogue, y compris ceux sans stock disponible. Le chargement des huit nouveautés disponibles reste séparé. Les réponses incohérentes entre `totalCount` et `hasMore` ne sont pas présentées comme un total exact.
@@ -2628,6 +2654,12 @@ DKIM. La réputation du domaine d'envoi reste à construire et le cycle d'e-mail
 
 **La section qui justifie ce fichier.** Tout ce qui a été fait à la main, ou qui existe
 dans Azure sans être déductible du dépôt.
+
+Au 2026-12-02, le LAW `vpd-law-dev-fc` conserve 30 jours par défaut ; 14 tables Analytics
+applicatives/Container Apps sont individuellement configurées à 7 jours interactifs et
+7 jours totaux. `Usage` et `AzureActivity` restent à 90 jours, minimum Azure. L'essai de
+mise à 7 jours au niveau workspace a été rejeté par les limites du SKU. Pas de modification
+de code ni de déploiement dans cette session ; les réglages table-par-table sont manuels.
 
 Au 2026-11-22, l’utilisateur confirme la fusion et le déploiement de la PR #419. La
 correction page dédiée/réimpression est uniquement dans le dépôt : aucun service, compte
