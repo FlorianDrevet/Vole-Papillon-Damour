@@ -1167,10 +1167,25 @@ et reste à 30 jours. Les 14 tables Analytics applicatives et Container Apps qui
 des logs sont réglées individuellement à 7 jours de rétention interactive et totale.
 `Usage` et `AzureActivity` imposent 90 jours minimum. La suppression des données plus
 anciennes attend la période de sécurité Azure de 30 jours. La liste et la rétention des
-tables sont maintenant déclarées dans `infra/modules/LogAnalyticsWorkspace/`; le champ de
-rétention obsolète des composants Application Insights workspace-based a été retiré.
-Aucun déploiement IaC n'a encore été lancé avec ces changements ; après fusion, exécuter
-`Infra - deploy` en mode `what-if`, puis `deploy` après revue.
+tables sont déclarées dans `infra/modules/LogAnalyticsWorkspace/`; le champ de rétention
+obsolète des composants Application Insights workspace-based a été retiré. La
+[PR #429](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/429) a été fusionnée,
+puis le what-if ([run 46918160677](https://github.com/FlorianDrevet/Vole-Papillon-Damour/actions/runs/46918160677))
+et le déploiement `Infra - deploy`
+([run 46919536366](https://github.com/FlorianDrevet/Vole-Papillon-Damour/actions/runs/46919536366))
+ont réussi le 2026-12-02. La vérification Azure confirme 7/7 jours sur les 14 tables,
+90/90 jours sur `Usage` et `AzureActivity`, et 30 jours par défaut sur le workspace.
+
+Cette réduction à 7 jours ne réduit pas la facture : 31 jours de rétention Analytics sont
+inclus dans le prix d’ingestion et Azure attend 30 jours avant de supprimer les données
+après une baisse de rétention totale
+([documentation Microsoft](https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-retention-configure)).
+Le principal levier reste donc l’ingestion : en novembre, Cost Management comptabilisait
+30,75 € HT sur le compteur d’ingestion du LAW ; `AppMetrics` représentait 41 % du volume,
+`AppDependencies` 23 %, `ContainerAppConsoleLogs` 14 % et `AppRequests` 11 %. Une réduction
+mesurée des métriques `http.client.open_connections` et `http.client.active_requests`
+reste une piste estimée à ~7,7 €/mois, non appliquée car elle retirerait ces métriques de
+l’observabilité.
 
 ### Compteur de l’accueil Catalog — 2026-10-22
 
@@ -2660,9 +2675,14 @@ dans Azure sans être déductible du dépôt.
 Au 2026-12-02, le LAW `vpd-law-dev-fc` conserve 30 jours par défaut ; 14 tables Analytics
 applicatives/Container Apps sont individuellement configurées à 7 jours interactifs et
 7 jours totaux. `Usage` et `AzureActivity` restent à 90 jours, minimum Azure. L'essai de
-mise à 7 jours au niveau workspace a été rejeté par les limites du SKU. La PR #429 déclare
-les réglages table-par-table dans Bicep ; ils n'ont pas encore été redéployés. Aucun autre
-changement Azure n'a été fait dans cette session.
+mise à 7 jours au niveau workspace a été rejeté par les limites du SKU. La PR #429 est
+fusionnée et le workflow `Infra - deploy` run 46919536366 a réussi après le what-if
+46918160677 ; la vérification Azure directe confirme les rétentions ci-dessus. Le paramètre
+`recommendations_enabled=true` a conservé l'état actif déjà présent. La baisse de rétention
+ne réduit pas le coût, car 31 jours Analytics sont inclus dans le tarif d'ingestion ; voir
+la [documentation Microsoft](https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-retention-configure).
+Le déploiement a aussi réappliqué la configuration de l'infrastructure DEV ; aucun workflow
+de déploiement applicatif distinct n'était nécessaire pour cette PR.
 
 Au 2026-11-22, l’utilisateur confirme la fusion et le déploiement de la PR #419. La
 correction page dédiée/réimpression est uniquement dans le dépôt : aucun service, compte
