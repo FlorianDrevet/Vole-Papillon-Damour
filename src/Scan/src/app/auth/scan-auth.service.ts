@@ -7,7 +7,7 @@ import {
   InteractionRequiredAuthError,
   InteractionStatus,
 } from '@azure/msal-browser';
-import {BehaviorSubject, defer, Observable, timeout} from 'rxjs';
+import {BehaviorSubject, defer, Observable, TimeoutError, timeout} from 'rxjs';
 import {filter} from 'rxjs/operators';
 
 import {loginRequest} from './msal-config';
@@ -79,6 +79,7 @@ export class ScanAuthService {
   private accountPublicationPending = true;
   private interactionStatus: InteractionStatus = InteractionStatus.Startup;
   private degradedRetryTimer: ReturnType<typeof setTimeout> | null = null;
+  private pendingReauthenticationAccount: AccountInfo | null = null;
 
   readonly account$ = this.accountSubject.asObservable();
   readonly authState$ = this.authStateSubject.asObservable();
@@ -95,6 +96,10 @@ export class ScanAuthService {
       if (status === InteractionStatus.None && this.accountPublicationPending) {
         this.accountPublicationPending = false;
         this.publishCachedAccount();
+      }
+
+      if (status === InteractionStatus.None) {
+        this.resumePendingReauthentication();
       }
     });
 
@@ -234,6 +239,7 @@ export class ScanAuthService {
     this.clearDegradedRetry();
 
     if (account === null) {
+      this.pendingReauthenticationAccount = null;
       this.accountSubject.next(null);
       this.authStateSubject.next({
         status: 'unauthenticated',
@@ -245,10 +251,20 @@ export class ScanAuthService {
     }
 
     this.accountSubject.next(account);
+    if (
+      this.pendingReauthenticationAccount !== null &&
+      this.pendingReauthenticationAccount.homeAccountId !== account.homeAccountId
+    ) {
+      this.pendingReauthenticationAccount = null;
+    }
+    const cachedRoles = this.getLocalAuthorizationRoles(account);
+    const restoredRoles = cachedRoles !== null && hasScanRole(cachedRoles)
+      ? cachedRoles
+      : null;
     this.authStateSubject.next({
-      status: 'checking',
+      status: restoredRoles !== null ? 'degraded' : 'checking',
       account,
-      roles: [],
+      roles: restoredRoles ?? [],
       requiredRole: SCAN_REQUIRED_ROLE,
     });
 
@@ -261,6 +277,7 @@ export class ScanAuthService {
           return;
         }
 
+        this.pendingReauthenticationAccount = null;
         const roles = readRoles(result.accessToken);
         const status: ScanAuthStatus = hasScanRole(roles) ? 'authorized' : 'unauthorized';
 
@@ -308,6 +325,18 @@ export class ScanAuthService {
 
     const roles = this.getLocalAuthorizationRoles(account);
     if (!roles || !hasScanRole(roles)) {
+      if (needsTopLevelSignIn && this.deferReauthentication(account)) {
+        this.authorizationCheck += 1;
+        this.accountSubject.next(account);
+        this.authStateSubject.next({
+          status: 'unauthenticated',
+          account,
+          roles: [],
+          requiredRole: SCAN_REQUIRED_ROLE,
+        });
+        return;
+      }
+
       this.publishAccount(null);
       return;
     }
@@ -327,9 +356,43 @@ export class ScanAuthService {
     // else (network hiccup, momentary MSAL/iframe issue) is worth retrying
     // silently so the banner clears on its own, the way it does after a
     // manual logout/login round-trip.
-    if (!needsTopLevelSignIn) {
+    if (needsTopLevelSignIn) {
+      this.deferReauthentication(account);
+    } else {
       this.scheduleDegradedRetry(account, 1);
     }
+  }
+
+  private deferReauthentication(account: AccountInfo): boolean {
+    if (
+      typeof window === 'undefined' ||
+      (typeof navigator !== 'undefined' && navigator.onLine === false) ||
+      this.interactionStatus === InteractionStatus.None ||
+      this.hasRecentReauthenticationAttempt()
+    ) {
+      return false;
+    }
+
+    this.pendingReauthenticationAccount = account;
+    return true;
+  }
+
+  private resumePendingReauthentication(): void {
+    const account = this.pendingReauthenticationAccount;
+    if (!account) {
+      return;
+    }
+
+    this.pendingReauthenticationAccount = null;
+    const current = this.authStateSubject.value;
+    const canResume = current.status === 'degraded'
+      || (current.status === 'unauthenticated'
+        && current.account?.homeAccountId === account.homeAccountId);
+    if (!canResume || this.accountSubject.value?.homeAccountId !== account.homeAccountId) {
+      return;
+    }
+
+    this.tryReauthenticate(account);
   }
 
   private scheduleDegradedRetry(account: AccountInfo, attempt: number): void {
@@ -377,6 +440,7 @@ export class ScanAuthService {
           return;
         }
 
+        this.pendingReauthenticationAccount = null;
         const roles = readRoles(result.accessToken);
         const status: ScanAuthStatus = hasScanRole(roles) ? 'authorized' : 'unauthorized';
 
@@ -400,7 +464,9 @@ export class ScanAuthService {
         }
 
         if (requiresTopLevelSignIn(error)) {
-          this.tryReauthenticate(account);
+          if (!this.tryReauthenticate(account)) {
+            this.deferReauthentication(account);
+          }
           return;
         }
 
@@ -427,6 +493,7 @@ export class ScanAuthService {
 
     this.clearDegradedRetry();
     this.authorizationCheck += 1;
+    this.pendingReauthenticationAccount = null;
     this.rememberReauthenticationAttempt();
     this.accountSubject.next(account);
     this.authStateSubject.next({
@@ -554,7 +621,7 @@ function hasRole(roles: readonly string[], expectedRole: string): boolean {
 }
 
 function requiresTopLevelSignIn(error: unknown): boolean {
-  if (error instanceof InteractionRequiredAuthError) {
+  if (error instanceof InteractionRequiredAuthError || error instanceof TimeoutError) {
     return true;
   }
 

@@ -24,6 +24,7 @@
 - Never bootstrap the BackOffice Angular root inside an MSAL hidden iframe: the root URL doubles as silent redirect URI and could start a second router/MSAL flow before Axios reaches the API.
 - Catalog and Scan use the same active-account rule and should request `prompt: 'select_account'` when several accounts are cached with none active. Interaction-required errors can cross bundled module boundaries; classify by MSAL error codes as well as class identity.
 - Scan uses the tenant-scoped CIAM authority; its MSAL interceptor must protect `/scan/*` and `/rare-books/*`, including nested routes. Its role gate reads `roles` from an API-scoped token.
+- Scan restores locally cached authorized roles as `degraded` while silent token renewal continues. Online silent-token timeouts trigger top-level Entra reauthentication; when MSAL is busy, the redirect waits for `InteractionStatus.None`. Preserve the offline degraded path and 120-second redirect loop guard.
 - Production UI authentication remains Entra External ID. Local BackOffice Keycloak configuration belongs only in development environment/realm files.
 
 ## Configuration and commands
