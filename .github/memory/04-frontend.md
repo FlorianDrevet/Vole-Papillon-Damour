@@ -41,6 +41,7 @@
 
 ## Scan PWA
 
+- When a scanned ISBN belongs to a book with a related edition already at the exchange, show the orange « Autre édition déjà à la bourse aux livres » verdict at the top and keep the related edition details inside that banner. The ISBN reprint action is a compact printer icon aligned to the ISBN row; the local Scanner suite covers both layouts.
 - Reprinting a scanned ISBN prints one copy immediately when the shared label printer is connected; otherwise Scan opens the existing label preview so the volunteer can connect first. The printer settings, label preview, and Supvan diagnostic routes expose browser-history back navigation and fill the dynamic phone viewport with internal scrolling.
 - Cash ISBN lookup adds its line from the local catalog before bibliographic metadata resolves; an ISBN placeholder is used if the local title is missing, and online metadata enriches the line asynchronously. App Insights events scan_cash_lookup, scan_catalog_lookup, and scan_cash_metadata split local catalog, rare-book, and metadata timings without ISBN/account/volunteer identifiers. The events require the Scan deployment to become available.
 - Scan is an offline-first Angular PWA. Local decisions, catalog projection, session state, and cash sales are persisted in IndexedDB; final scan gestures and sales replay sequentially with client-generated idempotency IDs.
