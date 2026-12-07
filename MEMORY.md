@@ -36,6 +36,7 @@
 | `.github/memory/19-website-event-ssr.md` | Event SSR fix and separate 40-request/300-client evidence |
 | `.github/memory/20-scan-cash-offline-reliability.md` | Dated Scan sales/catalog telemetry, offline safeguards, physical-format triage and local E2E limitation |
 | `.github/memory/21-book-favorites.md` | Favorite declarations, suggestions, FairDigest, Catalog/Scan integration and rollout gates |
+| `.github/memory/22-archify-pr-review.md` | Archify PR diagram workflow and current .NET analysis boundary |
 | `.github/memory/changelog.md` | Dated memory changes from the last 60 days |
 | `.github/memory/dream-state.md` | Dream gate state and Graphify selection |
 
@@ -57,6 +58,7 @@
 14. Use `.agents/skills/book-data-reset/SKILL.md` for an explicitly requested deployed books reset; it preserves events/news and active identities.
 15. Use `.agents/skills/vpd-prod-backup/SKILL.md` for an explicitly requested local production backup.
 16. Check `NEXT.md` for current feature step and external-state follow-ups before deployment or data operations.
+17. For material cross-layer/API/schema/async changes, offer optional source-backed Archify PR views; ask before attaching. Native C# Code Analysis is not available in the installed Archify version; see `.github/memory/22-archify-pr-review.md`.
 
 ## Commands To Remember
 
