@@ -280,8 +280,9 @@
                 [class.verdict-card-too-many]="activeVerdictKey === 'TooMany'"
                 [class.verdict-card-wanted]="activeVerdictKey === 'Wanted' || activeVerdictKey === 'Selling'"
                 [class.verdict-card-rare]="activeVerdictKey === 'Rare'"
-                [class.verdict-card-first]="activeVerdictKey === 'FirstCopy'"
+                [class.verdict-card-first]="activeVerdictKey === 'FirstCopy' && !isFirstCopyWithOtherEdition"
                 [class.verdict-card-additional]="isAdditionalEdition"
+                [class.verdict-card-other-edition]="isFirstCopyWithOtherEdition"
                 [class.verdict-card-repeat]="isImmediateRepeatScan">
                 <div class="verdict-main">
                   <div class="verdict-icon" [ngSwitch]="activeVerdictKey" aria-hidden="true">
@@ -313,6 +314,22 @@
                     <p>{{ verdictSummary }}</p>
                   </div>
                 </div>
+                <aside
+                  *ngIf="activeVerdict?.otherEditions?.length"
+                  class="other-editions"
+                  aria-label="Autre édition déjà à la bourse"
+                  data-testid="other-editions">
+                  <h3 *ngIf="!isFirstCopyWithOtherEdition">Autre édition déjà à la bourse</h3>
+                  <ul>
+                    <li *ngFor="let edition of activeVerdict?.otherEditions">
+                      <div class="other-edition-row">
+                        <span>{{ edition.publisher || 'Édition inconnue' }} · {{ edition.publicationYear ?? '—' }}</span>
+                        <strong>{{ edition.quantity }} exemplaire{{ edition.quantity > 1 ? 's' : '' }}</strong>
+                      </div>
+                      <p *ngIf="!edition.strong">Même titre et même auteur — à vérifier</p>
+                    </li>
+                  </ul>
+                </aside>
                 <div
                   *ngIf="newFormatNotice as newFormat"
                   class="new-format-indicator"
@@ -325,20 +342,6 @@
                 </div>
                 <p *ngIf="!isOnline" class="verdict-freshness" data-zone="E10-fraicheur">{{ offlineFreshnessLabel }}</p>
               </article>
-
-              <div *ngIf="canReprintIsbnLabel" class="reprint-isbn" style="padding: 0 22px 12px;">
-                <button
-                  type="button"
-                  data-zone="E4-bouton-reimprimer-isbn"
-                  [disabled]="labelPrintBusy"
-                  style="min-height: 44px; padding: 0 16px; border: 1px solid #0c6ea6; border-radius: 999px; background: #ffffff; color: #0c6ea6; font-weight: 600; font-size: 14px;"
-                  (click)="reprintIsbnLabel()">
-                  {{ labelPrintBusy ? 'Impression…' : 'Réimprimer l’étiquette ISBN' }}
-                </button>
-                <p *ngIf="labelPrintStatus" class="scan-feedback reprint-isbn-feedback" [class.reprint-isbn-feedback-error]="labelPrintStatusIsError" role="status" aria-live="polite">
-                  {{ labelPrintStatus }}
-                </p>
-              </div>
 
               <div *ngIf="activeFavoriteCount > 0" class="favorite-banner-wrap">
                 <div class="favorite-banner" data-zone="E10-bandeau-a-deja-plu" role="status">
@@ -452,26 +455,31 @@
                       {{ bookPhotoError }}
                     </p>
                   </div>
-                  <p class="book-isbn">ISBN {{ activeIsbn }}</p>
+                  <div class="book-isbn-row">
+                    <p class="book-isbn">ISBN {{ activeIsbn }}</p>
+                    <button
+                      *ngIf="canReprintIsbnLabel"
+                      type="button"
+                      class="reprint-isbn-button"
+                      data-zone="E4-bouton-reimprimer-isbn"
+                      [disabled]="labelPrintBusy"
+                      [attr.aria-label]="labelPrintBusy ? 'Impression de l’étiquette ISBN en cours' : 'Réimprimer l’étiquette ISBN'"
+                      [attr.aria-busy]="labelPrintBusy"
+                      [attr.title]="labelPrintBusy ? 'Impression en cours…' : 'Réimprimer l’étiquette ISBN'"
+                      (click)="reprintIsbnLabel()">
+                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M7 8V3h10v5"></path>
+                        <path d="M6 17H4V9h16v8h-2"></path>
+                        <path d="M7 14h10v7H7z"></path>
+                        <path d="M17 11h.01"></path>
+                      </svg>
+                    </button>
+                  </div>
+                  <p *ngIf="labelPrintStatus" class="scan-feedback reprint-isbn-feedback" [class.reprint-isbn-feedback-error]="labelPrintStatusIsError" role="status" aria-live="polite">
+                    {{ labelPrintStatus }}
+                  </p>
                 </div>
               </article>
-
-              <aside
-                *ngIf="activeVerdict?.otherEditions?.length"
-                class="other-editions"
-                aria-label="Autre édition déjà à la bourse"
-                data-testid="other-editions">
-                <h3>Autre édition déjà à la bourse</h3>
-                <ul>
-                  <li *ngFor="let edition of activeVerdict?.otherEditions">
-                    <div class="other-edition-row">
-                      <span>{{ edition.publisher || 'Édition inconnue' }} · {{ edition.publicationYear ?? '—' }}</span>
-                      <strong>{{ edition.quantity }} exemplaire{{ edition.quantity > 1 ? 's' : '' }}</strong>
-                    </div>
-                    <p *ngIf="!edition.strong">Même titre et même auteur — à vérifier</p>
-                  </li>
-                </ul>
-              </aside>
 
               <div class="book-facts">
                 <div><span>Disponibles</span><strong>{{ availableQuantity }}</strong></div>

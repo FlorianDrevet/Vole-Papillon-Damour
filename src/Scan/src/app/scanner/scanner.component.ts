@@ -713,6 +713,17 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
       verdict.totalKnownQuantity > 0;
   }
 
+  get hasOtherEditions(): boolean {
+    return (this.activeVerdict?.otherEditions.length ?? 0) > 0;
+  }
+
+  get isFirstCopyWithOtherEdition(): boolean {
+    return !this.isImmediateRepeatScan &&
+      this.activeVerdictKey === 'FirstCopy' &&
+      !this.isAdditionalEdition &&
+      this.hasOtherEditions;
+  }
+
   get newFormatNotice(): {scannedFormat: string; existingFormat: string} | null {
     const scannedFormat = this.activeBook?.physicalFormat?.trim()
       || this.metadata?.physicalFormat?.trim();
@@ -923,6 +934,10 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
       return 'Déjà scanné à l’instant';
     }
 
+    if (this.isFirstCopyWithOtherEdition) {
+      return 'Autre édition déjà à la bourse aux livres';
+    }
+
     switch (this.activeVerdictKey) {
       case 'ManualRequest':
         return 'À mettre de côté';
@@ -949,6 +964,12 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
 
     if (this.isImmediateRepeatScan) {
       return 'Ce livre a déjà été scanné à l’instant. Vérifiez le doublon avant de continuer.';
+    }
+
+    if (this.isFirstCopyWithOtherEdition) {
+      return verdict.otherEditions.some(edition => edition.strong)
+        ? 'Des exemplaires d’une autre édition de cette œuvre sont déjà référencés.'
+        : 'Une édition proche a été trouvée ; la correspondance reste à vérifier.';
     }
 
     switch (this.activeVerdictKey) {

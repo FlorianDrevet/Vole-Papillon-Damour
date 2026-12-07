@@ -1,7 +1,7 @@
 import {HttpErrorResponse} from '@angular/common/http';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
-import {ChangeDetectorRef, DestroyRef, signal, WritableSignal} from '@angular/core';
+import {ChangeDetectorRef, Component, DestroyRef, signal, WritableSignal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {Router} from '@angular/router';
 import {defer, of, Subject, throwError} from 'rxjs';
@@ -35,6 +35,13 @@ import {ScanRareCashService} from '../offline/scan-rare-cash.service';
 import {ScanPassageAssociationService, ScanPassageAssociationState} from '../offline/scan-passage-association.service';
 import {ScanConfirmationService} from '../scan-confirmation.service';
 import {ScanSessionSummaryService} from '../scan-session-summary.service';
+
+@Component({
+  selector: 'app-scan-update-control',
+  template: '',
+  standalone: false,
+})
+class ScanUpdateControlStubComponent {}
 
 describe('ScannerComponent', () => {
   let fixture: ComponentFixture<ScannerComponent>;
@@ -104,7 +111,7 @@ describe('ScannerComponent', () => {
     passageAssociation = associationDouble as unknown as ScanPassageAssociationService;
 
     await TestBed.configureTestingModule({
-      declarations: [ScannerComponent, ScanStatusBarComponent, ScanRecoveryComponent],
+      declarations: [ScannerComponent, ScanStatusBarComponent, ScanRecoveryComponent, ScanUpdateControlStubComponent],
       imports: [CommonModule, FormsModule, DesignSystemModule],
       providers: [
         {provide: Router, useValue: router},
@@ -230,6 +237,49 @@ describe('ScannerComponent', () => {
     expect(otherFixture.nativeElement.textContent).toContain('Édition inconnue');
     expect(otherFixture.nativeElement.textContent).toContain('Même titre et même auteur — à vérifier');
     otherFixture.destroy();
+  });
+
+  it('promotes a related edition into the first-copy verdict banner', () => {
+    const otherFixture = TestBed.createComponent(ScannerComponent);
+    const otherComponent = otherFixture.componentInstance;
+    const result = createLocalScanResult();
+    (result.verdict as unknown as {otherEditions: unknown[]}).otherEditions = [{
+      isbn13: '9782702159637',
+      publisher: 'Calmann-Lévy',
+      publicationYear: 2017,
+      quantity: 1,
+      strong: false,
+    }];
+    otherComponent.localScan = result;
+    otherFixture.detectChanges();
+
+    const banner = otherFixture.nativeElement.querySelector('.verdict-card');
+    expect(banner.classList).toContain('verdict-card-other-edition');
+    expect(banner.querySelector('#verdict-title')?.textContent).toContain('Autre édition déjà à la bourse aux livres');
+    expect(banner.textContent).toContain('Une édition proche a été trouvée ; la correspondance reste à vérifier.');
+    expect(banner.textContent).not.toContain('Ce titre n’est pas encore au catalogue');
+    expect(banner.querySelector('[data-testid="other-editions"]')).not.toBeNull();
+    expect(banner.textContent).toContain('Calmann-Lévy · 2017');
+    expect(banner.textContent).toContain('Même titre et même auteur — à vérifier');
+    expect(otherFixture.nativeElement.querySelector('.tri-result > [data-testid="other-editions"]')).toBeNull();
+    otherFixture.destroy();
+  });
+
+  it('places the compact label reprint action beside the ISBN', () => {
+    const printFixture = TestBed.createComponent(ScannerComponent);
+    const printComponent = printFixture.componentInstance;
+    const result = createLocalScanResult();
+    printComponent.localScan = result;
+    printComponent.isbnInput = result.entry.isbn13;
+    printFixture.detectChanges();
+
+    const button = printFixture.nativeElement.querySelector('[data-zone="E4-bouton-reimprimer-isbn"]');
+    expect(button.getAttribute('aria-label')).toBe('Réimprimer l’étiquette ISBN');
+    expect(button.querySelector('svg')).not.toBeNull();
+    expect(button.closest('.book-isbn-row')).not.toBeNull();
+    expect(getComputedStyle(button).position).toBe('absolute');
+    expect(printFixture.nativeElement.querySelector('.reprint-isbn')).toBeNull();
+    printFixture.destroy();
   });
 
   it('adds sibling editions when later metadata arrives without changing the recorded verdict', async () => {

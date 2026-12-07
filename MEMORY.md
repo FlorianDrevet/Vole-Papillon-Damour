@@ -18,7 +18,7 @@
 | `.github/memory/01-solution-overview.md` | Runtime scope and critical constraints |
 | `.github/memory/02-project-structure.md` | Folder map and ownership boundaries |
 | `.github/memory/03-domain-model.md` | CQRS, aggregates, Books and live Loto invariants |
-| `.github/memory/04-frontend.md` | Angular and MAUI surfaces, SSR, offline client rules |
+| `.github/memory/04-frontend.md` | Angular and MAUI surfaces, SSR, offline client rules, Scan edition verdict and ISBN reprint UI |
 | `.github/memory/05-data-and-storage.md` | SQL, Books persistence, blobs, storage and reset rules |
 | `.github/memory/06-agents-skills.md` | Agent routing and repository skills |
 | `.github/memory/07-code-graph.md` | Graphify workflow and current snapshot |
