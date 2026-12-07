@@ -55,6 +55,14 @@ public static partial class Errors
             code: "Book.InvalidSaleTimestamp",
             description: "The sale timestamp must be expressed in UTC.");
 
+        public static Error NoAvailableStockToDiscard() => Error.Conflict(
+            code: "Book.NoAvailableStockToDiscard",
+            description: "No available copy remains to discard.");
+
+        public static Error StockChangedDuringDiscard() => Error.Conflict(
+            code: "Book.StockChangedDuringDiscard",
+            description: "The stock changed during the discard. Refresh the book and try again.");
+
         public static Error ClientGestureAlreadyUsed(object clientGestureId) => Error.Conflict(
             code: "Book.ClientGestureAlreadyUsed",
             description: $"Client gesture identifier is already used: {clientGestureId}.");

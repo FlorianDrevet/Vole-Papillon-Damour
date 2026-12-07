@@ -1,5 +1,11 @@
 # 20 - Scan And Cash Offline Reliability
 
+## Discarding an available copy from book lookup — 2026-12-07
+
+- The `/recherche-livre` lookup page keeps label reprinting and adds a confirmed “Jeter un exemplaire” action for volunteers with the `Tri` role, only while available stock is positive. Each accepted action removes one copy and reports the resulting stock; it does not count as a sale.
+- `POST /scan/books/{isbn13}/discard` appends a `Discard` movement with quantity `-1`, decrements `Book.QuantityAvailable`, and leaves `SalesCount` unchanged. The movement type was appended to the byte-backed enum, so no migration is required. A client gesture ID and transaction make retries idempotent, including a concurrent winning request.
+- Scan production build and API build pass. The API build used installed SDK 11.0.100 because the repository-pinned 10.0.404 is unavailable; Scan reports its existing initial-bundle budget warning. Automated tests and authenticated responsive/printer review were not run. [PR #433](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/433) is open and unmerged; no deployment or Azure change was made.
+
 ## Internal-code favorite-count failure — 2026-11-22
 
 - App Insights recorded 91 distinct HTTP 500 responses from `GET /scan/catalog/delta`. The exception was `System.InvalidOperationException: Favorite count ISBNs must be valid ISBN-13 values.` Catalog delta started returning generated internal codes for books without an ISBN; the shared favorite-count reader treated every book code as an ISBN and attempted to parse it. A related-books lookup could also include internal codes sharing a WorkId with an ISBN book.

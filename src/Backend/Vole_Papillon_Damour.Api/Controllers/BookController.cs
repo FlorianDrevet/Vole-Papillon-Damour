@@ -15,6 +15,7 @@ using Vole_Papillon_Damour.Application.Common.Interfaces.Services;
 using Vole_Papillon_Damour.Application.Favorites.Commands.DeclareAnonymousFavorite;
 using Vole_Papillon_Damour.Application.Favorites.Commands.WithdrawAnonymousFavorite;
 using Vole_Papillon_Damour.Application.Books.Commands.RegisterSale;
+using Vole_Papillon_Damour.Application.Books.Commands.DiscardBookCopy;
 using Vole_Papillon_Damour.Application.Books.Commands.VoidSale;
 using Vole_Papillon_Damour.Application.Books.Commands.ScanBook;
 using Vole_Papillon_Damour.Application.Books.Commands.ScanSession;
@@ -558,6 +559,35 @@ public static class BookController
                     })
                 .WithName("RegisterBookSale")
                 .RequireAuthorization("Caisse");
+
+            endpoints.MapPost(
+                    "/scan/books/{isbn13}/discard",
+                    async (
+                        string isbn13,
+                        DiscardBookCopyRequest request,
+                        ClaimsPrincipal principal,
+                        IMediator mediator,
+                        CancellationToken cancellationToken) =>
+                    {
+                        if (!TryGetUserId(principal, out var volunteerId))
+                        {
+                            return Results.Unauthorized();
+                        }
+
+                        var result = await mediator.Send(
+                            new DiscardBookCopyCommand(isbn13, volunteerId, request.ClientGestureId),
+                            cancellationToken);
+
+                        return result.Match(
+                            discarded => Results.Ok(new DiscardBookCopyResponse(
+                                discarded.Isbn13,
+                                discarded.QuantityAvailable,
+                                discarded.MovementId,
+                                discarded.AlreadyProcessed)),
+                            error => error.Result());
+                    })
+                .WithName("DiscardBookCopyFromScan")
+                .RequireAuthorization("Tri");
 
             endpoints.MapPost(
                     "/scan/sales/{saleMovementId:guid}/void",

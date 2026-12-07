@@ -26,7 +26,7 @@
 
 - Member routes under `/catalog/me/*` derive identity from token claims, never a client-supplied member ID. They include selection, watchlist, alert preference, member card, purchase passage/history, and not-found reports. Legacy `PATCH /catalog/me/selection/{id}` returns 410; report creation accepts only an optional comment, no shelf location.
 - External bibliographic reference search is anonymous at `GET /catalog/reference/search`; edition-only and work-scope follow requests are typed and authenticated.
-- Scan uses `GET /scan/catalog/delta`, session open/scan/close routes, `POST /scan/sessions/{id}/scans/{gestureId}/remove`, `POST /scan/sales`, `POST /scan/sales/{saleMovementId}/void`, `GET /scan/manual-requests/candidate`, and `GET /scan/me/statistics`. Scan removal requires `Tri`; ordinary sale creation and voiding require `Caisse`. Both correction routes append ledger movements and use client gesture IDs for idempotent replay.
+- Scan uses `GET /scan/catalog/delta`, session open/scan/close routes, `POST /scan/sessions/{id}/scans/{gestureId}/remove`, `POST /scan/books/{isbn13}/discard`, `POST /scan/sales`, `POST /scan/sales/{saleMovementId}/void`, `GET /scan/manual-requests/candidate`, and `GET /scan/me/statistics`. Scan removal and book discard require `Tri`; ordinary sale creation and voiding require `Caisse`. Correction and discard routes append ledger movements and use client gesture IDs for idempotent replay. Discard reduces available stock by one without incrementing sales.
 - `GET /scan/me/statistics` derives the volunteer from `oid`; durations, reader links, and revenue-share values are estimates and must be presented as such.
 
 ## Books and account administration

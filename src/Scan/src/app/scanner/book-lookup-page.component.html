@@ -26,14 +26,14 @@
         placeholder="ISBN-10 ou ISBN-13"
         [ngModel]="isbn()"
         (ngModelChange)="onIsbnChanged($event)"
-        [disabled]="lookupState() === 'loading'">
+        [disabled]="lookupState() === 'loading' || discardBusy()">
 
       <div class="book-lookup-actions">
         <button
           type="button"
           class="book-lookup-scan"
           aria-label="Scanner un ISBN avec la caméra"
-          [disabled]="lookupState() === 'loading' || cameraStarting() || cameraActive()"
+          [disabled]="lookupState() === 'loading' || cameraStarting() || cameraActive() || discardBusy()"
           (click)="startCamera()">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
             <path d="M4 7.5h3l1.4-2h7.2l1.4 2h3v11H4z"></path>
@@ -44,7 +44,7 @@
         <button
           type="submit"
           class="book-lookup-submit"
-          [disabled]="lookupState() === 'loading' || !isbn().trim()">
+          [disabled]="lookupState() === 'loading' || discardBusy() || !isbn().trim()">
           {{ lookupState() === 'loading' ? 'Recherche…' : 'Rechercher' }}
         </button>
       </div>
@@ -124,7 +124,7 @@
       type="button"
       class="book-lookup-reprint"
       data-zone="book-lookup-reprint"
-      [disabled]="reprintBusy()"
+      [disabled]="reprintBusy() || discardBusy()"
       (click)="reprintLabel()">
       {{ reprintBusy() ? 'Impression…' : 'Réimprimer l’étiquette' }}
     </button>
@@ -135,6 +135,44 @@
       role="status"
       aria-live="polite">
       {{ reprintStatus() }}
+    </p>
+
+    <button
+      *ngIf="canDiscardBook && hasDiscardableCopy"
+      type="button"
+      class="book-lookup-reprint book-lookup-discard"
+      data-zone="book-lookup-discard"
+      [attr.aria-expanded]="discardConfirmationOpen()"
+      [attr.aria-controls]="discardConfirmationOpen() ? 'book-lookup-discard-confirmation' : null"
+      [disabled]="discardBusy()"
+      (click)="requestDiscard()">
+      Jeter un exemplaire
+    </button>
+    <section
+      *ngIf="discardConfirmationOpen()"
+      id="book-lookup-discard-confirmation"
+      class="book-lookup-message book-lookup-discard-confirmation"
+      aria-labelledby="book-lookup-discard-title">
+      <h2 id="book-lookup-discard-title">Confirmer le retrait</h2>
+      <p>
+        Retirer un exemplaire du stock de la bourse ? Il sera enregistré comme jeté et ne comptera pas comme vendu.
+      </p>
+      <div class="book-lookup-actions book-lookup-discard-actions">
+        <button type="button" class="book-lookup-scan" [disabled]="discardBusy()" (click)="cancelDiscard()">
+          Annuler
+        </button>
+        <button type="button" class="book-lookup-discard-confirm" data-zone="book-lookup-discard-confirm" [disabled]="discardBusy()" (click)="confirmDiscard()">
+          {{ discardBusy() ? 'Retrait…' : 'Confirmer le retrait' }}
+        </button>
+      </div>
+    </section>
+    <p
+      *ngIf="discardStatus()"
+      class="book-lookup-reprint-status"
+      [class.book-lookup-reprint-status-error]="discardStatusIsError()"
+      [attr.role]="discardStatusIsError() ? 'alert' : 'status'"
+      aria-live="polite">
+      {{ discardStatus() }}
     </p>
 
     <p *ngIf="lookupState() === 'invalid'" class="book-lookup-message" role="alert">

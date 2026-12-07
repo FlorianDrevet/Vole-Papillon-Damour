@@ -9,5 +9,7 @@ public enum BookMovementType : byte
     Rejection,
     Correction,
     Withdrawal,
-    ManualRequestHold
+    ManualRequestHold,
+    // Keep persisted byte-backed movement values append-only.
+    Discard
 }

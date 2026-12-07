@@ -46,16 +46,17 @@
 3. Keep API, Application, Domain, Infrastructure, and Contracts responsibilities separate; see `.github/memory/03-domain-model.md`.
 4. Use TDD for executable changes and keep typed contracts across clients.
 5. Check endpoint policies individually; known mutation asymmetries are listed in `.github/memory/10-api-endpoints.md`.
-6. Every searchable or paginated list must send filters/page/page size to the API; do not load collections for browser-side filtering.
-7. Raw SQL against `Books` uses `Isbn13`; `BookConfiguration` maps domain `Book.Id` to that column.
-8. Keep Website event list/detail server-rendered and the live tableau browser-rendered; distinguish the local 20+20 SSR HTTP run from the prior deployed 300-client SSE run in `.github/memory/19-website-event-ssr.md`.
-9. `AssoEvents.LiveRevision` is the SSE snapshot concurrency token. Completed Loto undo rewinds to the last party; see `.github/memory/03-domain-model.md`.
-10. Local API persona tests use Aspire Keycloak and `.github/skills/local-auth-testing/SKILL.md`; deployed auth remains Entra.
-11. Treat `rg-vpd-dev`, `vpd-sql-dev`, `vole-papillon-damour-db`, and `vpdstdevfc` as production despite their names.
-12. Keep West Europe resources until the owner confirms deletion after France Central cutover/rollback. Cloudflare website records remain DNS-only until Origin CA installation is complete.
-13. Use `.agents/skills/book-data-reset/SKILL.md` for an explicitly requested deployed books reset; it preserves events/news and active identities.
-14. Use `.agents/skills/vpd-prod-backup/SKILL.md` for an explicitly requested local production backup.
-15. Check `NEXT.md` for current feature step and external-state follow-ups before deployment or data operations.
+6. Book disposal is a stock movement, not a sale: `POST /scan/books/{isbn13}/discard` requires `Tri` and leaves sales counters unchanged; see `.github/memory/10-api-endpoints.md` and `.github/memory/20-scan-cash-offline-reliability.md`.
+7. Every searchable or paginated list must send filters/page/page size to the API; do not load collections for browser-side filtering.
+8. Raw SQL against `Books` uses `Isbn13`; `BookConfiguration` maps domain `Book.Id` to that column.
+9. Keep Website event list/detail server-rendered and the live tableau browser-rendered; distinguish the local 20+20 SSR HTTP run from the prior deployed 300-client SSE run in `.github/memory/19-website-event-ssr.md`.
+10. `AssoEvents.LiveRevision` is the SSE snapshot concurrency token. Completed Loto undo rewinds to the last party; see `.github/memory/03-domain-model.md`.
+11. Local API persona tests use Aspire Keycloak and `.github/skills/local-auth-testing/SKILL.md`; deployed auth remains Entra.
+12. Treat `rg-vpd-dev`, `vpd-sql-dev`, `vole-papillon-damour-db`, and `vpdstdevfc` as production despite their names.
+13. Keep West Europe resources until the owner confirms deletion after France Central cutover/rollback. Cloudflare website records remain DNS-only until Origin CA installation is complete.
+14. Use `.agents/skills/book-data-reset/SKILL.md` for an explicitly requested deployed books reset; it preserves events/news and active identities.
+15. Use `.agents/skills/vpd-prod-backup/SKILL.md` for an explicitly requested local production backup.
+16. Check `NEXT.md` for current feature step and external-state follow-ups before deployment or data operations.
 
 ## Commands To Remember
 
