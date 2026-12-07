@@ -131,4 +131,6 @@ npm run build
 
 Le build de production génère `ngsw-worker.js`, `ngsw.json` et le manifeste PWA. Le
 service worker est désactivé en développement afin de ne pas conserver un bundle obsolète
-pendant les essais.
+pendant les essais. L'image de production expose aussi `/version.json` sans cache : le
+contrôle de version peut comparer le build chargé au build servi et proposer un rechargement
+dans les navigateurs qui ne prennent pas en charge le service worker.
