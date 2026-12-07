@@ -66,6 +66,13 @@ Lire `MEMORY.md` et les fichiers thematiques pertinents.
 
 ---
 
+### Vues d'architecture pour les PR significatives
+
+- Pour un changement matériel qui traverse plusieurs couches, modifie un contrat API ou un schéma, ou change un flux asynchrone, une reprise, une idempotence ou une machine à états, consulte `.agents/skills/archify-pr/SKILL.md` et propose la vue adaptée si le filtre de matérialité le recommande.
+- Toute vue doit être fondée sur le diff trois points et citer les chemins source concernés. Elle aide à naviguer le changement; elle ne remplace ni la lecture du code, ni les tests, ni l'examen des contrats.
+- Le Code Analysis natif d'Archify v3.3.5 n'a pas d'adaptateur C#. Les diagrammes rédigés par l'agent peuvent décrire des flux .NET avec leurs références source, mais ne prétendent pas fournir une analyse statique native du graphe de dépendances C#.
+- Demande l'accord de l'auteur avant d'attacher une vue à GitHub. Suis `docs/development/archify-pr-review.md`.
+
 ## Angles de revue obligatoires
 
 ### Correctness et regressions

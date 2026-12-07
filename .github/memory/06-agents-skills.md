@@ -35,6 +35,14 @@
 - API persona smoke tests: `local-auth-testing` (Aspire Keycloak seeded users and API tokens)
 - Frontend: `angular-patterns`, `ui-ux-front-saas`
 - Operations: `book-data-reset` for explicitly requested SQL books-data resets that preserve events and news; `vpd-prod-backup` for explicit local backups of the user's production Azure SQL and Blob data
+- PR visualization: `archify` and `archify-pr` v3.3.5; offer source-backed views for material changes and ask before attaching to GitHub
+
+## Archify And .NET Scope
+
+- `archify-pr` can create agent-authored architecture, sequence, workflow, and lifecycle views from the pinned PR diff, including .NET code when cited against repository sources.
+- The installed Archify v3.3.5 native Code Analysis module has no C# adapter. Do not describe agent-authored views as an automatically extracted .NET dependency graph.
+- Use diagrams to orient a review, then verify the cited code, contracts, and tests. The default repository policy is ask-before-attach (`[archify pr: ask, target=comment]`).
+- VPD-specific triggers, diagram choices, and review steps are in `docs/development/archify-pr-review.md`.
 
 ## Mutation Review
 

@@ -51,6 +51,8 @@ L'utilisateur travaille sur **Windows**. Toutes les commandes terminal doivent u
 | `xunit-unit-testing` | xUnit + FluentAssertions + NSubstitute conventions | `.github/skills/xunit-unit-testing/SKILL.md` |
 | `angular-patterns` | Angular patterns for `BackOffice` and `Website` | `.github/skills/angular-patterns/SKILL.md` |
 | `ui-ux-front-saas` | UI guardrails for visible frontend work | `.github/skills/ui-ux-front-saas/SKILL.md` |
+| `archify` | Source-backed architecture and flow diagrams | `.agents/skills/archify/SKILL.md` |
+| `archify-pr` | Optional diagrams for material PR changes | `.agents/skills/archify-pr/SKILL.md` |
 
 ## graphify
 
@@ -74,3 +76,5 @@ Graphify is the repository knowledge graph for corpus-level architecture and doc
 ## Pull Requests
 
 Any PR prepared by an agent must follow `.github/agents/pr-manager.agent.md`.
+
+For material cross-layer, API-contract, schema, async-flow, retry, or state-machine changes, consult `.agents/skills/archify-pr/SKILL.md` and `docs/development/archify-pr-review.md`. Diagrams explain the changed paths and cite source; they do not replace code, tests, or contract review. Ask before attaching one to GitHub. Archify's native Code Analysis currently has no C# adapter, so do not present its diagrams as native .NET dependency analysis.

@@ -54,6 +54,8 @@ This repository has been bootstrapped for the actual `Vole-Papillon-Damour` appl
 | `implement-handoff` | Execute a validated design handoff (`docs/features/<slug>/HANDOFF.md`): plan, TDD, visual check against mockups, PR | `.agents/skills/implement-handoff/SKILL.md` |
 | `book-data-reset` | Safely reset deployed book data while retaining two users and preserving events/news | `.agents/skills/book-data-reset/SKILL.md` |
 | `vpd-prod-backup` | Export the production Azure SQL database and Blob containers to a dated Desktop folder; restore guidance | `.agents/skills/vpd-prod-backup/SKILL.md` |
+| `archify` | Generate source-backed architecture and flow diagrams | `.agents/skills/archify/SKILL.md` |
+| `archify-pr` | Prepare optional diagrams for material PR changes | `.agents/skills/archify-pr/SKILL.md` |
 
 ## MCP Resources
 
@@ -85,6 +87,14 @@ For every request that changes this repository (code, tests, documentation, conf
 - Never introduce a second backend technology path that is not already present.
 - Never bypass typed contracts with weakly typed payloads when the schema is known.
 - Never commit visible UI changes without checking responsive behavior.
+
+## Architecture diagrams in PR reviews
+
+[archify pr: ask, target=comment]
+
+- For material cross-layer, API-contract, schema, async-flow, retry, or state-machine changes, use `.agents/skills/archify-pr/SKILL.md` to offer an optional source-backed diagram.
+- Treat diagrams as navigation aids; source code, tests, and contract evidence remain the review basis. Archify's native Code Analysis currently has no C# adapter, so do not claim native .NET dependency analysis.
+- Ask before attaching a diagram to GitHub. Follow the VPD-specific workflow in `docs/development/archify-pr-review.md`.
 
 ## graphify
 
