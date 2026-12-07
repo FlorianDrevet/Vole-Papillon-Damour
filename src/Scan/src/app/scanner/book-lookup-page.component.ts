@@ -7,6 +7,7 @@ import {firstValueFrom} from 'rxjs';
 
 import {ScanAuthService} from '../auth/scan-auth.service';
 import {ScanApiService} from '../offline/scan-api.service';
+import {createScanClientId} from '../offline/scan-client-id';
 import {ScanPublicCatalogBook} from '../offline/scan-offline.model';
 import {CameraScannerHandle, CameraScannerService} from './camera-scanner.service';
 import {normalizeIsbn} from './isbn.util';
@@ -36,10 +37,15 @@ export class BookLookupPageComponent implements OnDestroy {
   readonly reprintBusy = signal(false);
   readonly reprintStatus = signal<string | null>(null);
   readonly reprintStatusIsError = signal(false);
+  readonly discardConfirmationOpen = signal(false);
+  readonly discardBusy = signal(false);
+  readonly discardStatus = signal<string | null>(null);
+  readonly discardStatusIsError = signal(false);
 
   private cameraHandle: CameraScannerHandle | null = null;
   private lookupVersion = 0;
   private destroyed = false;
+  private readonly discardGestureIds = new Map<string, string>();
 
   constructor(
     private readonly scanApi: ScanApiService,
@@ -53,13 +59,21 @@ export class BookLookupPageComponent implements OnDestroy {
     return this.auth.canSort || this.auth.canManageRareBooks;
   }
 
+  get canDiscardBook(): boolean {
+    return this.auth.canSort;
+  }
+
+  get hasDiscardableCopy(): boolean {
+    return (this.book()?.quantityAvailable ?? 0) > 0;
+  }
+
   returnHome(): void {
     void this.router.navigateByUrl('/accueil');
   }
 
   async reprintLabel(): Promise<void> {
     const book = this.book();
-    if (!book || !this.canReprintLabel || this.reprintBusy()) {
+    if (!book || !this.canReprintLabel || this.reprintBusy() || this.discardBusy()) {
       return;
     }
 
@@ -84,7 +98,70 @@ export class BookLookupPageComponent implements OnDestroy {
     }
   }
 
+  requestDiscard(): void {
+    if (!this.book() || !this.canDiscardBook || !this.hasDiscardableCopy || this.discardBusy()) {
+      return;
+    }
+
+    this.discardStatus.set(null);
+    this.discardStatusIsError.set(false);
+    this.discardConfirmationOpen.set(true);
+  }
+
+  cancelDiscard(): void {
+    if (this.discardBusy()) {
+      return;
+    }
+
+    this.discardConfirmationOpen.set(false);
+  }
+
+  async confirmDiscard(): Promise<void> {
+    const book = this.book();
+    if (!book || !this.canDiscardBook || book.quantityAvailable <= 0 || this.discardBusy()) {
+      return;
+    }
+
+    const clientGestureId = this.getDiscardGestureId(book.isbn13);
+    this.discardBusy.set(true);
+    this.discardStatusIsError.set(false);
+    this.discardStatus.set('Retrait d’un exemplaire du stock…');
+
+    try {
+      const result = await firstValueFrom(this.scanApi.discardBookCopy(book.isbn13, clientGestureId));
+      if (this.destroyed) {
+        return;
+      }
+
+      this.book.update(current => current?.isbn13 === book.isbn13
+        ? {...current, quantityAvailable: result.quantityAvailable}
+        : current);
+      this.clearDiscardGestureId(book.isbn13);
+      this.discardConfirmationOpen.set(false);
+      this.discardStatus.set(result.alreadyProcessed
+        ? `Ce retrait était déjà enregistré. Stock actuel : ${result.quantityAvailable} exemplaire${result.quantityAvailable > 1 ? 's' : ''}.`
+        : `Exemplaire jeté. Stock restant : ${result.quantityAvailable} exemplaire${result.quantityAvailable > 1 ? 's' : ''}. Cette sortie n’est pas comptée comme une vente.`);
+    } catch (error: unknown) {
+      if (this.destroyed) {
+        return;
+      }
+
+      this.discardStatusIsError.set(true);
+      this.discardStatus.set(error instanceof HttpErrorResponse && error.status === 409
+        ? 'Le retrait a été refusé. Recherchez à nouveau le livre pour vérifier le stock, puis réessayez.'
+        : 'Impossible de confirmer le retrait. Le stock affiché n’a pas été actualisé ; réessayez pour vérifier le résultat.');
+    } finally {
+      if (!this.destroyed) {
+        this.discardBusy.set(false);
+      }
+    }
+  }
+
   onIsbnChanged(value: string): void {
+    if (this.discardBusy()) {
+      return;
+    }
+
     this.isbn.set(value);
     this.lookupVersion += 1;
     this.lookupState.set('idle');
@@ -93,14 +170,24 @@ export class BookLookupPageComponent implements OnDestroy {
     this.cameraError.set(null);
     this.reprintStatus.set(null);
     this.reprintStatusIsError.set(false);
+    this.discardConfirmationOpen.set(false);
+    this.discardStatus.set(null);
+    this.discardStatusIsError.set(false);
   }
 
   async search(rawValue = this.isbn()): Promise<void> {
+    if (this.discardBusy()) {
+      return;
+    }
+
     const isbn13 = normalizeIsbn(rawValue);
     const lookupVersion = ++this.lookupVersion;
     this.book.set(null);
     this.nextFairLabel.set(null);
     this.cameraError.set(null);
+    this.discardConfirmationOpen.set(false);
+    this.discardStatus.set(null);
+    this.discardStatusIsError.set(false);
 
     if (!isbn13) {
       this.lookupState.set('invalid');
@@ -133,7 +220,7 @@ export class BookLookupPageComponent implements OnDestroy {
   }
 
   async startCamera(): Promise<void> {
-    if (this.cameraStarting() || this.cameraActive() || this.lookupState() === 'loading') {
+    if (this.cameraStarting() || this.cameraActive() || this.lookupState() === 'loading' || this.discardBusy()) {
       return;
     }
 
@@ -184,6 +271,42 @@ export class BookLookupPageComponent implements OnDestroy {
     this.cameraActive.set(false);
     this.cameraStarting.set(false);
     await handle?.stop();
+  }
+
+  private getDiscardGestureId(isbn13: string): string {
+    const cached = this.discardGestureIds.get(isbn13);
+    if (cached) {
+      return cached;
+    }
+
+    const storageKey = `vpd-scan-discard:${isbn13}`;
+    try {
+      const stored = sessionStorage.getItem(storageKey);
+      if (stored) {
+        this.discardGestureIds.set(isbn13, stored);
+        return stored;
+      }
+    } catch {
+      // The in-memory key still protects retries when browser storage is unavailable.
+    }
+
+    const created = createScanClientId();
+    this.discardGestureIds.set(isbn13, created);
+    try {
+      sessionStorage.setItem(storageKey, created);
+    } catch {
+      // Retain the idempotency key in memory for this page session.
+    }
+    return created;
+  }
+
+  private clearDiscardGestureId(isbn13: string): void {
+    this.discardGestureIds.delete(isbn13);
+    try {
+      sessionStorage.removeItem(`vpd-scan-discard:${isbn13}`);
+    } catch {
+      // No storage cleanup is needed when storage is unavailable.
+    }
   }
 }
 

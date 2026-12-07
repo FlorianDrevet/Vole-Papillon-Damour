@@ -109,6 +109,13 @@ export interface ScanPublicCatalogBook {
   isRare: boolean;
 }
 
+export interface DiscardBookCopyResponse {
+  isbn13: string;
+  quantityAvailable: number;
+  movementId: string;
+  alreadyProcessed: boolean;
+}
+
 export interface ScanManualRequestCandidate {
   requestId: string;
   firstName: string;

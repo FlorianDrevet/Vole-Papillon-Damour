@@ -14,12 +14,14 @@ import {
   ScanManualRequestCandidate,
   ScanVolunteerStatisticsResponse,
   ScanPublicCatalogBook,
+  DiscardBookCopyResponse,
   ScanRareBook,
 } from './scan-offline.model';
 
 const RARE_BOOKS_ADMIN_REQUEST_TIMEOUT_MS = 30_000;
 const SCAN_CATALOG_REQUEST_TIMEOUT_MS = 45_000;
 const CATALOG_BOOK_LOOKUP_TIMEOUT_MS = 15_000;
+const SCAN_BOOK_DISCARD_TIMEOUT_MS = 30_000;
 const SCAN_CASH_REQUEST_TIMEOUT_MS = 30_000;
 
 export interface OpenScanSessionRequest {
@@ -153,6 +155,13 @@ export class ScanApiService {
     return this.http.get<ScanPublicCatalogBook>(
       `${this.baseUrl}/catalog/books/${encodeURIComponent(isbn13)}`,
     ).pipe(timeout({first: CATALOG_BOOK_LOOKUP_TIMEOUT_MS}));
+  }
+
+  discardBookCopy(isbn13: string, clientGestureId: string): Observable<DiscardBookCopyResponse> {
+    return this.http.post<DiscardBookCopyResponse>(
+      `${this.baseUrl}/scan/books/${encodeURIComponent(isbn13)}/discard`,
+      {clientGestureId},
+    ).pipe(timeout({first: SCAN_BOOK_DISCARD_TIMEOUT_MS}));
   }
 
   getManualRequestCandidate(isbn13: string): Observable<ScanManualRequestCandidate | null> {

@@ -299,6 +299,28 @@
   text-transform: uppercase;
 }
 
+.book-lookup-discard {
+  border: 1px solid var(--scan-red);
+  color: var(--scan-red);
+  background: #fff;
+}
+
+.book-lookup-discard-confirmation {
+  border-left-color: var(--scan-red);
+  background: #fff8f8;
+}
+
+.book-lookup-discard-confirmation h2 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.book-lookup-discard-confirm {
+  border-color: var(--scan-red);
+  color: #fff;
+  background: var(--scan-red);
+}
+
 .book-lookup-error {
   margin: 0;
   color: var(--scan-red);

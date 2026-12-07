@@ -235,6 +235,18 @@ public sealed class Book : AggregateRoot<BookCode>
         UpdatedAt = utcOccurredAt;
     }
 
+    public void DiscardAvailableCopy(DateTime discardedAt)
+    {
+        var utcDiscardedAt = DomainTime.RequireUtc(discardedAt, nameof(discardedAt));
+        if (QuantityAvailable <= 0)
+        {
+            throw new InvalidOperationException("A book without available stock cannot be discarded.");
+        }
+
+        QuantityAvailable--;
+        UpdatedAt = utcDiscardedAt;
+    }
+
     public int ApplyQuantityCorrection(int quantityAvailable, DateTime occurredAt)
     {
         if (quantityAvailable < 0)
