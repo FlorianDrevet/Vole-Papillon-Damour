@@ -2445,7 +2445,7 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
       if (this.localScan || this.sessionCounts.scannedCount > 0) {
         if (this.screen === 'session-end') {
           this.restoreCompletedSummary();
-        } else if (this.screen !== 'session-books') {
+        } else if (this.screen !== 'session-books' && this.screen !== 'home') {
           this.screen = 'tri';
         }
       }
