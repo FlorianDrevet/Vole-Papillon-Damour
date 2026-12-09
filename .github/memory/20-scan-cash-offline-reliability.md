@@ -1,5 +1,10 @@
 # 20 - Scan And Cash Offline Reliability
 
+## Home route with a restored scan session — 2026-12-09
+
+- Startup may restore a pending scan or an IndexedDB session with scanned books. `ScannerComponent.initializeLocalMode()` now preserves the requested `home` screen; the home action « Trier des livres » remains the explicit way to resume. Direct triage, session-book, and session-end routes keep their existing restoration behavior.
+- Scan production build and Graphify update pass. Automated tests and Android device validation were not run; no deployment was made.
+
 ## Discarding an available copy from book lookup — 2026-12-07
 
 - The `/recherche-livre` lookup page keeps label reprinting and adds a confirmed “Jeter un exemplaire” action for volunteers with the `Tri` role, only while available stock is positive. Each accepted action removes one copy and reports the resulting stock; it does not count as a sale.
