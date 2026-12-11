@@ -70,14 +70,10 @@ public sealed class BlobServiceTests
             CancellationToken.None);
 
         uri.AbsolutePath.Should().Be("/book-covers/9782070363735/cover.webp");
-        transport.Requests.Should().HaveCount(2);
+        transport.Requests.Should().ContainSingle();
         transport.Requests[0].Method.Should().Be(HttpMethod.Put);
-        transport.Requests[0].RequestUri!.AbsolutePath.Should().Be("/book-covers");
-        transport.Requests[0].RequestUri!.Query.Should().Contain("restype=container");
-        transport.Requests[0].Headers.GetValues("x-ms-blob-public-access")
-            .Should().ContainSingle().Which.Should().Be("blob");
-        transport.Requests[1].Method.Should().Be(HttpMethod.Put);
-        transport.Requests[1].Headers.GetValues("x-ms-blob-content-type")
+        transport.Requests[0].RequestUri!.AbsolutePath.Should().Be("/book-covers/9782070363735/cover.webp");
+        transport.Requests[0].Headers.GetValues("x-ms-blob-content-type")
             .Should().ContainSingle().Which.Should().Be("image/webp");
     }
 

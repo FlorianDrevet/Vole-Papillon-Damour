@@ -2,9 +2,9 @@
 
 ## Scan session close with an internal book code — 2026-12-11
 
-- A read-only App Insights query for 2026-12-11 14:00–18:00 Europe/Paris (13:00–17:00 UTC) found 51 failed `POST /scan/sessions/{scanSessionId}/close` requests (500) and 51 `System.ArgumentException: A canonical ISBN-13 is required.` exceptions. Two close requests returned 200 and all 11 observed `POST /scan/sessions/{scanSessionId}/scans` requests returned 200; these aggregate counts do not correlate individual sessions. No 499 occurred in this window, and the separate yellow quarantine banner is not linked by these logs.
-- `CloseScanSessionCommandHandler` queued recommendation work for distinct movement codes, but `BookCode` also stores internal `2xx` labels and `BookRecommendationJob.Create` accepts canonical ISBN-13 values only. Closure now queues only canonical ISBNs. The regression test scans one internal code and one ISBN, then verifies that only the ISBN is queued.
-- Application tests pass (887/887), API Release build passes (0 errors; 75 warnings), and targeted Stryker reports 66.67% across 28 mutations with 13 scan-session tests. No deployment or Azure write was made; [PR #442](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/442) is open and unmerged.
+- The four-hour production App Insights query found 51 failed `POST /scan/sessions/{scanSessionId}/close` requests (500) and 51 canonical-ISBN validation exceptions. The separate seven-day workbook review found 175 such 500 responses, latest at 2026-12-11 14:27 UTC. It also showed four isolated health 503s, abandoned requests (499), and bot `/null` 404s; details are recorded in `NEXT.md`.
+- `BookCode` stores both ISBNs and internal `2xx` labels, while recommendation jobs accept canonical ISBN-13 values only. The handler now filters with `Isbn13Check.IsCanonical`; the same handler serves Worker idle-session cleanup. Regression coverage in the merged change exercises a scan containing an internal code and an ISBN, and verifies that only the ISBN is queued.
+- The code and tests were delivered by [PR #442](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/442), merged on 2026-12-12. At merge time, deployment was not confirmed. After rebasing, PR #440 no longer duplicates that code or test; its API/Worker deployment will include the current `main` fix.
 
 ## Home route with a restored scan session — 2026-12-09
 
