@@ -92,27 +92,69 @@ resource containerApp 'Microsoft.App/containerApps@2025-07-01' = {
             memory: containerRuntime.memoryGi
           }
           probes: union(
-            !empty(healthProbes.readiness.path) && healthProbes.readiness.port > 0 ? [{
-              type: 'Readiness'
-              httpGet: {
-                path: healthProbes.readiness.path
-                port: healthProbes.readiness.port
-              }
-            }] : [],
-            !empty(healthProbes.liveness.path) && healthProbes.liveness.port > 0 ? [{
-              type: 'Liveness'
-              httpGet: {
-                path: healthProbes.liveness.path
-                port: healthProbes.liveness.port
-              }
-            }] : [],
-            !empty(healthProbes.startup.path) && healthProbes.startup.port > 0 ? [{
-              type: 'Startup'
-              httpGet: {
-                path: healthProbes.startup.path
-                port: healthProbes.startup.port
-              }
-            }] : []
+            !empty(healthProbes.readiness.path) && healthProbes.readiness.port > 0 ? [
+              union(
+                {
+                  type: 'Readiness'
+                  httpGet: {
+                    path: healthProbes.readiness.path
+                    port: healthProbes.readiness.port
+                  }
+                },
+                union(
+                  healthProbes.readiness.?initialDelaySeconds != null ? { initialDelaySeconds: healthProbes.readiness.?initialDelaySeconds } : {},
+                  union(
+                    healthProbes.readiness.?periodSeconds != null ? { periodSeconds: healthProbes.readiness.?periodSeconds } : {},
+                    union(
+                      healthProbes.readiness.?timeoutSeconds != null ? { timeoutSeconds: healthProbes.readiness.?timeoutSeconds } : {},
+                      healthProbes.readiness.?failureThreshold != null ? { failureThreshold: healthProbes.readiness.?failureThreshold } : {}
+                    )
+                  )
+                )
+              )
+            ] : [],
+            !empty(healthProbes.liveness.path) && healthProbes.liveness.port > 0 ? [
+              union(
+                {
+                  type: 'Liveness'
+                  httpGet: {
+                    path: healthProbes.liveness.path
+                    port: healthProbes.liveness.port
+                  }
+                },
+                union(
+                  healthProbes.liveness.?initialDelaySeconds != null ? { initialDelaySeconds: healthProbes.liveness.?initialDelaySeconds } : {},
+                  union(
+                    healthProbes.liveness.?periodSeconds != null ? { periodSeconds: healthProbes.liveness.?periodSeconds } : {},
+                    union(
+                      healthProbes.liveness.?timeoutSeconds != null ? { timeoutSeconds: healthProbes.liveness.?timeoutSeconds } : {},
+                      healthProbes.liveness.?failureThreshold != null ? { failureThreshold: healthProbes.liveness.?failureThreshold } : {}
+                    )
+                  )
+                )
+              )
+            ] : [],
+            !empty(healthProbes.startup.path) && healthProbes.startup.port > 0 ? [
+              union(
+                {
+                  type: 'Startup'
+                  httpGet: {
+                    path: healthProbes.startup.path
+                    port: healthProbes.startup.port
+                  }
+                },
+                union(
+                  healthProbes.startup.?initialDelaySeconds != null ? { initialDelaySeconds: healthProbes.startup.?initialDelaySeconds } : {},
+                  union(
+                    healthProbes.startup.?periodSeconds != null ? { periodSeconds: healthProbes.startup.?periodSeconds } : {},
+                    union(
+                      healthProbes.startup.?timeoutSeconds != null ? { timeoutSeconds: healthProbes.startup.?timeoutSeconds } : {},
+                      healthProbes.startup.?failureThreshold != null ? { failureThreshold: healthProbes.startup.?failureThreshold } : {}
+                    )
+                  )
+                )
+              )
+            ] : []
           )
           env: envVars
         }

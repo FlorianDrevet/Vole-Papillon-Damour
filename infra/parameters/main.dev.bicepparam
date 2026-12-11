@@ -43,14 +43,26 @@ param containerAppApiHealthProbes = {
   readiness: {
     path: '/health'
     port: 8080
+    initialDelaySeconds: 5
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
   }
   liveness: {
-    path: '/health'
+    path: '/health/live'
     port: 8080
+    initialDelaySeconds: 5
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
   }
   startup: {
-    path: '/health'
+    path: '/health/live'
     port: 8080
+    initialDelaySeconds: 5
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 10
   }
 }
 

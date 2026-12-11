@@ -135,6 +135,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter(); //After authentication so per-member policies can partition by oid.
 
+app.MapGet("/health/live", static () => Results.Ok("Healthy"));
 app.MapHealthChecks("/health");
 
 //Controllers
