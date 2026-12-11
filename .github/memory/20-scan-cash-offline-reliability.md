@@ -1,5 +1,11 @@
 # 20 - Scan And Cash Offline Reliability
 
+## Scan session close with an internal book code — 2026-12-11
+
+- A read-only App Insights review around 17:47 UTC showed repeated `POST /scan/sessions/{id}/close` failures with `ArgumentException: A canonical ISBN-13 is required.` The scan write requests observed in the same 12-hour window returned 200; the logs do not establish that the separate yellow quarantine banner had the same cause.
+- `CloseScanSessionCommandHandler` queued recommendation work for distinct movement codes, but `BookCode` also stores internal `2xx` labels and `BookRecommendationJob.Create` accepts canonical ISBN-13 values only. Closure now queues only canonical ISBNs. The regression test scans one internal code and one ISBN, then verifies that only the ISBN is queued.
+- Application tests pass (887/887), API Release build passes (0 errors; 75 warnings), and targeted Stryker reports 66.67% across 28 mutations with 13 scan-session tests. No deployment or Azure write was made.
+
 ## Home route with a restored scan session — 2026-12-09
 
 - Startup may restore a pending scan or an IndexedDB session with scanned books. `ScannerComponent.initializeLocalMode()` now preserves the requested `home` screen; the home action « Trier des livres » remains the explicit way to resume. Direct triage, session-book, and session-end routes keep their existing restoration behavior.
