@@ -1,9 +1,10 @@
 import {provideHttpClient, withXhr} from '@angular/common/http';
 import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
+import {PLATFORM_ID} from '@angular/core';
 import {TestBed} from '@angular/core/testing';
 
 import {environment} from '../../environments/environment';
-import {CatalogApiService} from './catalog-api.service';
+import {CATALOG_SSR_REQUEST_TIMEOUT_MS, CatalogApiService} from './catalog-api.service';
 import {
   CatalogRareBookDetail,
   CatalogRareBookFilters,
@@ -15,20 +16,70 @@ import {
 describe('CatalogApiService', () => {
   let service: CatalogApiService;
   let http: HttpTestingController;
+  let ignoreCancelledRequests = false;
 
-  beforeEach(() => {
+  function configureService(platformId: 'browser' | 'server'): void {
     TestBed.configureTestingModule({
       providers: [
         CatalogApiService,
+        {provide: PLATFORM_ID, useValue: platformId},
         provideHttpClient(withXhr()),
         provideHttpClientTesting(),
       ],
     });
     service = TestBed.inject(CatalogApiService);
     http = TestBed.inject(HttpTestingController);
+  }
+
+  beforeEach(() => {
+    ignoreCancelledRequests = false;
+    configureService('browser');
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => http.verify({ignoreCancelled: ignoreCancelledRequests}));
+
+  it('cancels stalled public detail requests after the SSR deadline', () => {
+    jasmine.clock().install();
+    try {
+      TestBed.resetTestingModule();
+      configureService('server');
+      ignoreCancelledRequests = true;
+      const errors: unknown[] = [];
+
+      service.getBook('9782070363735').subscribe({error: error => errors.push(error)});
+      service.getSimilarBooks('9782070363735').subscribe({error: error => errors.push(error)});
+      service.getWork('OL1W').subscribe({error: error => errors.push(error)});
+
+      const requests = [
+        http.expectOne(`${environment.apiUrl}/catalog/books/9782070363735`),
+        http.expectOne(`${environment.apiUrl}/catalog/books/9782070363735/similar`),
+        http.expectOne(`${environment.apiUrl}/catalog/works/OL1W`),
+      ];
+      jasmine.clock().tick(CATALOG_SSR_REQUEST_TIMEOUT_MS);
+
+      expect(errors.length).toBe(3);
+      expect(requests.every(request => request.cancelled)).toBeTrue();
+    } finally {
+      jasmine.clock().uninstall();
+    }
+  });
+
+  it('keeps browser detail requests open beyond the SSR deadline', () => {
+    jasmine.clock().install();
+    try {
+      let failed = false;
+      service.getBook('9782070363735').subscribe({error: () => failed = true});
+
+      const request = http.expectOne(`${environment.apiUrl}/catalog/books/9782070363735`);
+      jasmine.clock().tick(CATALOG_SSR_REQUEST_TIMEOUT_MS + 1);
+
+      expect(failed).toBeFalse();
+      expect(request.cancelled).toBeFalse();
+      request.flush({});
+    } finally {
+      jasmine.clock().uninstall();
+    }
+  });
 
   it('builds a typed search request with the public filters', () => {
     const response: CatalogSearchResponse = {

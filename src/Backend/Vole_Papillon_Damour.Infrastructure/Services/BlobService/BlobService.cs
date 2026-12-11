@@ -74,10 +74,6 @@ public class BlobService
         string contentType,
         CancellationToken cancellationToken)
     {
-        await _blobContainerBookCoversClient.CreateIfNotExistsAsync(
-            PublicAccessType.Blob,
-            cancellationToken: cancellationToken);
-
         var blobClient = _blobContainerBookCoversClient.GetBlobClient(fileName);
         await blobClient.UploadAsync(
             stream,

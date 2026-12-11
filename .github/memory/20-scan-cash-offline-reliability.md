@@ -1,5 +1,18 @@
 # 20 - Scan And Cash Offline Reliability
 
+## Internal book code in completed scan sessions — 2026-12-11
+
+- Seven-day DEV App Insights showed 175 HTTP 500 responses from
+  `POST /scan/sessions/{scanSessionId}/close`, with the latest at 2026-12-11 14:27 UTC.
+  `BookMovement.Isbn13` stores either a canonical ISBN-13 or an internal 2xx book code;
+  the close handler passed both into `BookRecommendationJob.Create`, which rejects internal
+  codes. The same handler is used by Worker idle-session cleanup.
+- The close handler now filters movement values through `Isbn13Check.IsCanonical` before
+  creating or enqueueing recommendation jobs. Internal codes are skipped; the session still
+  closes, and canonical ISBNs keep their existing recommendation behavior.
+- Application tests pass 888/888, including regressions for both an internal code and a
+  canonical ISBN. No Azure write or deployment was made; this code fix is in [PR #440](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/440).
+
 ## Home route with a restored scan session — 2026-12-09
 
 - Startup may restore a pending scan or an IndexedDB session with scanned books. `ScannerComponent.initializeLocalMode()` now preserves the requested `home` screen; the home action « Trier des livres » remains the explicit way to resume. Direct triage, session-book, and session-end routes keep their existing restoration behavior.
