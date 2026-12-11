@@ -169,6 +169,7 @@ production latency after merging and deploying the API.
 - The `GET /asso-events/.../tableau/sse` 901 s maximum is a deliberately long-lived event
   stream and must be excluded from page latency rankings. The 128 `/null` 404s were requests
   from `meta-webindexer 1.1`, not catalogue route failures.
-- No Azure resources, database, deployment, credentials or SKU were changed. Recheck the
-  same routes after the code is merged and deployed; the worker/API memory option is recorded
-  separately in `NEXT.md` and remains approval-gated.
+- No Azure resources, database, deployment, credentials or SKU were changed. SSR safeguards
+  are in [PR #440](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/440). Recheck
+  the same routes after the code is merged and deployed; the worker/API memory option is
+  recorded separately in `NEXT.md` and remains approval-gated.
