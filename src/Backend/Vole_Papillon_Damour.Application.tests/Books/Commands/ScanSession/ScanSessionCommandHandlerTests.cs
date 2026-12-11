@@ -5,7 +5,11 @@ using Vole_Papillon_Damour.Application.Books.Commands.ScanSession;
 using Vole_Papillon_Damour.Application.Common.Interfaces.Services;
 using Vole_Papillon_Damour.Application.Common.Interfaces.Persistence;
 using Vole_Papillon_Damour.Domain.Common.Errors;
+using Vole_Papillon_Damour.Domain.BookAggregate.ValueObjects;
+using Vole_Papillon_Damour.Domain.BookMovementAggregate;
+using Vole_Papillon_Damour.Domain.BookMovementAggregate.ValueObjects;
 using Vole_Papillon_Damour.Domain.EventsAggregate.ValueObjects;
+using Vole_Papillon_Damour.Domain.RecommendationAggregate;
 using Vole_Papillon_Damour.Domain.ScanSessionAggregate.ValueObjects;
 using Vole_Papillon_Damour.Domain.UserAggregate.ValueObjects;
 using Vole_Papillon_Damour.Application.tests.Books.Commands.ScanBook;
@@ -203,6 +207,90 @@ public sealed class ScanSessionCommandHandlerTests
         await alertOutbox.Received(1).QueueForSessionAsync(
             session.Id,
             ScanBookCommandHandlerTests.ReceivedAt,
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Close_WhenCompletedSessionContainsAnInternalBookCode_SkipsRecommendationWork()
+    {
+        await using var fixture = await ScanBookFixture.CreateAsync();
+        var session = await fixture.AddSessionAsync(ScanMode.AvailableNow);
+        fixture.Context.BookMovements.Add(BookMovement.Create(
+            BookMovementId.CreateUnique(),
+            BookCode.CreateInternal("2000000000015"),
+            BookMovementType.DirectEntry,
+            1,
+            ScanBookCommandHandlerTests.ReceivedAt,
+            ScanBookCommandHandlerTests.ReceivedAt,
+            clockSuspect: false,
+            scanSessionId: session.Id,
+            volunteerId: session.VolunteerId,
+            assoEventsId: null,
+            note: null,
+            clientGestureId: null));
+        await fixture.Context.SaveChangesAsync();
+        var clock = Substitute.For<IDateTimeProvider>();
+        clock.UtcNow.Returns(ScanBookCommandHandlerTests.ReceivedAt);
+        var alertOutbox = Substitute.For<IBookAlertOutbox>();
+        var recommendationQueue = Substitute.For<IBookRecommendationWorkQueue>();
+        var handler = new CloseScanSessionCommandHandler(
+            fixture.Context,
+            clock,
+            alertOutbox,
+            recommendationQueue);
+
+        var result = await handler.Handle(
+            new CloseScanSessionCommand(session.Id, ScanCloseReason.Manual, session.VolunteerId),
+            CancellationToken.None);
+
+        result.IsError.Should().BeFalse();
+        result.Value.Status.Should().Be(ScanSessionStatus.Completed);
+        (await fixture.Context.BookRecommendationJobs.CountAsync()).Should().Be(0);
+        await recommendationQueue.DidNotReceive().EnqueueBooksAsync(
+            Arg.Any<IReadOnlyCollection<BookRecommendationQueueItem>>(),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Close_WhenCompletedSessionContainsAnIsbn_QueuesRecommendationWork()
+    {
+        await using var fixture = await ScanBookFixture.CreateAsync();
+        var session = await fixture.AddSessionAsync(ScanMode.AvailableNow);
+        BookCode.TryCreate("9782070363735", out var isbnCode).Should().BeTrue();
+        fixture.Context.BookMovements.Add(BookMovement.Create(
+            BookMovementId.CreateUnique(),
+            isbnCode,
+            BookMovementType.DirectEntry,
+            1,
+            ScanBookCommandHandlerTests.ReceivedAt,
+            ScanBookCommandHandlerTests.ReceivedAt,
+            clockSuspect: false,
+            scanSessionId: session.Id,
+            volunteerId: session.VolunteerId,
+            assoEventsId: null,
+            note: null,
+            clientGestureId: null));
+        await fixture.Context.SaveChangesAsync();
+        var clock = Substitute.For<IDateTimeProvider>();
+        clock.UtcNow.Returns(ScanBookCommandHandlerTests.ReceivedAt);
+        var alertOutbox = Substitute.For<IBookAlertOutbox>();
+        var recommendationQueue = Substitute.For<IBookRecommendationWorkQueue>();
+        var handler = new CloseScanSessionCommandHandler(
+            fixture.Context,
+            clock,
+            alertOutbox,
+            recommendationQueue);
+
+        var result = await handler.Handle(
+            new CloseScanSessionCommand(session.Id, ScanCloseReason.Manual, session.VolunteerId),
+            CancellationToken.None);
+
+        result.IsError.Should().BeFalse();
+        var job = await fixture.Context.BookRecommendationJobs.SingleAsync();
+        job.Isbn13.Should().Be("9782070363735");
+        await recommendationQueue.Received(1).EnqueueBooksAsync(
+            Arg.Is<IReadOnlyCollection<BookRecommendationQueueItem>>(items =>
+                items.Count == 1 && items.Single().Isbn13 == "9782070363735"),
             Arg.Any<CancellationToken>());
     }
 

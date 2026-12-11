@@ -25,6 +25,7 @@
 - Book alerts are inserted transactionally at scan-session close, grouped per member, delayed by `AssociationSettings`, and suppressed by recent delivery history. Cancellations affect only pending messages; force-send resets the lease/due time.
 - ACS Event Grid delivery reports enter through the typed `/integrations/acs/email-delivery-reports` contract. Provider event IDs are unique, bounce updates are transactional/idempotent, and recipient data must not be copied into ordinary app logs. ACS `202` means accepted for processing, not mailbox delivery.
 - Azure Blob connection configuration is centralized in Infrastructure. Named containers include `loto-images`, `actuality-images`, `event-images`, `product-images`, and `rare-book-photos`.
+- Manual book covers use the public `book-covers` container provisioned by Bicep. The 2026-12-11 workbook showed 191 Blob 409 dependencies for this container; telemetry exposed only the status, not Storage's error code. Removed the per-upload `CreateIfNotExists` probe because it duplicated infrastructure ownership and added a request; verify the 409 count after deployment.
 - Bibliographic resolution currently falls back BnF SRU → Open Library → Google Books and returns validated HTTPS image URLs. BnF queries `bib.fuzzyISBN` so ISBN-13 searches can match older ISBN-10 notices; see `.github/memory/14-scan-metadata-latency.md` and `.github/memory/15-isbndb-migration.md` for current provider observations and planned ISBNdb-first rollout.
 
 ## Client storage and operational data
