@@ -13,6 +13,23 @@
 
 ---
 
+### Incident API Container Apps — 2026-12-11
+
+L'API de production est joignable sur son FQDN ACA : `/health` et `/actuality/latest`
+répondent `200`. La révision active `vpd-api-ca-dev-fc--0000044` reçoit 100 % du trafic,
+et Application Insights compte encore 42 000 à 56 000 requêtes par jour du 7 au 10 décembre;
+il n'y a donc pas eu de coupure totale depuis quatre jours. Le nom
+`api.volepapillondamour.fr` renvoie `NXDOMAIN`, mais il n'est pas lié à la Container App ;
+les workflows frontaux injectent le FQDN ACA directement.
+
+Le statut d'activation vient des sondes : startup, readiness et liveness appelaient toutes
+`/health` (qui contrôle SQL), sans délais explicites, donc avec le délai Azure par défaut
+d'une seconde. Le 11 décembre, les journaux montrent des expirations de sondes et des
+redémarrages de réplique; une réplique reste saine et sert le trafic. Le correctif durable
+est dans `fix/api-health-probes` : `/health/live` sans dépendance SQL pour startup/liveness,
+`/health` pour readiness et délais explicites. Aucun changement Azure n'a été appliqué;
+après fusion, déployer l'image API puis `Infra - deploy`, sans migration SQL.
+
 ## En un coup d'œil
 
 | | |

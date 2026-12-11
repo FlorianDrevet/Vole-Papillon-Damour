@@ -57,6 +57,14 @@ type ProbeConfig = {
   path: string
   @description('Port for the probe (0 to disable)')
   port: int
+  @description('Delay in seconds before the first probe')
+  initialDelaySeconds: int?
+  @description('Seconds between probes')
+  periodSeconds: int?
+  @description('Seconds before a probe times out')
+  timeoutSeconds: int?
+  @description('Consecutive failures before the probe fails')
+  failureThreshold: int?
 }
 
 @export()
