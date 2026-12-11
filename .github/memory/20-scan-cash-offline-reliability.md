@@ -2,7 +2,7 @@
 
 ## Scan session close with an internal book code — 2026-12-11
 
-- A read-only App Insights review around 17:47 UTC showed repeated `POST /scan/sessions/{id}/close` failures with `ArgumentException: A canonical ISBN-13 is required.` The scan write requests observed in the same 12-hour window returned 200; the logs do not establish that the separate yellow quarantine banner had the same cause.
+- A read-only App Insights query for 2026-12-11 14:00–18:00 Europe/Paris (13:00–17:00 UTC) found 51 failed `POST /scan/sessions/{scanSessionId}/close` requests (500) and 51 `System.ArgumentException: A canonical ISBN-13 is required.` exceptions. Two close requests returned 200 and all 11 observed `POST /scan/sessions/{scanSessionId}/scans` requests returned 200; these aggregate counts do not correlate individual sessions. No 499 occurred in this window, and the separate yellow quarantine banner is not linked by these logs.
 - `CloseScanSessionCommandHandler` queued recommendation work for distinct movement codes, but `BookCode` also stores internal `2xx` labels and `BookRecommendationJob.Create` accepts canonical ISBN-13 values only. Closure now queues only canonical ISBNs. The regression test scans one internal code and one ISBN, then verifies that only the ISBN is queued.
 - Application tests pass (887/887), API Release build passes (0 errors; 75 warnings), and targeted Stryker reports 66.67% across 28 mutations with 13 scan-session tests. No deployment or Azure write was made; [PR #442](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/442) is open and unmerged.
 
