@@ -11,8 +11,7 @@
   creating or enqueueing recommendation jobs. Internal codes are skipped; the session still
   closes, and canonical ISBNs keep their existing recommendation behavior.
 - Application tests pass 888/888, including regressions for both an internal code and a
-  canonical ISBN. No Azure write or deployment was made; this code fix is in the PR recorded
-  in `NEXT.md`.
+  canonical ISBN. No Azure write or deployment was made; this code fix is in [PR #440](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/440).
 
 ## Home route with a restored scan session — 2026-12-09
 
