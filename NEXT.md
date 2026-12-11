@@ -13,22 +13,28 @@
 
 ---
 
-### Incident API Container Apps — 2026-12-11
+### Incident API Container Apps — 2026-12-11 — résolu
 
-L'API de production est joignable sur son FQDN ACA : `/health` et `/actuality/latest`
-répondent `200`. La révision active `vpd-api-ca-dev-fc--0000044` reçoit 100 % du trafic,
-et Application Insights compte encore 42 000 à 56 000 requêtes par jour du 7 au 10 décembre;
-il n'y a donc pas eu de coupure totale depuis quatre jours. Le nom
-`api.volepapillondamour.fr` renvoie `NXDOMAIN`, mais il n'est pas lié à la Container App ;
-les workflows frontaux injectent le FQDN ACA directement.
+Les trois probes ACA appelaient `/health`, qui contrôle SQL, avec le timeout Azure par défaut
+d'une seconde. Les journaux montraient des expirations et des redémarrages de répliques.
+Les métriques Application Insights comptaient encore 42 000 à 56 000 requêtes par jour du 7
+au 10 décembre; elles ne montrent pas de coupure totale sur le FQDN ACA pendant quatre jours.
 
-Le statut d'activation vient des sondes : startup, readiness et liveness appelaient toutes
-`/health` (qui contrôle SQL), sans délais explicites, donc avec le délai Azure par défaut
-d'une seconde. Le 11 décembre, les journaux montrent des expirations de sondes et des
-redémarrages de réplique; une réplique reste saine et sert le trafic. Le correctif durable
-est dans `fix/api-health-probes` : `/health/live` sans dépendance SQL pour startup/liveness,
-`/health` pour readiness et délais explicites. Aucun changement Azure n'a été appliqué;
-après fusion, déployer l'image API puis `Infra - deploy`, sans migration SQL.
+Le correctif de la [PR #439](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/439)
+a été fusionné le 11 décembre (commit `ad6d7afa`) et déployé. Le workflow `API - deploy`
+(run [48816164916](https://github.com/FlorianDrevet/Vole-Papillon-Damour/actions/runs/48816164916))
+a publié `vpdacrshared.azurecr.io/vpd-api:ad6d7af`, sans migration SQL. Puis
+`Infra - deploy` (run [48818001760](https://github.com/FlorianDrevet/Vole-Papillon-Damour/actions/runs/48818001760))
+a appliqué les probes avec `Recommendations__Enabled=True`.
+
+La révision `vpd-api-ca-dev-fc--0000046` est `Healthy` et reçoit 100 % du trafic. Liveness
+et startup utilisent `/health/live` (timeout 5 s; seuil startup 10), readiness utilise
+`/health` (timeout 5 s); délai initial 5 s et période 10 s. Après déploiement, `/health`,
+`/health/live` et `/actuality/latest` répondent `200` sur le FQDN ACA.
+
+`api.volepapillondamour.fr` renvoie toujours `NXDOMAIN` et n'est pas configuré comme domaine
+personnalisé ACA. Les workflows frontaux connus utilisent directement le FQDN ACA; traiter
+ce DNS séparément si ce sous-domaine doit être une URL publique.
 
 ## En un coup d'œil
 
