@@ -6,6 +6,7 @@ using Vole_Papillon_Damour.Application.Common.Interfaces.Persistence;
 using Vole_Papillon_Damour.Application.Common.Interfaces.Services;
 using Vole_Papillon_Damour.Domain.Common.Errors;
 using Vole_Papillon_Damour.Domain.RecommendationAggregate;
+using Vole_Papillon_Damour.Domain.RecommendationAggregate.ValueObjects;
 using Vole_Papillon_Damour.Domain.ScanSessionAggregate.ValueObjects;
 
 namespace Vole_Papillon_Damour.Application.Books.Commands.ScanSession;
@@ -56,12 +57,14 @@ public sealed class CloseScanSessionCommandHandler(
         if (session.Status == ScanSessionStatus.Completed &&
             recommendationWorkQueue is not null)
         {
-            var isbns = await dbContext.BookMovements
+            var isbnCandidates = await dbContext.BookMovements
                 .AsNoTracking()
                 .Where(movement => movement.ScanSessionId == session.Id)
                 .Select(movement => movement.Isbn13.Value)
                 .Distinct()
                 .ToArrayAsync(cancellationToken);
+            // BookCode also stores 2xx internal labels; recommendation jobs accept ISBNs only.
+            var isbns = isbnCandidates.Where(Isbn13Check.IsCanonical).ToArray();
             if (isbns.Length > 0)
             {
                 var jobs = await dbContext.BookRecommendationJobs
