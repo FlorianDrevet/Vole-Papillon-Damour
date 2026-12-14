@@ -43,3 +43,26 @@
 - Seven-day App Insights data recorded 144 `ProcessBookRecommendations` invocations, p95 235.8 s, max 311.8 s, with 142 marked failed. On 2026-12-11 13:20–13:40 UTC, Worker memory reached 99% of its 0.5 GiB limit and CPU reached 93.8% of its 0.25 vCPU limit; the Worker later exited with code 137. Instrumented dependency duration explains only a small portion of the longest invocation.
 - `RecomputeBookNeighborsCommandHandler` loads visible books and all found similarity profiles, deserializes each notice and computes incremental neighbor changes across the eligible corpus. That full-corpus traversal is the leading code-level optimization candidate; profile timings and prove equivalent neighbor output before changing it.
 - No algorithm change or Azure resource change was made during the 2026-12-11 triage. The scan-close filter was delivered by [PR #442](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/442), merged 2026-12-12; PR #440 contains the Catalog SSR safeguard. Raising Worker/API limits is a paid option and was declined for this deployment; the Worker recomputation remains a follow-up to profile.
+
+## 2026-12-14 DEV recommendation-worker optimization
+
+- The audit in `audits/audit-14-12-2026.md` records 26/26 failed `ProcessBookRecommendations`
+  requests on 2026-12-14 (p95 153.16 s, max 631.21 s), 22 recent Worker exits with code 137,
+  and a prior 99% memory peak. These signals make memory pressure likely but do not prove the
+  cause of each failed request; stage timings remain a follow-up.
+- The recommendation queue now sends one profile-refresh command for the ISBNs in a batch,
+  reads candidate profiles and summary-update books in batches, and reports provider read
+  failures by ISBN. Provider calls remain sequential because rate limits have not been
+  verified.
+- Incremental neighbor computation merges scores for changed candidates with existing top-K
+  rows when exact; it fully rescans changed queries and query rows that already contain a
+  changed candidate. Differential tests compare its effective result with a full recompute.
+- The Application suite passes 893/893 and the post-rebase Graphify update rebuilt 43,101 nodes /
+  144,768 links / 936 communities. Stryker 5.1 produced no report after 11 idle minutes and was stopped; no
+  mutation score is available. The pinned SDK 10.0.404 is absent, so local checks used
+  installed SDK 10.0.301 with `global.json` restored afterward.
+- No algorithm weights, SQL schema, SQL view/procedure, Azure capacity or concurrency changed.
+  The generation does not persist a scoring/top-K version, so run a full rebuild after future
+  changes to those rules until version metadata is added. The separate profile tracking fix
+  is still in PR #443; measure its impact separately.
+- The complementary batch/query and incremental top-K changes are in [PR #447](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/447), open and not merged or deployed.

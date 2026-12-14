@@ -113,44 +113,75 @@ public sealed class ProcessBookRecommendationsCommandHandler(
         var failed = 0;
         var noticeFound = new List<(BookRecommendationJob Job, int RequestVersion)>();
         var withoutNotice = new List<(BookRecommendationJob Job, int RequestVersion)>();
-        foreach (var entry in started)
+        var noticeEntries = started
+            .Where(entry => !entry.Retired && entry.Job.Stage == BookRecommendationJobStage.Notice)
+            .ToArray();
+        var failedNoticeIsbns = new HashSet<string>(StringComparer.Ordinal);
+        if (noticeEntries.Length > 0)
         {
-            if (entry.Retired)
+            try
             {
-                withoutNotice.Add((entry.Job, entry.RequestVersion));
-                continue;
-            }
+                var refreshResult = await sender.Send(
+                    new RefreshBookSimilarityProfilesCommand(
+                        Isbn13s: noticeEntries.Select(entry => entry.Job.Isbn13).ToArray()),
+                    cancellationToken);
+                if (refreshResult.Failures is not null)
+                {
+                    foreach (var (isbn13, error) in refreshResult.Failures)
+                    {
+                        var entry = noticeEntries.FirstOrDefault(candidate => candidate.Job.Isbn13 == isbn13);
+                        if (entry.Job is null)
+                        {
+                            continue;
+                        }
 
-            if (entry.Job.Stage == BookRecommendationJobStage.Notice)
+                        entry.Job.Fail(
+                            entry.RequestVersion,
+                            BookRecommendationJobStage.Notice,
+                            error,
+                            dateTimeProvider.UtcNow);
+                        failedNoticeIsbns.Add(isbn13);
+                        failed++;
+                    }
+                }
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
-                try
-                {
-                    await sender.Send(
-                        new RefreshBookSimilarityProfilesCommand(entry.Job.Isbn13),
-                        cancellationToken);
-                }
-                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-                {
-                    throw;
-                }
-                catch (Exception exception)
+                throw;
+            }
+            catch (Exception exception)
+            {
+                foreach (var entry in noticeEntries)
                 {
                     entry.Job.Fail(
                         entry.RequestVersion,
                         BookRecommendationJobStage.Notice,
                         Describe(exception),
                         dateTimeProvider.UtcNow);
+                    failedNoticeIsbns.Add(entry.Job.Isbn13);
                     failed++;
-                    continue;
                 }
             }
+        }
 
-            var profile = await dbContext.BookSimilarityProfiles
+        foreach (var entry in started.Where(entry => entry.Retired))
+        {
+            withoutNotice.Add((entry.Job, entry.RequestVersion));
+        }
+
+        var entriesToClassify = started
+            .Where(entry => !entry.Retired && !failedNoticeIsbns.Contains(entry.Job.Isbn13))
+            .ToArray();
+        var profilesByIsbn = entriesToClassify.Length == 0
+            ? new Dictionary<string, BookSimilarityProfile>(StringComparer.Ordinal)
+            : await dbContext.BookSimilarityProfiles
                 .AsNoTracking()
-                .SingleOrDefaultAsync(
-                    candidate => candidate.Isbn13 == entry.Job.Isbn13,
-                    cancellationToken);
-            if (profile?.NoticeFound == true)
+                .Where(profile => entriesToClassify.Select(entry => entry.Job.Isbn13).Contains(profile.Isbn13))
+                .ToDictionaryAsync(profile => profile.Isbn13, cancellationToken);
+        foreach (var entry in entriesToClassify)
+        {
+            var profileFound = profilesByIsbn.TryGetValue(entry.Job.Isbn13, out var profile) && profile.NoticeFound;
+            if (profileFound)
             {
                 if (entry.Job.Stage == BookRecommendationJobStage.Notice)
                 {
