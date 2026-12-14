@@ -5,7 +5,12 @@ import {from, Observable} from 'rxjs';
 
 import {environment} from '../../../environments/environment';
 import {KeycloakAuthService} from './keycloak-auth.service';
-import {HOME_ROUTE, loginRequest} from './msal-config';
+import {
+  HOME_ROUTE,
+  loginRequest,
+  REAUTHENTICATION_PROMPT,
+  SELECT_ACCOUNT_PROMPT,
+} from './msal-config';
 
 /**
  * Point d'entrée unique de la session bénévole côté interface : qui est connecté,
@@ -104,7 +109,7 @@ export class AuthSessionService {
    * authentifié, qui se retrouve alors face au même écran sans jamais entrer dans
    * l'application.
    */
-  login(startPage: string = HOME_ROUTE): Observable<void> {
+  login(startPage: string = HOME_ROUTE, prompt?: typeof REAUTHENTICATION_PROMPT): Observable<void> {
     if (this.isKeycloak) {
       return from(this.keycloakAuthService.login(startPage));
     }
@@ -115,7 +120,7 @@ export class AuthSessionService {
 
     return this.msalService.loginRedirect({
       ...loginRequest,
-      ...(requiresAccountSelection ? {prompt: 'select_account'} : {}),
+      ...(prompt ? {prompt} : requiresAccountSelection ? {prompt: SELECT_ACCOUNT_PROMPT} : {}),
       redirectStartPage: new URL(normalizeInternalRoute(startPage), window.location.origin).href,
     });
   }

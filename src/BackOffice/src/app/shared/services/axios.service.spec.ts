@@ -4,7 +4,7 @@ import {MsalService} from '@azure/msal-angular';
 import {AccountInfo} from '@azure/msal-browser';
 import {Router} from '@angular/router';
 import {TestBed} from '@angular/core/testing';
-import {of} from 'rxjs';
+import {of, throwError} from 'rxjs';
 
 import {LOGIN_ROUTE} from '../auth/msal-config';
 import {MethodEnum} from '../enums/method.enum';
@@ -42,6 +42,7 @@ describe('AxiosService', () => {
     );
     router = jasmine.createSpyObj<Router>('Router', ['navigate']);
     router.navigate.and.resolveTo(true);
+    Object.defineProperty(router, 'url', {value: '/evenement/42', configurable: true});
 
     const msalInstance = {
       getActiveAccount: jasmine.createSpy('getActiveAccount').and.returnValue(account),
@@ -104,7 +105,24 @@ describe('AxiosService', () => {
     expect(apiAccessTokenService.getApiAccessToken$).toHaveBeenCalledTimes(2);
     expect(router.navigate).toHaveBeenCalledOnceWith(
       [LOGIN_ROUTE],
-      {queryParams: {raison: 'session'}},
+      {queryParams: {raison: 'session', returnUrl: '/evenement/42'}},
+    );
+  });
+
+  it('routes to session recovery when a forced token refresh fails', async () => {
+    const refreshError = new Error('interaction_required');
+    apiAccessTokenService.getApiAccessToken$.and.returnValues(
+      of('cached-token'),
+      throwError(() => refreshError),
+    );
+    axios.defaults.adapter = adapter(config => createResponse(config, 401, null));
+
+    await expectAsync(service.request$(MethodEnum.GET, '/auth-test', null))
+      .toBeRejectedWith(refreshError);
+
+    expect(router.navigate).toHaveBeenCalledOnceWith(
+      [LOGIN_ROUTE],
+      {queryParams: {raison: 'session', returnUrl: '/evenement/42'}},
     );
   });
 

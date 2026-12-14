@@ -5,7 +5,11 @@ import axios, {type AxiosError, type InternalAxiosRequestConfig} from 'axios';
 
 import {environment} from '../../../environments/environment';
 import {MethodEnum} from '../enums/method.enum';
-import {LOGIN_ROUTE} from '../auth/msal-config';
+import {
+  LOGIN_ROUTE,
+  RETURN_URL_QUERY_PARAM,
+  SESSION_REJECTED_REASON,
+} from '../auth/msal-config';
 import {AuthSessionService} from '../auth/auth-session.service';
 import {ApiAccessTokenService} from './api-access-token.service';
 
@@ -53,7 +57,7 @@ export class AxiosService {
 
         const originalRequest = error.config as AuthRetriedRequestConfig | undefined;
         if (!originalRequest || originalRequest.__vpdAuthRetried) {
-          void this.router.navigate([LOGIN_ROUTE], {queryParams: {raison: 'session'}});
+          this.redirectToSessionRecovery();
           return Promise.reject(error);
         }
 
@@ -62,7 +66,7 @@ export class AxiosService {
         try {
           token = await firstValueFrom(this.apiAccessTokenService.getApiAccessToken$(true));
         } catch (refreshError) {
-          this.redirectIfAccountUnavailable();
+          this.redirectToSessionRecovery();
           return Promise.reject(refreshError);
         }
 
@@ -98,6 +102,15 @@ export class AxiosService {
 
     void this.router.navigate([LOGIN_ROUTE], {
       ...(this.authSession.requiresAccountSelection() ? {queryParams: {raison: 'compte'}} : {}),
+    });
+  }
+
+  private redirectToSessionRecovery(): void {
+    void this.router.navigate([LOGIN_ROUTE], {
+      queryParams: {
+        raison: SESSION_REJECTED_REASON,
+        [RETURN_URL_QUERY_PARAM]: this.router.url,
+      },
     });
   }
 }

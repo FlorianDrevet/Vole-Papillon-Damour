@@ -21,6 +21,7 @@
 
 - BackOffice, Catalog, and Scan use API access tokens for authorization roles; never trust the ID token's role claims. The backend remains the authorization boundary.
 - BackOffice uses MSAL Angular and Axios, not `MsalInterceptor`. `AppModule` waits for MSAL initialization; `<app-root>` and `<app-redirect>` must both be in `index.html`. `ApiAccessTokenService` waits for `InteractionStatus.None`, selects a sole cached account only when unambiguous, retries one 401 with a forced token refresh, and does not retry 403.
+- BackOffice sends persistent 401s and failed interactive token redirects to `/login?raison=session&returnUrl=...`. The cached account remains visible there, with an explicit same-account `prompt: 'login'` action that returns to the failed page; 403 remains an authorization failure and does not trigger reauthentication.
 - Never bootstrap the BackOffice Angular root inside an MSAL hidden iframe: the root URL doubles as silent redirect URI and could start a second router/MSAL flow before Axios reaches the API.
 - Catalog and Scan use the same active-account rule and should request `prompt: 'select_account'` when several accounts are cached with none active. Interaction-required errors can cross bundled module boundaries; classify by MSAL error codes as well as class identity.
 - Scan uses the tenant-scoped CIAM authority; its MSAL interceptor must protect `/scan/*` and `/rare-books/*`, including nested routes. Its role gate reads `roles` from an API-scoped token.
