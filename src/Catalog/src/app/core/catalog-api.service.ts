@@ -1,6 +1,7 @@
+import {isPlatformServer} from '@angular/common';
 import {HttpClient, HttpParams} from '@angular/common/http';
-import {Injectable} from '@angular/core';
-import {Observable, map} from 'rxjs';
+import {Inject, Injectable, PLATFORM_ID} from '@angular/core';
+import {Observable, map, timeout} from 'rxjs';
 
 import {environment} from '../../environments/environment';
 import {
@@ -20,11 +21,16 @@ import {
   CatalogWorkResponse,
 } from './catalog.models';
 
+export const CATALOG_SSR_REQUEST_TIMEOUT_MS = 6_000;
+
 @Injectable({providedIn: 'root'})
 export class CatalogApiService {
   private readonly apiUrl = environment.apiUrl.replace(/\/$/, '');
 
-  constructor(private readonly http: HttpClient) {}
+  constructor(
+    private readonly http: HttpClient,
+    @Inject(PLATFORM_ID) private readonly platformId: object,
+  ) {}
 
   declareAnonymousFavorite(isbn13: string): Observable<CatalogAnonymousFavoriteResponse> {
     return this.http.post<CatalogAnonymousFavoriteResponse>(
@@ -85,15 +91,15 @@ export class CatalogApiService {
   }
 
   getBook(isbn13: string): Observable<CatalogBook> {
-    return this.http.get<CatalogBook>(
+    return this.withSsrTimeout(this.http.get<CatalogBook>(
       `${this.apiUrl}/catalog/books/${encodeURIComponent(isbn13)}`,
-    );
+    ));
   }
 
   getSimilarBooks(isbn13: string): Observable<CatalogSimilarBooksResponse> {
-    return this.http.get<CatalogSimilarBooksResponse>(
+    return this.withSsrTimeout(this.http.get<CatalogSimilarBooksResponse>(
       `${this.apiUrl}/catalog/books/${encodeURIComponent(isbn13)}/similar`,
-    );
+    ));
   }
 
   getUpcomingFairs(): Observable<CatalogFair[]> {
@@ -139,9 +145,15 @@ export class CatalogApiService {
   }
 
   getWork(workId: string): Observable<CatalogWorkResponse> {
-    return this.http.get<CatalogWorkResponse>(
+    return this.withSsrTimeout(this.http.get<CatalogWorkResponse>(
       `${this.apiUrl}/catalog/works/${encodeURIComponent(workId)}`,
-    );
+    ));
+  }
+
+  private withSsrTimeout<T>(request: Observable<T>): Observable<T> {
+    return isPlatformServer(this.platformId)
+      ? request.pipe(timeout({first: CATALOG_SSR_REQUEST_TIMEOUT_MS}))
+      : request;
   }
 
   searchReferences(

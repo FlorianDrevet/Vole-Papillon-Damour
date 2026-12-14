@@ -150,7 +150,26 @@ production latency after merging and deploying the API.
 - Application tests pass 886/886 after rebase; Catalog home specs pass 23/23; Catalog production
   build passes with existing budget/CommonJS warnings. The 95-test administration-page
   spec has three alert-workflow failures in unchanged frontend files. No Azure resource,
-  database, deployment, or SQL SKU was changed; migration and post-deployment latency
-  verification remain pending. [PR #427](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/427)
-  is open and unmerged; after merge run Books runtime with `run_migrations: true`, then
-  Catalog, and remeasure the endpoints above.
+  database, deployment, or SQL SKU was changed. [PR #427](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/427)
+  merged on 2026-11-23; the current deployment state was not confirmed by the 2026-12-11
+  DEV review.
+
+## 2026-12-11 DEV public-page latency
+
+- The linked performance workbook/workspace was queried read-only for seven days. Catalog
+  book and work SSR requests repeatedly reached the 125 s ceiling around 12:10 UTC on
+  2026-12-11; correlated Catalog-to-API dependencies accounted for nearly all request time
+  in the slow samples. Ordinary successful API catalog reads had p95 around 19–28 ms, so
+  the observed long tail is intermittent service/capacity pressure rather than the normal
+  query path. API memory reached 96%, with one replica before scale-out to about two; SQL
+  metrics did not show sustained saturation.
+- `CatalogApiService` now gives SSR book, similar-book and work reads a six-second deadline.
+  Browser requests keep their existing behavior. Timeout errors follow the page's existing
+  error handling; this caps server-render wait and does not make the API query itself faster.
+- The `GET /asso-events/.../tableau/sse` 901 s maximum is a deliberately long-lived event
+  stream and must be excluded from page latency rankings. The 128 `/null` 404s were requests
+  from `meta-webindexer 1.1`, not catalogue route failures.
+- No Azure resources, database, deployment, credentials or SKU were changed. SSR safeguards
+  are in [PR #440](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/440). Recheck
+  the same routes after the code is merged and deployed; the worker/API memory option is
+  recorded separately in `NEXT.md` and remains approval-gated.

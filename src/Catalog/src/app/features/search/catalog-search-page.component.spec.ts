@@ -1,4 +1,4 @@
-import {provideZonelessChangeDetection, signal, WritableSignal} from '@angular/core';
+import {PLATFORM_ID, provideZonelessChangeDetection, signal, WritableSignal} from '@angular/core';
 import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
@@ -1660,7 +1660,7 @@ describe('CatalogSearchPageComponent', () => {
 
   it('cancels stale genre searches and only renders the latest response', () => {
     const http = TestBed.inject(HttpTestingController);
-    const httpApi = new CatalogApiService(TestBed.inject(HttpClient));
+    const httpApi = new CatalogApiService(TestBed.inject(HttpClient), TestBed.inject(PLATFORM_ID));
     api.search.and.callFake(params => httpApi.search(params));
 
     fixture.detectChanges();
