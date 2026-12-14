@@ -4,7 +4,7 @@
 
 - The four-hour production App Insights query found 51 failed `POST /scan/sessions/{scanSessionId}/close` requests (500) and 51 canonical-ISBN validation exceptions. The separate seven-day workbook review found 175 such 500 responses, latest at 2026-12-11 14:27 UTC. It also showed four isolated health 503s, abandoned requests (499), and bot `/null` 404s; details are recorded in `NEXT.md`.
 - `BookCode` stores both ISBNs and internal `2xx` labels, while recommendation jobs accept canonical ISBN-13 values only. The handler now filters with `Isbn13Check.IsCanonical`; the same handler serves Worker idle-session cleanup. Regression coverage in the merged change exercises a scan containing an internal code and an ISBN, and verifies that only the ISBN is queued.
-- The code and tests were delivered by [PR #442](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/442), merged on 2026-12-12. At merge time, deployment was not confirmed. After rebasing, PR #440 no longer duplicates that code or test; its API/Worker deployment will include the current `main` fix.
+- The code and tests were delivered by [PR #442](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/442), merged on 2026-12-12. PR #440 later deployed API/Worker image `43ac040` on 2026-12-14, so the fix is now included in the running API/Worker revisions. PR #440 did not duplicate the code or test.
 
 ## Home route with a restored scan session — 2026-12-09
 

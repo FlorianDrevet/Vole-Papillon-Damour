@@ -169,7 +169,4 @@ production latency after merging and deploying the API.
 - The `GET /asso-events/.../tableau/sse` 901 s maximum is a deliberately long-lived event
   stream and must be excluded from page latency rankings. The 128 `/null` 404s were requests
   from `meta-webindexer 1.1`, not catalogue route failures.
-- No Azure resources, database, deployment, credentials or SKU were changed. SSR safeguards
-  are in [PR #440](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/440). Recheck
-  the same routes after the code is merged and deployed; the worker/API memory option is
-  recorded separately in `NEXT.md` and remains approval-gated.
+- [PR #440](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/440) merged and deployed on 2026-12-14. The 3.11 s SSR `GET /oeuvre/OL38966031W` (API dependency 3.06 s) occurred at 08:56 UTC, before the Catalog deployment completed at 08:58:30 UTC, so it is not evidence about the new Catalog image. After that rollout, observed Catalog pages returned 200 in roughly 91–790 ms and a direct API request returned 200 in 0.10 s; a direct work-page request returned 200 in 0.37 s. These are short samples, not a representative p95. The six-second server-side deadline caps Catalog wait but does not make the API query itself faster. No CPU or memory increase was applied. A Worker recommendation failure at 09:02 UTC is recorded separately in `13-book-recommendations.md`.
