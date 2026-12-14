@@ -21,6 +21,14 @@ export const HOME_ROUTE = '/actualites';
 
 export const LOGIN_ROUTE = '/login';
 
+export const SESSION_REJECTED_REASON = 'session';
+
+export const RETURN_URL_QUERY_PARAM = 'returnUrl';
+
+export const REAUTHENTICATION_PROMPT = 'login' as const;
+
+export const SELECT_ACCOUNT_PROMPT = 'select_account' as const;
+
 export const loginRequest = {
   scopes: [environment.entra.apiScope],
 };

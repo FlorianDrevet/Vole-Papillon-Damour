@@ -3,6 +3,7 @@ import {MsalBroadcastService, MsalService} from '@azure/msal-angular';
 import {AccountInfo, AuthenticationResult, EventMessage, EventType} from '@azure/msal-browser';
 import {of, Subject} from 'rxjs';
 
+import {REAUTHENTICATION_PROMPT} from './msal-config';
 import {AuthSessionService} from './auth-session.service';
 
 function accountFixture(overrides: Partial<AccountInfo> = {}): AccountInfo {
@@ -67,6 +68,17 @@ describe('AuthSessionService', () => {
     const request = msalService.loginRedirect.calls.mostRecent().args[0] as any;
     expect(request.scopes).toEqual(['api://ebc68507-2c07-4bab-9448-2d6d489c6112/access_as_user']);
     expect(request.redirectStartPage).toBe(`${window.location.origin}/actualites`);
+  });
+
+  it('forces interactive sign-in when the API rejected the cached session', () => {
+    createService().login('/evenements', REAUTHENTICATION_PROMPT);
+
+    const request = msalService.loginRedirect.calls.mostRecent().args[0] as {
+      prompt?: string;
+      redirectStartPage?: string;
+    };
+    expect(request.prompt).toBe(REAUTHENTICATION_PROMPT);
+    expect(request.redirectStartPage).toBe(`${window.location.origin}/evenements`);
   });
 
   it('adopts the cached account as the active one', () => {

@@ -1,11 +1,17 @@
 import {Injectable} from '@angular/core';
+import {Router} from '@angular/router';
 import {MsalBroadcastService, MsalService} from '@azure/msal-angular';
 import {AccountInfo, InteractionRequiredAuthError, InteractionStatus} from '@azure/msal-browser';
 import {catchError, filter, from, Observable, switchMap, take, throwError} from 'rxjs';
 import {map} from 'rxjs/operators';
 
 import {environment} from '../../../environments/environment';
-import {loginRequest} from '../auth/msal-config';
+import {
+  LOGIN_ROUTE,
+  loginRequest,
+  RETURN_URL_QUERY_PARAM,
+  SESSION_REJECTED_REASON,
+} from '../auth/msal-config';
 import {KeycloakAuthService} from '../auth/keycloak-auth.service';
 
 const INTERACTION_REQUIRED_ERROR_CODES = new Set([
@@ -44,6 +50,7 @@ export class ApiAccessTokenService {
     private readonly msalService: MsalService,
     private readonly msalBroadcastService: MsalBroadcastService,
     private readonly keycloakAuthService: KeycloakAuthService,
+    private readonly router: Router,
   ) {}
 
   public getApiAccessToken$(forceRefresh = false): Observable<string> {
@@ -86,6 +93,7 @@ export class ApiAccessTokenService {
                     // Allow the retry action on the page to start a new redirect if
                     // MSAL rejected the first one before navigating away.
                     this.interactiveRedirectStarted = false;
+                    this.redirectToSessionRecovery();
                   },
                 });
             }
@@ -111,6 +119,15 @@ export class ApiAccessTokenService {
     const onlyAccount = cachedAccounts[0];
     this.msalService.instance.setActiveAccount(onlyAccount);
     return onlyAccount;
+  }
+
+  private redirectToSessionRecovery(): void {
+    void this.router.navigate([LOGIN_ROUTE], {
+      queryParams: {
+        raison: SESSION_REJECTED_REASON,
+        [RETURN_URL_QUERY_PARAM]: this.router.url,
+      },
+    });
   }
 }
 

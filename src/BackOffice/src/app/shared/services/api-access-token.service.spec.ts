@@ -1,8 +1,10 @@
 import {TestBed} from '@angular/core/testing';
 import {MsalBroadcastService, MsalService} from '@azure/msal-angular';
 import {AccountInfo, AuthenticationResult, InteractionStatus} from '@azure/msal-browser';
+import {Router} from '@angular/router';
 import {BehaviorSubject, firstValueFrom, of, throwError} from 'rxjs';
 
+import {LOGIN_ROUTE} from '../auth/msal-config';
 import {ApiAccessTokenService} from './api-access-token.service';
 
 describe('ApiAccessTokenService', () => {
@@ -17,6 +19,7 @@ describe('ApiAccessTokenService', () => {
 
   let service: ApiAccessTokenService;
   let msalService: jasmine.SpyObj<MsalService>;
+  let router: jasmine.SpyObj<Router>;
   let inProgress$: BehaviorSubject<InteractionStatus>;
 
   beforeEach(() => {
@@ -36,11 +39,16 @@ describe('ApiAccessTokenService', () => {
     msalService.acquireTokenSilent.and.returnValue(of({accessToken: 'api-access-token'} as AuthenticationResult));
     msalService.acquireTokenRedirect.and.returnValue(of(undefined));
 
+    router = jasmine.createSpyObj<Router>('Router', ['navigate']);
+    router.navigate.and.resolveTo(true);
+    Object.defineProperty(router, 'url', {value: '/evenements', configurable: true});
+
     TestBed.configureTestingModule({
       providers: [
         ApiAccessTokenService,
         {provide: MsalService, useValue: msalService},
         {provide: MsalBroadcastService, useValue: {inProgress$}},
+        {provide: Router, useValue: router},
       ],
     });
 
@@ -148,5 +156,21 @@ describe('ApiAccessTokenService', () => {
       scopes: ['api://ebc68507-2c07-4bab-9448-2d6d489c6112/access_as_user'],
       redirectStartPage: window.location.href,
     });
+  });
+
+  it('offers session recovery when Entra cannot start interactive renewal', async () => {
+    const silentError = {errorCode: 'login_required'};
+    msalService.acquireTokenSilent.and.returnValue(throwError(() => silentError));
+    msalService.acquireTokenRedirect.and.returnValue(
+      throwError(() => new Error('interaction_in_progress')),
+    );
+
+    await expectAsync(firstValueFrom(service.getApiAccessToken$()))
+      .toBeRejectedWith(silentError);
+
+    expect(router.navigate).toHaveBeenCalledOnceWith(
+      [LOGIN_ROUTE],
+      {queryParams: {raison: 'session', returnUrl: '/evenements'}},
+    );
   });
 });

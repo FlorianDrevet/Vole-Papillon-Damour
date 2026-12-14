@@ -12,10 +12,10 @@ const environmentSources = await Promise.all([
   readFile(new URL('../src/environments/environment.development.ts', import.meta.url), 'utf8'),
 ]);
 
-test('provides a host element for every bootstrapped root component', () => {
+test('provides a host element for every provider-specific root component', () => {
   assert.match(
     appModule,
-    /bootstrap:\s*\[\s*AppComponent,\s*MsalRedirectComponent\s*\]/s,
+    /bootstrap:\s*\[\s*AppComponent,\s*\.\.\.\(environment\.auth_provider === 'entra' \? \[MsalRedirectComponent\] : \[\]\),\s*\]/s,
   );
   assert.match(indexHtml, /<app-root\b[^>]*><\/app-root>/);
   assert.match(indexHtml, /<app-redirect\b[^>]*><\/app-redirect>/);
@@ -76,8 +76,8 @@ test('leaves the Entra redirect landing route unguarded', () => {
 test('initializes MSAL before root components read the cached account', () => {
   assert.match(
     appModule,
-    /provideAppInitializer\(\(\)\s*=>\s*inject\(MsalService\)\.initialize\(\)\)/s,
-    'MSAL must be initialized before AuthSessionService reads the account cache',
+    /provideAppInitializer\(\(\)\s*=>\s*environment\.auth_provider === 'keycloak'\s*\?\s*inject\(KeycloakAuthService\)\.initialize\(\)\s*:\s*inject\(MsalService\)\.initialize\(\)\)/s,
+    'the selected identity provider must be initialized before AuthSessionService reads its account cache',
   );
 });
 

@@ -3,16 +3,19 @@ import {ActivatedRoute} from '@angular/router';
 
 import {environment} from '../../../environments/environment';
 import {AuthSessionService} from '../../shared/auth/auth-session.service';
-import {HOME_ROUTE} from '../../shared/auth/msal-config';
+import {
+  HOME_ROUTE,
+  REAUTHENTICATION_PROMPT,
+  RETURN_URL_QUERY_PARAM,
+  SESSION_REJECTED_REASON,
+} from '../../shared/auth/msal-config';
 
 /**
  * Écran de connexion.
  *
  * Il gère aussi le cas « déjà connecté » : l'application y renvoie quand un appel
- * à l'API est refusé, et l'ancienne version n'affichait alors qu'un bouton
- * « Se connecter » qui relançait une redirection pour revenir au même endroit.
- * Le bénévole voit maintenant sous quel compte il est, peut entrer directement,
- * ou changer de compte.
+ * à l'API est refusé. Le compte reste visible, avec une action pour renouveler la
+ * session du même compte ou se connecter avec un autre.
  */
 @Component({
   selector: 'app-login',
@@ -36,7 +39,7 @@ export class LoginComponent {
 
   /** Renseigné par l'intercepteur HTTP quand une session n'est plus acceptée. */
   protected readonly wasSessionRejected = computed(
-    () => this.route.snapshot.queryParamMap.get('raison') === 'session',
+    () => this.route.snapshot.queryParamMap.get('raison') === SESSION_REJECTED_REASON,
   );
 
   protected onLoginClick(): void {
@@ -44,8 +47,12 @@ export class LoginComponent {
 
     // Une erreur du fournisseur local ou une redirection interrompue reste
     // visible et propose une action de récupération sur l'écran de connexion.
-    const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') ?? this.homeRoute;
-    this.authSession.login(returnUrl).subscribe({
+    const returnUrl = this.route.snapshot.queryParamMap.get(RETURN_URL_QUERY_PARAM)
+      ?? this.homeRoute;
+    const prompt = this.wasSessionRejected() && this.isAuthenticated()
+      ? REAUTHENTICATION_PROMPT
+      : undefined;
+    this.authSession.login(returnUrl, prompt).subscribe({
       error: () => this.hasFailed.set(true),
     });
   }
