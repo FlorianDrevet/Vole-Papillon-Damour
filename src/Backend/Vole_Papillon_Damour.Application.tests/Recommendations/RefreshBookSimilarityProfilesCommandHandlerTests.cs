@@ -72,6 +72,55 @@ public sealed class RefreshBookSimilarityProfilesCommandHandlerTests
     }
 
     [Fact]
+    public async Task Handle_WhenIsbnBatchIsSpecified_RefreshesEveryRequestedBookInOneBatch()
+    {
+        const string firstIsbn = "9782070363735";
+        const string secondIsbn = "9783140464079";
+        await using var fixture = await RecommendationProfileFixture.CreateAsync();
+        await fixture.AddBookAsync(firstIsbn, Now.AddDays(-1));
+        await fixture.AddBookAsync(secondIsbn, Now.AddDays(-1));
+        var reader = new CapturingNoticeReader(isbn => Edition(isbn));
+        var handler = CreateHandler(fixture.Context, reader, enabled: true, profileBatchSize: 1);
+
+        var result = await handler.Handle(
+            new RefreshBookSimilarityProfilesCommand(Isbn13s: [firstIsbn, secondIsbn]),
+            CancellationToken.None);
+
+        result.Candidates.Should().Be(2);
+        result.Found.Should().Be(2);
+        result.NotFound.Should().Be(0);
+        reader.Calls.Should().Equal(firstIsbn, secondIsbn);
+        (await fixture.Context.BookSimilarityProfiles.CountAsync()).Should().Be(2);
+    }
+
+    [Fact]
+    public async Task Handle_WhenOneNoticeReadFailsInABatch_ContinuesAndReportsThatIsbn()
+    {
+        const string failedIsbn = "9782070363735";
+        const string successfulIsbn = "9783140464079";
+        await using var fixture = await RecommendationProfileFixture.CreateAsync();
+        await fixture.AddBookAsync(failedIsbn, Now.AddDays(-1));
+        await fixture.AddBookAsync(successfulIsbn, Now.AddDays(-1));
+        var reader = new CapturingNoticeReader(isbn => isbn == failedIsbn
+            ? throw new InvalidOperationException("Notice provider unavailable.")
+            : Edition(isbn));
+        var handler = CreateHandler(fixture.Context, reader, enabled: true);
+
+        var result = await handler.Handle(
+            new RefreshBookSimilarityProfilesCommand(Isbn13s: [failedIsbn, successfulIsbn]),
+            CancellationToken.None);
+
+        result.Candidates.Should().Be(2);
+        result.Found.Should().Be(1);
+        result.NotFound.Should().Be(0);
+        result.Failures.Should().ContainKey(failedIsbn)
+            .WhoseValue.Should().Contain("Notice provider unavailable.");
+        reader.Calls.Should().Equal(failedIsbn, successfulIsbn);
+        (await fixture.Context.BookSimilarityProfiles.Select(profile => profile.Isbn13).ToArrayAsync())
+            .Should().Equal(successfulIsbn);
+    }
+
+    [Fact]
     public async Task Handle_WhenIsbnIsSpecified_IgnoresProfileStatusesOfOtherBooks()
     {
         await using var fixture = await RecommendationProfileFixture.CreateAsync();

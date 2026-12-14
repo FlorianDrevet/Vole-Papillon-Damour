@@ -76,6 +76,81 @@ public sealed class NeighborComputerTests
     }
 
     [Fact]
+    public void ComputeIncremental_WhenCandidateChanges_MatchesAFullRecompute()
+    {
+        var features = new[]
+        {
+            SimilarityFeatureBuilder.Build(Edition("9782070363735", "Livre A", surnames: ["Auteur A"])),
+            SimilarityFeatureBuilder.Build(Edition("9783140464079", "Livre B", surnames: ["Auteur B"])),
+            SimilarityFeatureBuilder.Build(Edition("9782266233200", "Livre C", surnames: ["Auteur C"])),
+            SimilarityFeatureBuilder.Build(Edition("9782266282000", "Livre D", surnames: ["Auteur D"])),
+            SimilarityFeatureBuilder.Build(Edition("9782221249420", "Livre E", surnames: ["Auteur E"])),
+        };
+        var originalVectors = new[]
+        {
+            Vector(1f, 0f),
+            Vector(0f, 1f),
+            Vector(0f, 1f),
+            Vector(0.8f, 0.6f),
+            Vector(1f, 0f),
+        };
+        var updatedVectors = originalVectors.ToArray();
+        updatedVectors[2] = Vector(1f, 0f);
+        var current = NeighborComputer.Compute(features, originalVectors, 2);
+
+        AssertIncrementalMatchesFullRecompute(features, updatedVectors, ["9782266233200"], current, 2);
+    }
+
+    [Fact]
+    public void ComputeIncremental_WhenCandidateIsRemoved_MatchesAFullRecomputeAndClearsItsRows()
+    {
+        var originalFeatures = new[]
+        {
+            SimilarityFeatureBuilder.Build(Edition("9782070363735", "Livre A", surnames: ["Auteur A"])),
+            SimilarityFeatureBuilder.Build(Edition("9783140464079", "Livre B", surnames: ["Auteur B"])),
+            SimilarityFeatureBuilder.Build(Edition("9782266233200", "Livre C", surnames: ["Auteur C"])),
+            SimilarityFeatureBuilder.Build(Edition("9782266282000", "Livre D", surnames: ["Auteur D"])),
+        };
+        var originalVectors = new[] { Vector(1f, 0f), Vector(0f, 1f), Vector(0.9f, 0.1f), Vector(0.8f, 0.2f) };
+        var current = NeighborComputer.Compute(originalFeatures, originalVectors, 1);
+        var remainingFeatures = originalFeatures.Where(feature => feature.Isbn13 != "9782266233200").ToArray();
+        var remainingVectors = new[] { originalVectors[0], originalVectors[1], originalVectors[3] };
+
+        var incremental = NeighborComputer.ComputeIncremental(
+            remainingFeatures,
+            remainingVectors,
+            ["9782266233200"],
+            current,
+            1);
+
+        incremental["9782266233200"].Should().BeEmpty();
+        AssertIncrementalMatchesFullRecompute(
+            remainingFeatures,
+            remainingVectors,
+            ["9782266233200"],
+            current,
+            1);
+    }
+
+    [Fact]
+    public void ComputeIncremental_WhenCandidateBecomesIneligible_MatchesAFullRecompute()
+    {
+        var features = new[]
+        {
+            SimilarityFeatureBuilder.Build(Edition("9782070363735", "Livre A", surnames: ["Auteur A"])),
+            SimilarityFeatureBuilder.Build(Edition("9783140464079", "Livre B", surnames: ["Auteur B"])),
+            SimilarityFeatureBuilder.Build(Edition("9782266233200", "Livre C", surnames: ["Auteur C"])),
+            SimilarityFeatureBuilder.Build(Edition("9782266282000", "Livre D", surnames: ["Auteur D"])),
+        };
+        var vectors = new[] { Vector(1f, 0f), Vector(0f, 1f), Vector(0.9f, 0.1f), Vector(0.8f, 0.2f) };
+        var current = NeighborComputer.Compute(features, vectors, 1);
+        var eligible = new HashSet<string>(features.Select(feature => feature.Isbn13), StringComparer.Ordinal);
+        eligible.Remove("9782266233200");
+
+        AssertIncrementalMatchesFullRecompute(features, vectors, ["9782266233200"], current, 1, eligible);
+    }
+
+    [Fact]
     public void Compute_FavoriteReferenceKeepsItsNeighborsButIsNotACandidateForOtherBooks()
     {
         var features = new[]
@@ -103,4 +178,38 @@ public sealed class NeighborComputerTests
 
         NeighborComputer.Adjust(q, c).Reason.Should().Be(NeighborReason.SameAuthor);
     }
+
+    private static void AssertIncrementalMatchesFullRecompute(
+        IReadOnlyList<SimilarityFeatures> features,
+        IReadOnlyList<float[]> vectors,
+        IReadOnlyCollection<string> changedIsbns,
+        IReadOnlyDictionary<string, IReadOnlyList<NeighborCandidate>> current,
+        int neighborsPerBook,
+        IReadOnlySet<string>? candidateEligible = null)
+    {
+        var incremental = NeighborComputer.ComputeIncremental(
+            features,
+            vectors,
+            changedIsbns,
+            current,
+            neighborsPerBook,
+            candidateEligible);
+        var full = NeighborComputer.Compute(features, vectors, neighborsPerBook, candidateEligible);
+
+        foreach (var feature in features)
+        {
+            var actual = incremental.TryGetValue(feature.Isbn13, out var updated)
+                ? updated
+                : current.GetValueOrDefault(feature.Isbn13) ?? [];
+            actual.Select(ToComparable).Should().Equal(full[feature.Isbn13].Select(ToComparable));
+        }
+
+        foreach (var removedIsbn in changedIsbns.Except(features.Select(feature => feature.Isbn13), StringComparer.Ordinal))
+        {
+            incremental.GetValueOrDefault(removedIsbn)?.Should().BeEmpty();
+        }
+    }
+
+    private static (string Isbn13, float Score, NeighborReason Reason) ToComparable(NeighborCandidate candidate) =>
+        (candidate.NeighborIsbn13, candidate.Score, candidate.Reason);
 }

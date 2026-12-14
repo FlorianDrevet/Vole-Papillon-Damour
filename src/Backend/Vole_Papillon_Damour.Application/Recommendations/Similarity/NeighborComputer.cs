@@ -43,59 +43,83 @@ public static class NeighborComputer
 
         ArgumentNullException.ThrowIfNull(changedIsbns);
         ArgumentNullException.ThrowIfNull(currentNeighbors);
+        if (neighborsPerBook < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(neighborsPerBook));
+        }
 
         var changed = changedIsbns.ToHashSet(StringComparer.Ordinal);
         var featuresByIsbn = features.ToDictionary(feature => feature.Isbn13, StringComparer.Ordinal);
-        var affected = new HashSet<string>(changed, StringComparer.Ordinal);
+        var fullRecompute = new HashSet<string>(changed, StringComparer.Ordinal);
         foreach (var (isbn13, neighbors) in currentNeighbors)
         {
             if (neighbors.Any(neighbor => changed.Contains(neighbor.NeighborIsbn13)))
             {
-                affected.Add(isbn13);
+                fullRecompute.Add(isbn13);
             }
         }
 
         var vectorByIsbn = features
             .Select((feature, index) => (feature.Isbn13, Vector: vectors[index]))
             .ToDictionary(item => item.Isbn13, item => item.Vector, StringComparer.Ordinal);
-        foreach (var changedIsbn in changed)
+        var changedCandidates = changed
+            .Where(featuresByIsbn.ContainsKey)
+            .Select(isbn13 => featuresByIsbn[isbn13])
+            .ToArray();
+        var incrementalUpdates = new Dictionary<string, IReadOnlyList<NeighborCandidate>>(StringComparer.Ordinal);
+        foreach (var query in features)
         {
-            if (!featuresByIsbn.TryGetValue(changedIsbn, out var candidate))
+            if (fullRecompute.Contains(query.Isbn13))
             {
                 continue;
             }
 
-            foreach (var query in features)
+            currentNeighbors.TryGetValue(query.Isbn13, out var current);
+            current ??= Array.Empty<NeighborCandidate>();
+            var changedNeighbors = new List<NeighborCandidate>(changedCandidates.Length);
+            foreach (var candidate in changedCandidates)
             {
-                if (changed.Contains(query.Isbn13) || SimilarityFeatureBuilder.SameWork(query, candidate))
+                if ((candidateEligible is not null && !candidateEligible.Contains(candidate.Isbn13)) ||
+                    SimilarityFeatureBuilder.SameWork(query, candidate))
                 {
                     continue;
                 }
 
-                currentNeighbors.TryGetValue(query.Isbn13, out var existing);
-                existing ??= Array.Empty<NeighborCandidate>();
-                if (existing.Any(neighbor => neighbor.NeighborIsbn13 == changedIsbn) ||
-                    IsWithinTopNeighbors(
-                        query,
-                        vectorByIsbn[query.Isbn13],
-                        candidate,
-                        vectorByIsbn[changedIsbn],
-                        existing,
-                        neighborsPerBook))
-                {
-                    affected.Add(query.Isbn13);
-                }
+                var (bonus, reason) = Adjust(query, candidate);
+                var score = TensorPrimitives.Dot<float>(vectorByIsbn[query.Isbn13], vectorByIsbn[candidate.Isbn13]) + bonus;
+                changedNeighbors.Add(new NeighborCandidate(candidate.Isbn13, score, reason));
+            }
+
+            if (changedNeighbors.Count == 0)
+            {
+                continue;
+            }
+
+            // A short existing list means some unchanged candidates may also be needed to fill
+            // the requested top-K, so recompute that query against the complete candidate set.
+            if (current.Count < neighborsPerBook)
+            {
+                fullRecompute.Add(query.Isbn13);
+                continue;
+            }
+
+            var mergedCandidates = current.Concat(changedNeighbors).ToList();
+            mergedCandidates.Sort(BestFirstComparer.Instance);
+            var merged = mergedCandidates.Take(neighborsPerBook).ToArray();
+            if (!SameNeighbors(current, merged))
+            {
+                incrementalUpdates[query.Isbn13] = merged;
             }
         }
 
         var recomputed = ComputeForBooks(
             features,
             vectors,
-            affected.Where(featuresByIsbn.ContainsKey),
+            fullRecompute.Where(featuresByIsbn.ContainsKey),
             neighborsPerBook,
             candidateEligible);
-        var result = new Dictionary<string, IReadOnlyList<NeighborCandidate>>(StringComparer.Ordinal);
-        foreach (var isbn13 in affected)
+        var result = new Dictionary<string, IReadOnlyList<NeighborCandidate>>(incrementalUpdates, StringComparer.Ordinal);
+        foreach (var isbn13 in fullRecompute)
         {
             result[isbn13] = recomputed.TryGetValue(isbn13, out var neighbors)
                 ? neighbors
@@ -103,6 +127,26 @@ public static class NeighborComputer
         }
 
         return result;
+    }
+
+    private static bool SameNeighbors(
+        IReadOnlyList<NeighborCandidate> current,
+        IReadOnlyList<NeighborCandidate> updated)
+    {
+        if (current.Count != updated.Count)
+        {
+            return false;
+        }
+
+        for (var index = 0; index < current.Count; index++)
+        {
+            if (current[index] != updated[index])
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public static IReadOnlyDictionary<string, IReadOnlyList<NeighborCandidate>> ComputeForBooks(
@@ -202,27 +246,6 @@ public static class NeighborComputer
         }
 
         return (bonus, reason ?? NeighborReason.Theme);
-    }
-
-    private static bool IsWithinTopNeighbors(
-        SimilarityFeatures query,
-        float[] queryVector,
-        SimilarityFeatures candidate,
-        float[] candidateVector,
-        IReadOnlyList<NeighborCandidate> current,
-        int neighborsPerBook)
-    {
-        if (neighborsPerBook == 0 || current.Count < neighborsPerBook)
-        {
-            return neighborsPerBook > 0;
-        }
-
-        var candidateScore = TensorPrimitives.Dot<float>(queryVector, candidateVector) +
-                             Adjust(query, candidate).Bonus;
-        var worst = current[^1];
-        return candidateScore > worst.Score ||
-               (candidateScore == worst.Score &&
-                string.CompareOrdinal(candidate.Isbn13, worst.NeighborIsbn13) < 0);
     }
 
     private readonly record struct NeighborPriority(float Score, string Isbn13);

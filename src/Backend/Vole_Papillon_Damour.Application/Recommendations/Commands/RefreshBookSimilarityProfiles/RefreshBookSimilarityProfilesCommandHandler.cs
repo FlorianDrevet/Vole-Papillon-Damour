@@ -36,7 +36,8 @@ public sealed class RefreshBookSimilarityProfilesCommandHandler(
         var bookQuery = dbContext.Books
             .AsNoTracking()
             .Where(book => !book.IsHiddenFromCatalog && book.RedirectedToIsbn13 == null);
-        string? requestedProfileIsbn = null;
+        var hasRequestedIsbns = request.Isbn13 is not null || request.Isbn13s is not null;
+        var requestedIsbns = new HashSet<string>(StringComparer.Ordinal);
         if (request.Isbn13 is { } requestedIsbn13)
         {
             if (!Isbn13.TryCreate(requestedIsbn13, out var isbn13))
@@ -44,17 +45,42 @@ public sealed class RefreshBookSimilarityProfilesCommandHandler(
                 return new RefreshBookSimilarityProfilesResult(0, 0, 0);
             }
 
-            bookQuery = bookQuery.Where(book => book.Id == isbn13);
-            requestedProfileIsbn = isbn13.Value;
+            requestedIsbns.Add(isbn13.Value);
+        }
+
+        if (request.Isbn13s is { } requestedIsbnValues)
+        {
+            foreach (var requestedIsbnValue in requestedIsbnValues)
+            {
+                if (Isbn13.TryCreate(requestedIsbnValue, out var isbn13))
+                {
+                    requestedIsbns.Add(isbn13.Value);
+                }
+            }
+        }
+
+        if (hasRequestedIsbns)
+        {
+            if (requestedIsbns.Count == 0)
+            {
+                return new RefreshBookSimilarityProfilesResult(0, 0, 0);
+            }
+
+            var requestedBookIds = requestedIsbns
+                .Select(value => BookCode.TryCreate(value, out var bookCode)
+                    ? bookCode
+                    : throw new InvalidOperationException("A validated ISBN could not be parsed as a book code."))
+                .ToArray();
+            bookQuery = bookQuery.Where(book => requestedBookIds.Contains(book.Id));
         }
 
         var books = await bookQuery
             .Select(book => new { Isbn13 = book.Id, book.UpdatedAt, book.IsIsbndbSourced })
             .ToListAsync(cancellationToken);
         var profileStatusQuery = dbContext.BookSimilarityProfiles.AsNoTracking();
-        if (requestedProfileIsbn is not null)
+        if (hasRequestedIsbns)
         {
-            profileStatusQuery = profileStatusQuery.Where(profile => profile.Isbn13 == requestedProfileIsbn);
+            profileStatusQuery = profileStatusQuery.Where(profile => requestedIsbns.Contains(profile.Isbn13));
         }
 
         var profileStatuses = await profileStatusQuery
@@ -79,7 +105,7 @@ public sealed class RefreshBookSimilarityProfilesCommandHandler(
                     ? profile.NoticeFetchedAt ?? DateTime.MinValue
                     : DateTime.MinValue)
             .ThenBy(book => book.UpdatedAt)
-            .Take(Math.Max(0, settings.ProfileBatchSize))
+            .Take(Math.Max(0, hasRequestedIsbns ? requestedIsbns.Count : settings.ProfileBatchSize))
             .ToArray();
 
         if (candidates.Length == 0)
@@ -87,8 +113,33 @@ public sealed class RefreshBookSimilarityProfilesCommandHandler(
             return new RefreshBookSimilarityProfilesResult(0, 0, 0);
         }
 
+        var candidateIsbns = candidates.Select(book => book.Isbn13.Value).ToArray();
+        var profiles = await dbContext.BookSimilarityProfiles
+            .Where(profile => candidateIsbns.Contains(profile.Isbn13))
+            .ToDictionaryAsync(profile => profile.Isbn13, cancellationToken);
+
+        var noticesByIsbn = new Dictionary<string, SimilarityEdition?>(StringComparer.Ordinal);
+        var failures = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var candidate in candidates)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var isbn13 = candidate.Isbn13.Value;
+            try
+            {
+                noticesByIsbn[isbn13] = await noticeReader.ReadAsync(isbn13, cancellationToken);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception exception) when (request.Isbn13s is not null)
+            {
+                failures[isbn13] = $"{exception.GetType().Name}: {exception.Message}";
+            }
+        }
+
         var isbndbCandidateIds = candidates
-            .Where(candidate => candidate.IsIsbndbSourced)
+            .Where(candidate => candidate.IsIsbndbSourced && noticesByIsbn.ContainsKey(candidate.Isbn13.Value))
             .Select(candidate => candidate.Isbn13)
             .ToArray();
         var isbndbBooks = isbndbCandidateIds.Length == 0
@@ -105,10 +156,17 @@ public sealed class RefreshBookSimilarityProfilesCommandHandler(
                 .Where(record => isbndbCandidateIds.Contains(record.Isbn13))
                 .ToDictionaryAsync(record => (BookCode)record.Isbn13, cancellationToken);
 
-        var candidateIsbns = candidates.Select(book => book.Isbn13.Value).ToArray();
-        var profiles = await dbContext.BookSimilarityProfiles
-            .Where(profile => candidateIsbns.Contains(profile.Isbn13))
-            .ToDictionaryAsync(profile => profile.Isbn13, cancellationToken);
+        var freeNoticeBookIds = candidates
+            .Where(candidate => !candidate.IsIsbndbSourced &&
+                                noticesByIsbn.TryGetValue(candidate.Isbn13.Value, out var notice) &&
+                                notice is not null)
+            .Select(candidate => candidate.Isbn13)
+            .ToArray();
+        var freeNoticeBooks = freeNoticeBookIds.Length == 0
+            ? new Dictionary<BookCode, Book>()
+            : await dbContext.Books
+                .Where(book => freeNoticeBookIds.Contains(book.Id))
+                .ToDictionaryAsync(book => book.Id, cancellationToken);
 
         var found = 0;
         var notFound = 0;
@@ -116,7 +174,12 @@ public sealed class RefreshBookSimilarityProfilesCommandHandler(
         {
             cancellationToken.ThrowIfCancellationRequested();
             var isbn13 = candidate.Isbn13.Value;
-            var freeNotice = await noticeReader.ReadAsync(isbn13, cancellationToken);
+            if (failures.ContainsKey(isbn13))
+            {
+                continue;
+            }
+
+            var freeNotice = noticesByIsbn[isbn13];
             var edition = candidate.IsIsbndbSourced &&
                           isbndbBooks.TryGetValue(candidate.Isbn13, out var isbndbBook)
                 ? CreateIsbndbEdition(
@@ -140,8 +203,7 @@ public sealed class RefreshBookSimilarityProfilesCommandHandler(
             }
             else
             {
-                var book = await dbContext.Books
-                    .SingleOrDefaultAsync(candidateBook => candidateBook.Id == candidate.Isbn13, cancellationToken);
+                var book = freeNoticeBooks.GetValueOrDefault(candidate.Isbn13);
                 var editionSummary = BookSummaryText.Clean(edition.EditionSummary, edition.Title);
                 var openLibrarySummary = BookSummaryText.Clean(edition.OpenLibraryDescription, edition.Title);
                 var summary = editionSummary ?? openLibrarySummary;
@@ -185,7 +247,11 @@ public sealed class RefreshBookSimilarityProfilesCommandHandler(
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);
-        return new RefreshBookSimilarityProfilesResult(candidates.Length, found, notFound);
+        return new RefreshBookSimilarityProfilesResult(
+            candidates.Length,
+            found,
+            notFound,
+            failures.Count == 0 ? null : failures);
     }
 
     private static SimilarityEdition CreateIsbndbEdition(
