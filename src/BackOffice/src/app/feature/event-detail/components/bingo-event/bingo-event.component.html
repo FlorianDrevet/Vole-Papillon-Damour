@@ -1,4 +1,4 @@
-<div class="flex flex-col gap-10">
+<div class="flex w-full min-w-0 flex-col gap-10">
   <app-general-infos [vpdEvent]="vpdEvent()">
     <app-section-infos-event
       Title="Date"
@@ -25,10 +25,10 @@
     ></app-section-infos-event>
   </app-general-infos>
 
-  <div class="flex flex-col gap-6 border-t border-line-2 pt-8">
-    <div class="flex items-center justify-between gap-4">
-      <app-group-heading title="Lots du loto"></app-group-heading>
-      <app-pill-button (click)="openCreatePartie()" type="button" [small]="true" class="shrink-0">
+  <div class="flex w-full min-w-0 flex-col gap-6 border-t border-line-2 pt-8">
+    <div class="flex w-full min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+      <app-group-heading title="Lots du loto" class="block w-full min-w-0 sm:flex-1"></app-group-heading>
+      <app-pill-button (click)="openCreatePartie()" type="button" [small]="true" class="shrink-0 self-start sm:self-auto">
         <app-icon name="add" [size]="15"></app-icon>
         Créer une partie
       </app-pill-button>
@@ -37,7 +37,7 @@
     @if (vpdEvent().parties.length === 0) {
       <p class="text-[15px] text-slate-2">Liste des lots prochainement disponible…</p>
     } @else {
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 2xl:grid-cols-3">
+      <div class="grid w-full min-w-0 grid-cols-1 gap-6 lg:grid-cols-2 2xl:grid-cols-3">
         @for (partie of vpdEvent().parties; track partie.id) {
           <app-partie-card [Partie]="partie" [Event]="vpdEvent()" (eventUpdated)="eventUdpated($event)"></app-partie-card>
         }
