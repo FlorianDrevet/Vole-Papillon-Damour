@@ -1,0 +1,29 @@
+{
+  "project": "replace-with-project-name",
+  "entries": [
+    {
+      "id": "ADR-EXAMPLE-001",
+      "title": "Example repository decision",
+      "description": "Replace this proposal with a decision supported by current project evidence.",
+      "owner": "engineering-team",
+      "type": "decision",
+      "deciders": [],
+      "origin": "project",
+      "supersedes": [],
+      "scope": [
+        "src/example/**"
+      ],
+      "sources": [
+        {
+          "path": "LLM-Memory/README.md",
+          "status": "current"
+        }
+      ],
+      "related": [
+        "components/README"
+      ],
+      "summary": "State the proposed decision, its rationale, consequences and replacement conditions.",
+      "uncertainty": "Replace this text or remove it after verification."
+    }
+  ]
+}
