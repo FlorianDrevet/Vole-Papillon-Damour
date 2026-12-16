@@ -56,6 +56,8 @@ worktree `.worktrees/memoire-pilote`. Tout le travail est non commité.
 
 ## Ce qui reste (à faire ou à décider)
 
+Limite connue : le moteur ne peut pas lire les sources sous `.github/` dans la CI Linux (erreur « Could not find item … .github », non reproduite sous Windows). Les trois workflows de déploiement cités par DAT-05 ne sont donc pas suivis par empreinte ; leurs renvois restent dans le corps du chapitre. À remonter à l'équipe portulan.
+
 Ordre recommandé (mis à jour le 2026-12-16) :
 
 1. **Architecte** : `florian.drevet@magellangroup.eu` déclaré dans `approvals.decision.approvers` (manifeste) et dans `deciders` des pages acceptées. **Suppléant** : toujours `TODO(auteur)`, à renseigner.
