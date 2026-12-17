@@ -17,18 +17,19 @@ Before editing files:
 4. If `tools/worktree-dependency-sharing.mjs` is available in the current checkout, install its clone-local hook before creating a worktree:
 
    ```powershell
-   node tools/worktree-dependency-sharing.mjs --install
+   rtk node tools/worktree-dependency-sharing.mjs --install
    ```
 
    This is idempotent and changes only the common Git hooks directory for this local clone.
 
-5. Create a sibling worktree and a new branch directly from the fetched base:
+5. Ensure the repository-root `.gitignore` contains the root-anchored `/.worktrees/` rule (add it if missing), then create the task worktree under that directory on a new branch directly from the fetched base. This keeps worktrees inside the repository folder while Git ignores their contents:
 
    ```powershell
-   rtk git worktree add -b <type>/<short-slug> <sibling-worktree-path> origin/main
+   rtk git check-ignore -v .worktrees/<short-slug>
+   rtk git worktree add -b <type>/<short-slug> .worktrees/<short-slug> origin/main
    ```
 
-`origin/main` is the authoritative freshly pulled base. Do not start from a stale local `main`. Use a descriptive branch such as `feat/...`, `fix/...`, `refactor/...` or `docs/...`.
+Create `.worktrees/` if it does not exist. `origin/main` is the authoritative freshly pulled base. Do not start from a stale local `main`. Use a descriptive branch such as `feat/...`, `fix/...`, `refactor/...` or `docs/...`.
 
 If a task is already underway, verify that the active worktree is dedicated to that task and based on `origin/main`; otherwise stop and move the work to a new worktree before continuing. Never reset or discard another worktree's changes to make this possible. See [worktree dependency sharing](../../../docs/development/worktree-dependency-sharing.md) for the local hook setup and behavior.
 
