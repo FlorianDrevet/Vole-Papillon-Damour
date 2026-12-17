@@ -16,6 +16,7 @@ s'y réfère par leurs identifiants (`RG-nn`, `ENF-nn`, `DT-nn`, `QT-nn`, `R-nn`
 |---|---|
 | **Où j'en suis** | [`../../../NEXT.md`](../../../NEXT.md) — à la racine du dépôt |
 | Quoi faire, dans quel ordre | Les fichiers de lots ci-dessous |
+| Fiabiliser la lecture ISBN et exploiter le Wi-Fi au local | [Lecture des codes et connexion du Scan](scan-lecture-et-connexion.md) |
 | Pourquoi c'est fait comme ça | [`../technique/`](../technique/README.md) |
 | Ce que le système doit faire | [`../README.md`](../README.md) |
 

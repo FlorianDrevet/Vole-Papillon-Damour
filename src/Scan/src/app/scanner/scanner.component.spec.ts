@@ -1182,11 +1182,33 @@ describe('ScannerComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('.cash-lookup-progress')?.textContent)
-      .toContain('Scan détecté');
+      .toContain('Recherche en cours');
 
     metadataResponse.next(createMetadata());
     metadataResponse.complete();
     await lookup;
+  });
+
+  it('shows the normalized code in the camera loader while cash lookup is pending', () => {
+    const workflow = jasmine.createSpyObj<ScanWorkflowService>('ScanWorkflowService', ['getCatalogBook']);
+    workflow.getCatalogBook.and.returnValue(new Promise(() => undefined));
+    (component as unknown as {scanWorkflow: ScanWorkflowService}).scanWorkflow = workflow;
+    let onDetected: ((rawValue: string) => void) | undefined;
+    cameraService.start.and.callFake(async (_container, callback) => {
+      onDetected = callback;
+      return {resume: () => undefined, refocus: async () => true, stop: async () => undefined};
+    });
+    component.authAvailable = true;
+    component.isAuthenticated = true;
+    component.openCash();
+
+    onDetected?.('0-306-40615-2');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.cash-lookup-progress')?.textContent)
+      .toContain('Code 9780306406157');
+    expect(fixture.nativeElement.querySelector('.cash-lookup-progress')?.textContent)
+      .toContain('Recherche du livre');
   });
 
   it('requests a refocus when the active camera preview is tapped', async () => {
@@ -1234,22 +1256,19 @@ describe('ScannerComponent', () => {
   it('adds a cash line before waiting for network metadata', async () => {
     const workflow = jasmine.createSpyObj<ScanWorkflowService>(
       'ScanWorkflowService',
-      ['lookupCatalog', 'cacheMetadata'],
+      ['getCatalogBook', 'cacheMetadata'],
     );
-    workflow.lookupCatalog.and.resolveTo({
-      catalogBook: {
-        isbn13: '9782070363735',
-        title: 'Titre du catalogue local',
-        authors: 'Auteur local',
-        workId: null,
-        qtyAvailable: 1,
-        qtyAnnounced: 0,
-        salesCount: 0,
-        isWanted: false,
-        isRare: false,
-        updatedAt: '2026-09-03T08:00:00Z',
-      },
-      verdict: createLocalScanResult().verdict,
+    workflow.getCatalogBook.and.resolveTo({
+      isbn13: '9782070363735',
+      title: 'Titre du catalogue local',
+      authors: 'Auteur local',
+      workId: null,
+      qtyAvailable: 1,
+      qtyAnnounced: 0,
+      salesCount: 0,
+      isWanted: false,
+      isRare: false,
+      updatedAt: '2026-09-03T08:00:00Z',
     });
     workflow.cacheMetadata.and.resolveTo();
     const pendingMetadata = new Subject<BookMetadata>();
@@ -1265,6 +1284,7 @@ describe('ScannerComponent', () => {
     ]);
 
     expect(finishedBeforeMetadata).toBeTrue();
+    expect(workflow.getCatalogBook).toHaveBeenCalledOnceWith('9782070363735');
     expect(cashComponent.cashItems[0]?.title).toBe('Titre du catalogue local');
     expect(telemetry.trackEvent).toHaveBeenCalledWith(
       'scan_cash_lookup',
@@ -1294,11 +1314,38 @@ describe('ScannerComponent', () => {
     );
   });
 
+  it('shows rejected camera codes in cash and resumes scanning without creating a line', async () => {
+    fixture.nativeElement.style.width = '320px';
+    let onDetected: ((rawValue: string) => void) | undefined;
+    const resume = jasmine.createSpy('resume');
+    cameraService.start.and.callFake(async (_container, callback) => {
+      onDetected = callback;
+      return {resume, refocus: async () => true, stop: async () => undefined};
+    });
+    component.authAvailable = true;
+    component.isAuthenticated = true;
+
+    component.openCash();
+    await fixture.whenStable();
+    onDetected?.('4006381333931');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(component.cashItems).toEqual([]);
+    expect(rareCash.findByIsbn).not.toHaveBeenCalled();
+    expect(component.cameraActive).toBeTrue();
+    expect(resume).toHaveBeenCalledOnceWith();
+    const feedback = fixture.nativeElement.querySelector('.cash-scan-feedback') as HTMLElement;
+    expect(feedback.textContent)
+      .toContain('Code non reconnu');
+    expect(feedback.scrollWidth).toBeLessThanOrEqual(feedback.clientWidth);
+  });
+
   it('does not add a cash line when the local catalog lookup fails', async () => {
     const workflow = jasmine.createSpyObj<ScanWorkflowService>('ScanWorkflowService', [
-      'lookupCatalog',
+      'getCatalogBook',
     ]);
-    workflow.lookupCatalog.and.rejectWith(new Error('IndexedDB unavailable'));
+    workflow.getCatalogBook.and.rejectWith(new Error('IndexedDB unavailable'));
     metadataService.getMetadata.and.returnValue(of(createMetadata()));
 
     const internals = component as unknown as {
@@ -1323,9 +1370,9 @@ describe('ScannerComponent', () => {
 
   it('surfaces a local catalog lookup failure in cash', async () => {
     const workflow = jasmine.createSpyObj<ScanWorkflowService>('ScanWorkflowService', [
-      'lookupCatalog',
+      'getCatalogBook',
     ]);
-    workflow.lookupCatalog.and.rejectWith(new Error('IndexedDB unavailable'));
+    workflow.getCatalogBook.and.rejectWith(new Error('IndexedDB unavailable'));
     metadataService.getMetadata.and.returnValue(of(createMetadata()));
 
     const internals = component as unknown as {
@@ -1349,9 +1396,9 @@ describe('ScannerComponent', () => {
 
   it('distinguishes a local database closed by another instance', async () => {
     const workflow = jasmine.createSpyObj<ScanWorkflowService>('ScanWorkflowService', [
-      'lookupCatalog',
+      'getCatalogBook',
     ]);
-    workflow.lookupCatalog.and.rejectWith(new ScanLocalStoreError(
+    workflow.getCatalogBook.and.rejectWith(new ScanLocalStoreError(
       'closed-by-other-instance',
       'connection closed',
     ));
@@ -1602,6 +1649,35 @@ describe('ScannerComponent', () => {
     expect(component.errorMessage).toContain('ISBN');
     expect(resume).toHaveBeenCalledOnceWith();
     expect(component.cameraActive).toBeTrue();
+  });
+
+  it('aggregates camera outcomes and time to first decode without recording payloads', async () => {
+    const telemetry = jasmine.createSpyObj<ScanTelemetryService>('ScanTelemetryService', ['trackEvent']);
+    Object.defineProperty(component, 'scanTelemetry', {value: telemetry});
+    metadataService.getMetadata.and.returnValue(of(createMetadata()));
+    let onDetected: ((rawValue: string) => void) | undefined;
+    cameraService.start.and.callFake(async (_container, callback) => {
+      onDetected = callback;
+      return {resume: jasmine.createSpy('resume'), refocus: async () => true, stop: async () => undefined};
+    });
+    component.authAvailable = true;
+    component.isAuthenticated = true;
+
+    await component.toggleCamera();
+    onDetected?.('4006381333931');
+    onDetected?.('9782070363735');
+    await fixture.whenStable();
+    (component as unknown as {stopCamera: () => void}).stopCamera();
+
+    const cameraEvent = telemetry.trackEvent.calls.allArgs().find(([name]) => name === 'scan_camera_session');
+    expect(cameraEvent?.[1]).toEqual(jasmine.objectContaining({
+      destination: 'tri',
+      acceptedDecodeCount: '1',
+      rejectedDecodeCount: '1',
+      timeToFirstDecodeMs: jasmine.any(String),
+      sessionDurationMs: jasmine.any(String),
+    }));
+    expect(JSON.stringify(cameraEvent?.[1])).not.toContain('9782070363735');
   });
 
   it('labels a repeated local scan instead of showing the first-copy verdict again', () => {

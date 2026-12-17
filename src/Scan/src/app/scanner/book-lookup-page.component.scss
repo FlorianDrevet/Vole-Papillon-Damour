@@ -332,6 +332,15 @@
   align-items: center;
 }
 
+.book-lookup-loading-label {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--scan-blue);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
 .book-lookup-skeleton-cover,
 .book-lookup-skeleton-copy span {
   border-radius: 4px;

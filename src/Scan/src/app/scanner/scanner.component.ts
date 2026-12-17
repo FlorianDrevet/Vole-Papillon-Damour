@@ -21,7 +21,6 @@ import {firstValueFrom} from 'rxjs';
 
 import {ScanAuthService} from '../auth/scan-auth.service';
 import {
-  LocalCatalogResult,
   LocalScanMode,
   LocalScanResult,
   PersistentStorageStatus,
@@ -161,6 +160,7 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
   bookPhotoError: string | null = null;
   coverUrl: string | null = null;
   errorMessage: string | null = null;
+  cameraCaptureStatus: 'recognized' | null = null;
   labelPrintStatus: string | null = null;
   labelPrintStatusIsError = false;
   labelPrintBusy = false;
@@ -174,7 +174,6 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
   isLoading = false;
   cameraActive = false;
   localScan: LocalScanResult | null = null;
-  cashLookupResult: LocalCatalogResult | null = null;
   manualRequestLookup: ScanManualRequestLookup = {state: 'none'};
   cashItems: CashScanItem[] = [];
   availableRareBooks: ScanRareBook[] = [];
@@ -229,6 +228,13 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
   private sessionCloseCompleted = false;
   private syncTimer: number | null = null;
   private cameraStartToken = 0;
+  private cameraStartPending = false;
+  private cameraResumePending = false;
+  private cameraTelemetryStartedAt: number | null = null;
+  private cameraTelemetryDestination: ScanDestination | null = null;
+  private firstCameraDecodeAt: number | null = null;
+  private acceptedCameraDecodeCount = 0;
+  private rejectedCameraDecodeCount = 0;
   private bookPhotoActionVersion = 0;
   private accountSwitchAccountId: string | null = null;
   private cameraFrame: string | null = null;
@@ -441,6 +447,16 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
       default:
         return null;
     }
+  }
+
+  get scanProgressLabel(): string {
+    return this.cameraCaptureStatus === 'recognized' ? 'Code reconnu' : 'Recherche en cours';
+  }
+
+  get scanProgressDetail(): string {
+    return this.cameraCaptureStatus === 'recognized' && this.isbnInput
+      ? `Code ${this.isbnInput} reconnu · Recherche du livre…`
+      : 'Recherche du livre…';
   }
 
   get isAwaitingCashMemberCredential(): boolean {
@@ -1085,7 +1101,7 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
     if (destination === 'cash') {
       const localLookupStartedAt = performance.now();
       const localPromise = this.scanWorkflow
-        ? this.scanWorkflow.lookupCatalog(normalizedIsbn)
+        ? this.scanWorkflow.getCatalogBook(normalizedIsbn)
         : Promise.resolve(null);
       await this.lookupCashBook(
         normalizedIsbn,
@@ -1144,7 +1160,7 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
 
   private async lookupCashBook(
     isbn13: string,
-    localPromise: Promise<LocalCatalogResult | null>,
+    localPromise: Promise<ScanCatalogBook | null>,
     lookupVersion: number,
     lookupStartedAt: number,
     localLookupStartedAt: number,
@@ -1184,9 +1200,8 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
       return;
     }
 
-    const localResult = localOutcome.value;
-    this.cashLookupResult = localResult;
-    const catalogResult = localResult?.catalogBook ? 'found' : 'not_found';
+    const catalogBook = localOutcome.value;
+    const catalogResult = catalogBook ? 'found' : 'not_found';
 
     if (rareOutcome.status === 'rejected') {
       this.setStorageError(
@@ -1220,7 +1235,7 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
         result = 'rare_unavailable';
       }
     } else {
-      itemToEnrich = this.createCashItem(isbn13, null, localResult);
+      itemToEnrich = this.createCashItem(isbn13, catalogBook);
       this.cashItems = [...this.cashItems, itemToEnrich];
     }
 
@@ -2315,7 +2330,7 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
   }
 
   private async startCamera(): Promise<void> {
-    if (this.cameraHandle || this.cameraActive) {
+    if (this.cameraHandle || this.cameraActive || this.cameraStartPending) {
       return;
     }
 
@@ -2323,12 +2338,19 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
     this.cameraFocusStatus = 'idle';
     this.cameraActive = true;
     const startToken = ++this.cameraStartToken;
+    this.cameraStartPending = true;
+    this.cameraResumePending = false;
+    this.beginCameraTelemetry(this.destinationForScreen());
     this.refreshView();
 
     try {
       const cameraHandle = await this.cameraScanner.start(
         this.cameraContainer.nativeElement,
-        rawValue => this.handleCameraDetection(rawValue),
+        rawValue => {
+          if (startToken === this.cameraStartToken) {
+            this.handleCameraDetection(rawValue);
+          }
+        },
         error => this.handleCameraRecoveryError(startToken, error),
       );
       if (startToken !== this.cameraStartToken) {
@@ -2336,17 +2358,27 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
         return;
       }
 
+      this.cameraStartPending = false;
       this.cameraHandle = cameraHandle;
       this.syncCameraFrame();
+      if (this.cameraResumePending) {
+        this.cameraResumePending = false;
+        cameraHandle.resume();
+        this.cameraActive = true;
+        this.refreshView();
+      }
     } catch (error: unknown) {
       if (startToken !== this.cameraStartToken) {
         return;
       }
 
+      this.cameraStartPending = false;
+      this.cameraResumePending = false;
       this.cameraActive = false;
       this.cameraError = error instanceof Error
         ? error.message
         : 'La caméra ne peut pas être activée.';
+      this.finishCameraTelemetry('camera_error');
       this.refreshView();
     }
   }
@@ -2356,7 +2388,7 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
       return;
     }
 
-    this.stopCamera();
+    this.stopCamera('camera_error');
     this.cameraError = error.message || 'La caméra s’est interrompue. Réessayez la caméra.';
     this.refreshView();
   }
@@ -2585,8 +2617,11 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
     }
   }
 
-  private stopCamera(): void {
+  private stopCamera(stopReason: 'stopped' | 'camera_error' = 'stopped'): void {
+    this.finishCameraTelemetry(stopReason);
     this.cameraStartToken += 1;
+    this.cameraStartPending = false;
+    this.cameraResumePending = false;
     this.cameraHandle?.stop();
     this.cameraHandle = null;
     this.cameraActive = false;
@@ -2610,6 +2645,12 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
       return;
     }
 
+    if (this.cameraStartPending) {
+      this.cameraResumePending = true;
+      this.cameraError = null;
+      return;
+    }
+
     this.startCameraIfNeeded(true);
   }
 
@@ -2620,6 +2661,7 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
       !this.isAuthenticated ||
       (!force && this.screen === 'tri' && (this.localScan !== null || this.metadata !== null)) ||
       this.cameraActive ||
+      this.cameraStartPending ||
       this.cameraHandle
     ) {
       return;
@@ -2645,11 +2687,77 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
 
   private handleCameraDetection(rawValue: string): void {
     const destination = this.destinationForScreen();
+    const memberCredential = destination === 'cash' &&
+      this.isAwaitingCashMemberCredential &&
+      this.scanPassageAssociation !== null &&
+      parseMemberCredential(rawValue) !== null;
+    const recognized = normalizeBookCode(rawValue) !== null || memberCredential;
+    this.recordCameraDecode(recognized);
     this.cameraActive = false;
     this.cameraFocusStatus = 'idle';
+
+    if (!recognized) {
+      this.cameraCaptureStatus = null;
+      this.errorMessage = 'Code non reconnu. Cadrez un ISBN ou utilisez la saisie manuelle.';
+      this.refreshView();
+      this.restartContinuousCamera(destination);
+      return;
+    }
+
     this.refreshView();
-    void this.lookup(rawValue, destination)
-      .finally(() => this.restartContinuousCamera(destination));
+    const lookup = this.lookup(rawValue, destination);
+    this.cameraCaptureStatus = 'recognized';
+    this.refreshView();
+    void lookup.finally(() => {
+      this.cameraCaptureStatus = null;
+      this.refreshView();
+      this.restartContinuousCamera(destination);
+    });
+  }
+
+  private beginCameraTelemetry(destination: ScanDestination): void {
+    this.cameraTelemetryStartedAt = performance.now();
+    this.cameraTelemetryDestination = destination;
+    this.firstCameraDecodeAt = null;
+    this.acceptedCameraDecodeCount = 0;
+    this.rejectedCameraDecodeCount = 0;
+  }
+
+  private recordCameraDecode(accepted: boolean): void {
+    if (this.cameraTelemetryStartedAt === null) {
+      return;
+    }
+
+    this.firstCameraDecodeAt ??= performance.now();
+    if (accepted) {
+      this.acceptedCameraDecodeCount += 1;
+    } else {
+      this.rejectedCameraDecodeCount += 1;
+    }
+  }
+
+  private finishCameraTelemetry(stopReason: 'stopped' | 'camera_error'): void {
+    const startedAt = this.cameraTelemetryStartedAt;
+    if (startedAt === null) {
+      return;
+    }
+
+    const finishedAt = performance.now();
+    this.trackScanEvent('scan_camera_session', {
+      destination: this.cameraTelemetryDestination ?? 'unknown',
+      acceptedDecodeCount: String(this.acceptedCameraDecodeCount),
+      rejectedDecodeCount: String(this.rejectedCameraDecodeCount),
+      timeToFirstDecodeMs: this.firstCameraDecodeAt === null
+        ? 'none'
+        : String(Math.round(this.firstCameraDecodeAt - startedAt)),
+      sessionDurationMs: String(Math.round(finishedAt - startedAt)),
+      stopReason,
+    });
+    this.cameraTelemetryStartedAt = null;
+    this.cameraTelemetryDestination = null;
+    this.firstCameraDecodeAt = null;
+    this.acceptedCameraDecodeCount = 0;
+    this.rejectedCameraDecodeCount = 0;
   }
 
   private isCameraDestinationActive(): boolean {
@@ -2928,9 +3036,9 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
     this.bookPhotoError = null;
     this.coverUrl = null;
     this.localScan = null;
-    this.cashLookupResult = null;
     this.manualRequestLookup = {state: 'none'};
     this.errorMessage = null;
+    this.cameraCaptureStatus = null;
     this.cameraError = null;
     this.isLoading = false;
   }
@@ -3092,22 +3200,19 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
 
   private createCashItem(
     isbn13: string,
-    metadata: BookMetadata | null,
-    localResult: LocalCatalogResult | null = this.cashLookupResult,
+    book: ScanCatalogBook | null,
   ): CashScanItem {
-    const book = localResult?.catalogBook ?? this.activeBook;
-    const verdict = localResult?.verdict ?? this.activeVerdict;
     return {
       id: `${isbn13}-${Date.now()}-${this.cashItems.length}`,
       isbn13,
       rareBookId: null,
       price: null,
       thumbnail: null,
-      title: metadata?.title ?? book?.title ?? `ISBN ${isbn13}`,
-      authors: metadata?.authors ?? book?.authors ?? null,
-      publisher: metadata?.publisher ?? null,
-      publicationYear: metadata?.publicationYear ?? null,
-      isRare: verdict?.isRare ?? book?.isRare ?? false,
+      title: book?.title ?? `ISBN ${isbn13}`,
+      authors: book?.authors ?? null,
+      publisher: null,
+      publicationYear: null,
+      isRare: book?.isRare ?? false,
       quantityAvailable: book?.qtyAvailable ?? 0,
       quantityAnnounced: book?.qtyAnnounced ?? 0,
     };

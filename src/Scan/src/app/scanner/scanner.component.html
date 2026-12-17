@@ -255,8 +255,8 @@
                   variant="butterflies"
                   surface="dark"
                   logoSrc="assets/papillon_without_back.png"
-                  label="Scan détecté"
-                  detail="Recherche du livre…"></vpd-loader>
+                  [label]="scanProgressLabel"
+                  [detail]="scanProgressDetail"></vpd-loader>
               </div>
               <p *ngIf="!isLoading && !cameraActive">La caméra va s’activer automatiquement.</p>
               <p *ngIf="!isLoading && cameraActive">Cadrez le code-barres dans la vue caméra.</p>
@@ -795,12 +795,16 @@
         <ng-container *ngTemplateOutlet="statusStrip"></ng-container>
         <div *ngIf="cameraActive" #cameraSlot class="camera-slot camera-slot-band"></div>
 
+        <p *ngIf="errorMessage" class="cash-scan-feedback cash-scan-feedback-error" role="alert" aria-live="polite">
+          {{ errorMessage }}
+        </p>
+
         <div *ngIf="isLoading" class="scan-progress scan-progress-light cash-lookup-progress" role="status" aria-live="polite">
           <vpd-loader
             variant="butterflies"
             logoSrc="assets/papillon_without_back.png"
-            label="Scan détecté"
-            detail="Recherche du livre…"></vpd-loader>
+            [label]="scanProgressLabel"
+            [detail]="scanProgressDetail"></vpd-loader>
         </div>
 
         <section class="cash-items" role="region" aria-label="Livres de la vente" aria-live="polite">
