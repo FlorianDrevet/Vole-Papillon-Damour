@@ -2488,6 +2488,25 @@ input:focus-visible {
   text-align: center;
 }
 
+.cash-scan-feedback {
+  flex: none;
+  margin: 8px 18px 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  color: var(--scan-blue);
+  background: #e8f4fa;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.cash-scan-feedback-error {
+  color: var(--scan-red);
+  background: #fff0ef;
+  font-weight: 650;
+}
+
 .cash-screen .camera-retry {
   align-self: center;
   margin: 8px 20px 0;

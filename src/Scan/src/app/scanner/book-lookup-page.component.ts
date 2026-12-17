@@ -34,6 +34,7 @@ export class BookLookupPageComponent implements OnDestroy {
   readonly cameraActive = signal(false);
   readonly cameraStarting = signal(false);
   readonly cameraError = signal<string | null>(null);
+  readonly cameraFeedback = signal<'ignored-code' | 'recognized-isbn' | null>(null);
   readonly reprintBusy = signal(false);
   readonly reprintStatus = signal<string | null>(null);
   readonly reprintStatusIsError = signal(false);
@@ -43,6 +44,8 @@ export class BookLookupPageComponent implements OnDestroy {
   readonly discardStatusIsError = signal(false);
 
   private cameraHandle: CameraScannerHandle | null = null;
+  private cameraStartToken = 0;
+  private cameraResumePending = false;
   private lookupVersion = 0;
   private destroyed = false;
   private readonly discardGestureIds = new Map<string, string>();
@@ -168,6 +171,7 @@ export class BookLookupPageComponent implements OnDestroy {
     this.book.set(null);
     this.nextFairLabel.set(null);
     this.cameraError.set(null);
+    this.cameraFeedback.set(null);
     this.reprintStatus.set(null);
     this.reprintStatusIsError.set(false);
     this.discardConfirmationOpen.set(false);
@@ -175,9 +179,13 @@ export class BookLookupPageComponent implements OnDestroy {
     this.discardStatusIsError.set(false);
   }
 
-  async search(rawValue = this.isbn()): Promise<void> {
+  async search(rawValue = this.isbn(), fromCamera = false): Promise<void> {
     if (this.discardBusy()) {
       return;
+    }
+
+    if (!fromCamera) {
+      this.cameraFeedback.set(null);
     }
 
     const isbn13 = normalizeIsbn(rawValue);
@@ -208,6 +216,7 @@ export class BookLookupPageComponent implements OnDestroy {
       this.book.set(book);
       this.nextFairLabel.set(book.nextFairAt ? formatFairDate(book.nextFairAt) : null);
       this.lookupState.set('found');
+      this.cameraFeedback.set(null);
     } catch (error: unknown) {
       if (this.destroyed || lookupVersion !== this.lookupVersion) {
         return;
@@ -216,6 +225,7 @@ export class BookLookupPageComponent implements OnDestroy {
       this.lookupState.set(error instanceof HttpErrorResponse && error.status === 404
         ? 'not-found'
         : 'unavailable');
+      this.cameraFeedback.set(null);
     }
   }
 
@@ -225,37 +235,60 @@ export class BookLookupPageComponent implements OnDestroy {
     }
 
     this.cameraError.set(null);
+    this.cameraFeedback.set(null);
     this.cameraActive.set(true);
     this.cameraStarting.set(true);
+    this.cameraResumePending = false;
+    const startToken = ++this.cameraStartToken;
 
     try {
       const handle = await this.cameraScanner.start(
         this.cameraContainer.nativeElement,
-        isbn => {
-          void this.search(isbn);
+        rawValue => {
+          if (startToken === this.cameraStartToken && !this.destroyed) {
+            this.handleCameraDetection(rawValue);
+          }
         },
         error => {
+          if (startToken !== this.cameraStartToken || this.destroyed) {
+            return;
+          }
+
           this.cameraError.set(error.message);
           this.cameraStarting.set(false);
           void this.stopCamera();
         },
       );
+      if (startToken !== this.cameraStartToken || this.destroyed) {
+        await handle.stop();
+        return;
+      }
+
       this.cameraHandle = handle;
       this.cameraStarting.set(false);
       if (!this.cameraActive()) {
         await this.stopCamera();
+      } else if (this.cameraResumePending) {
+        this.cameraResumePending = false;
+        handle.resume();
       }
     } catch (error: unknown) {
+      if (startToken !== this.cameraStartToken || this.destroyed) {
+        return;
+      }
+
       this.cameraError.set(error instanceof Error
         ? error.message
         : 'La caméra ne peut pas être ouverte.');
       this.cameraStarting.set(false);
+      this.cameraResumePending = false;
       await this.stopCamera();
     }
   }
 
   async closeCamera(): Promise<void> {
     this.cameraError.set(null);
+    this.cameraFeedback.set(null);
     await this.stopCamera();
   }
 
@@ -266,11 +299,29 @@ export class BookLookupPageComponent implements OnDestroy {
   }
 
   private async stopCamera(): Promise<void> {
+    this.cameraStartToken += 1;
+    this.cameraResumePending = false;
     const handle = this.cameraHandle;
     this.cameraHandle = null;
     this.cameraActive.set(false);
     this.cameraStarting.set(false);
     await handle?.stop();
+  }
+
+  private handleCameraDetection(rawValue: string): void {
+    const isbn13 = normalizeIsbn(rawValue);
+    if (!isbn13) {
+      this.cameraFeedback.set('ignored-code');
+      if (this.cameraHandle) {
+        this.cameraHandle.resume();
+      } else {
+        this.cameraResumePending = true;
+      }
+      return;
+    }
+
+    this.cameraFeedback.set('recognized-isbn');
+    void this.search(isbn13, true);
   }
 
   private getDiscardGestureId(isbn13: string): string {

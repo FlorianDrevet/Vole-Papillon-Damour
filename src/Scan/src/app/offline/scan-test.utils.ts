@@ -12,8 +12,12 @@ export async function clearScanCatalogForTest(service: ScanLocalStoreService): P
 
   const database = await databasePromise;
   await new Promise<void>((resolve, reject) => {
-    const transaction = database.transaction(scanStoreNames.catalog, 'readwrite');
+    const transaction = database.transaction(
+      [scanStoreNames.catalog, scanStoreNames.session],
+      'readwrite',
+    );
     transaction.objectStore(scanStoreNames.catalog).clear();
+    transaction.objectStore(scanStoreNames.session).delete('catalog-sync');
     transaction.oncomplete = () => resolve();
     transaction.onerror = () => reject(transaction.error ?? new Error('Unable to clear the test catalog.'));
     transaction.onabort = () => reject(transaction.error ?? new Error('Unable to clear the test catalog.'));

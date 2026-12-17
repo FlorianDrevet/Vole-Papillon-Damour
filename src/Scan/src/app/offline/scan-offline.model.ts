@@ -178,6 +178,7 @@ export interface ScanRareBookDraftInput {
 export interface ScanCatalogRareBook {
   id: string;
   isbn13: string | null;
+  internalCode?: string | null;
   title: string;
   authorMention: string | null;
   price: number;
@@ -208,6 +209,7 @@ export interface ScanCatalogSyncState {
   key: 'catalog-sync';
   watermark: string | null;
   updatedAt: string;
+  refreshedAt?: string;
   nextFair: ScanNextBookFair | null;
 }
 
@@ -367,11 +369,9 @@ export interface LocalScanResult {
   verdict: LocalVerdict;
   catalogBook: ScanCatalogBook | null;
   isImmediateRepeat: boolean;
-}
-
-export interface LocalCatalogResult {
-  verdict: LocalVerdict;
-  catalogBook: ScanCatalogBook | null;
+  catalogSource?: 'server' | 'local';
+  relatedEditionsComplete?: boolean;
+  catalogFallbackReason?: 'pending-local-changes' | 'newer-local-cache';
 }
 
 export interface PersistentStorageStatus {
@@ -388,6 +388,14 @@ export interface ScanCatalogDeltaResponse {
   rareBooks: ScanCatalogRareBook[];
   removedRareBookIds: string[];
   settings: ScanAssociationSettings;
+}
+
+export interface ScanCatalogLookupResponse {
+  generatedAt: string;
+  book: ScanCatalogBook | null;
+  rareBook: ScanCatalogRareBook | null;
+  settings: ScanAssociationSettings;
+  relatedBooks: ScanCatalogBook[] | null;
 }
 
 export interface ScanSessionResponse {

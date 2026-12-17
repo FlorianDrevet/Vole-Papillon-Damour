@@ -149,6 +149,36 @@ describe('BookLookupPageComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Le Petit Prince');
   });
 
+  it('ignores an unrelated camera code and resumes the preview', async () => {
+    fixture.nativeElement.style.width = '320px';
+    await component.startCamera();
+    detectedIsbn?.('4006381333931');
+    fixture.detectChanges();
+
+    expect(api.getPublicCatalogBook).not.toHaveBeenCalled();
+    expect(component.cameraActive()).toBeTrue();
+    expect(cameraHandle.stop).not.toHaveBeenCalled();
+    expect(cameraHandle.resume).toHaveBeenCalledOnceWith();
+    const feedback = fixture.nativeElement.querySelector('.book-lookup-camera-feedback') as HTMLElement;
+    expect(feedback.textContent)
+      .toContain('Code ignoré. Cadrez un code-barres ISBN pour continuer.');
+    expect(feedback.scrollWidth).toBeLessThanOrEqual(feedback.clientWidth);
+  });
+
+  it('resumes an ignored code decoded before the camera handle is assigned', async () => {
+    camera.start.and.callFake((_container, onDetected) => {
+      onDetected('4006381333931');
+      return Promise.resolve(cameraHandle);
+    });
+
+    await component.startCamera();
+    fixture.detectChanges();
+
+    expect(api.getPublicCatalogBook).not.toHaveBeenCalled();
+    expect(component.cameraActive()).toBeTrue();
+    expect(cameraHandle.resume).toHaveBeenCalledOnceWith();
+  });
+
   it('keeps catalog service failures distinct from a missing fiche', async () => {
     api.getPublicCatalogBook.and.returnValue(
       throwError(() => new HttpErrorResponse({status: 503, statusText: 'Unavailable'})),

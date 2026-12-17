@@ -17,10 +17,10 @@ import {
   ScanSessionSnapshot,
   ScanSessionResponse,
   ScanSessionCounts,
+  ScanRareBook,
 } from './scan-offline.model';
 import {ScanWorkflowService} from './scan-workflow.service';
 import {ScanRareBookService} from '../rare-books/scan-rare-book.service';
-import {ScanCatalogRareBook, ScanRareBook} from './scan-offline.model';
 
 export interface CatalogSyncSummary {
   booksReceived: number;
@@ -41,14 +41,41 @@ export interface OutboxSyncSummary {
 
 export interface SessionSyncSummary {
   catalog: CatalogSyncSummary | null;
+  catalogStatus?: 'synced' | 'skipped' | 'failed' | 'unauthenticated';
+  catalogSkipReason?: 'fresh' | 'retry-cooldown' | 'superseded';
   outbox: OutboxSyncSummary;
   closed: boolean;
   sessionCounts?: ScanSessionCounts | null;
 }
 
+export interface ScanSyncOptions {
+  forceCatalog?: boolean;
+  retryIfDue?: boolean;
+}
+
+export interface PendingActionsSyncSummary {
+  outbox: OutboxSyncSummary;
+  closed: boolean;
+  sessionCounts: ScanSessionCounts | null;
+  unauthenticated: boolean;
+}
+
+interface CatalogSyncAttempt {
+  catalog: CatalogSyncSummary | null;
+  status: 'synced' | 'skipped' | 'failed' | 'unauthenticated';
+  skipReason?: 'fresh' | 'retry-cooldown' | 'superseded';
+  error?: unknown;
+}
+
+const CATALOG_REFRESH_INTERVAL_MS = 5 * 60_000;
+const CATALOG_RETRY_COOLDOWN_MS = 60_000;
+
 @Injectable({providedIn: 'root'})
 export class ScanSyncService {
   private operation = Promise.resolve();
+  private catalogOperation = Promise.resolve();
+  private lastCatalogSyncAttemptAt: number | null = null;
+  private outboxAckRevision = 0;
 
   constructor(
     private readonly api: ScanApiService,
@@ -59,99 +86,186 @@ export class ScanSyncService {
   ) {}
 
   async syncCatalog(): Promise<CatalogSyncSummary> {
-    return await this.enqueue(async () => {
-      try {
-        return await this.syncCatalogInternal();
-      } catch (error: unknown) {
-        this.handleServerAuthorizationFailure(error);
-        throw error;
-      }
-    });
+    await this.rareBookService?.syncPending();
+    const attempt = await this.requestCatalogSync({forceCatalog: true});
+    if (
+      (attempt.status === 'synced' || attempt.skipReason === 'superseded') &&
+      attempt.catalog
+    ) {
+      return attempt.catalog;
+    }
+    throw attempt.error ?? new Error('The catalogue refresh could not be completed.');
   }
 
   async flushOutbox(): Promise<OutboxSyncSummary> {
     return await this.enqueue(() => this.flushOutboxInternal());
   }
 
-  async syncAll(): Promise<SessionSyncSummary> {
-    return await this.enqueue(async () => {
-      const transfer = await this.flushOutboxInternal();
-      if (this.scanAuth?.authState.status === 'unauthenticated') {
-        return {
-          catalog: null,
-          outbox: transfer,
-          closed: false,
-        };
-      }
-
-      let catalog: CatalogSyncSummary | null = null;
-      try {
-        catalog = await this.syncCatalogInternal();
-      } catch (error: unknown) {
-        if (this.handleServerAuthorizationFailure(error)) {
-          return {
-            catalog: null,
-            outbox: transfer,
-            closed: false,
-          };
-        }
-      }
-
-      const localSession = await this.workflow.getSession();
-      const sessionCounts = localSession
-        ? await this.workflow.getSessionCounts(localSession.clientSessionId)
-        : null;
-      const closed = await this.closeRequestedSessions();
-      return {catalog, outbox: transfer, closed, sessionCounts};
-    });
+  async syncPendingActions(): Promise<PendingActionsSyncSummary> {
+    return await this.enqueue(() => this.syncPendingActionsInternal());
   }
 
-  private async syncCatalogInternal(): Promise<CatalogSyncSummary> {
-    const state = await this.store.getCatalogSyncState();
-    const session = await this.workflow.getSession();
-    const [optimisticEntries, optimisticSales, optimisticRareSales] = await Promise.all([
-      this.store.listOutboxEntries(),
-      this.store.listSaleOutboxEntries(),
-      this.store.listRareSaleOutboxEntries(),
-    ]);
-    const response = await firstValueFrom(this.api.getCatalogDelta(state?.watermark ?? null));
-    const visibleBooks = response.books
-      .filter(book => !book.isHidden)
-      .map(book => toCatalogBook(
-        book,
-        optimisticEntries,
-        optimisticSales,
-        session?.mode ?? 'AvailableNow',
-      ));
-    const localRareBooks = await this.store.listRareBooks();
-    const rareBooks = (response.rareBooks ?? []).map(book =>
-      toLocalRareBook(book, localRareBooks, optimisticRareSales));
-    const removedIsbn13s = response.books
-      .filter(book => book.isHidden)
-      .map(book => book.isbn13);
-    const syncState: ScanCatalogSyncState = {
-      key: 'catalog-sync',
-      watermark: response.nextWatermark,
-      updatedAt: response.generatedAt,
-      nextFair: response.nextFair,
-    };
+  async syncAll(options: ScanSyncOptions = {}): Promise<SessionSyncSummary> {
+    const core = await this.syncPendingActions();
 
-    await this.store.applyCatalogDelta(
-      visibleBooks,
-      response.settings,
-      syncState,
-      removedIsbn13s,
-      rareBooks,
-      response.removedRareBookIds ?? [],
-    );
+    if (core.unauthenticated) {
+      return {
+        catalog: null,
+        catalogStatus: 'unauthenticated',
+        outbox: core.outbox,
+        closed: core.closed,
+        sessionCounts: core.sessionCounts,
+      };
+    }
+
     await this.rareBookService?.syncPending();
-    await this.workflow.recordSync(new Date(response.generatedAt));
-
+    const catalogAttempt = await this.requestCatalogSync(options);
     return {
-      booksReceived: visibleBooks.length,
-      booksRemoved: removedIsbn13s.length,
-      watermark: response.nextWatermark,
+      catalog: catalogAttempt.catalog,
+      catalogStatus: catalogAttempt.status,
+      catalogSkipReason: catalogAttempt.skipReason,
+      outbox: core.outbox,
+      closed: core.closed,
+      sessionCounts: core.sessionCounts,
     };
+  }
+
+  private async syncPendingActionsInternal(): Promise<PendingActionsSyncSummary> {
+    const transfer = await this.flushOutboxInternal();
+    if (this.scanAuth?.authState.status === 'unauthenticated') {
+      return {
+        outbox: transfer,
+        closed: false,
+        sessionCounts: null,
+        unauthenticated: true,
+      };
+    }
+
+    const localSession = await this.workflow.getSession();
+    const sessionCounts = localSession
+      ? await this.workflow.getSessionCounts(localSession.clientSessionId)
+      : null;
+    const closed = await this.closeRequestedSessions();
+    return {
+      outbox: transfer,
+      closed,
+      sessionCounts,
+      unauthenticated: false,
+    };
+  }
+
+  private async syncCatalogInternal(): Promise<CatalogSyncSummary & {applied: boolean}> {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const snapshot = await this.enqueue(async () => ({
+        state: await this.store.getCatalogSyncState(),
+        outboxAckRevision: this.outboxAckRevision,
+      }));
+      const response = await firstValueFrom(
+        this.api.getCatalogDelta(snapshot.state?.watermark ?? null),
+      );
+      const visibleBooks = response.books
+        .filter(book => !book.isHidden)
+        .map(({isHidden: _isHidden, ...book}) => book);
+      const removedIsbn13s = response.books
+        .filter(book => book.isHidden)
+        .map(book => book.isbn13);
+      const syncState: ScanCatalogSyncState = {
+        key: 'catalog-sync',
+        watermark: response.nextWatermark,
+        updatedAt: response.generatedAt,
+        refreshedAt: new Date().toISOString(),
+        nextFair: response.nextFair,
+      };
+
+      const result = await this.enqueue(async () => {
+        if (snapshot.outboxAckRevision !== this.outboxAckRevision) {
+          return {kind: 'acknowledged-during-request' as const, applied: false};
+        }
+
+        const applied = await this.store.applyCatalogDelta(
+          visibleBooks,
+          response.settings,
+          syncState,
+          removedIsbn13s,
+          response.rareBooks ?? [],
+          response.removedRareBookIds ?? [],
+        );
+        if (applied) {
+          await this.workflow.recordSync(new Date(response.generatedAt));
+        }
+        return {kind: 'applied' as const, applied};
+      });
+
+      if (result.kind === 'acknowledged-during-request' && attempt === 0) {
+        continue;
+      }
+
+      return {
+        booksReceived: result.applied ? visibleBooks.length : 0,
+        booksRemoved: result.applied ? removedIsbn13s.length : 0,
+        watermark: response.nextWatermark,
+        applied: result.applied,
+      };
+    }
+
+    throw new Error('The catalogue changed while refreshing and could not be retried.');
+  }
+
+  private async requestCatalogSync(options: ScanSyncOptions): Promise<CatalogSyncAttempt> {
+    const refresh = async (): Promise<CatalogSyncAttempt> => {
+      try {
+        const state = await this.store.getCatalogSyncState();
+        const now = Date.now();
+        const skipReason = this.catalogSkipReason(
+          state?.refreshedAt ?? state?.updatedAt ?? null,
+          options,
+          now,
+        );
+        if (skipReason) {
+          return {catalog: null, status: 'skipped', skipReason} as const;
+        }
+
+        this.lastCatalogSyncAttemptAt = now;
+        const catalog = await this.syncCatalogInternal();
+        return catalog.applied
+          ? {catalog, status: 'synced'} as const
+          : {catalog, status: 'skipped', skipReason: 'superseded'} as const;
+      } catch (error: unknown) {
+        const status = this.handleServerAuthorizationFailure(error)
+          ? 'unauthenticated'
+          : 'failed';
+        return {catalog: null, status, error} as const;
+      }
+    };
+    const next = this.catalogOperation.then(refresh);
+    this.catalogOperation = next.then(() => undefined, () => undefined);
+    return await next;
+  }
+
+  private catalogSkipReason(
+    updatedAt: string | null,
+    options: ScanSyncOptions,
+    now: number,
+  ): 'fresh' | 'retry-cooldown' | null {
+    if (options.forceCatalog) {
+      return null;
+    }
+
+    const updatedAtMs = updatedAt === null ? Number.NaN : Date.parse(updatedAt);
+    const ageMs = now - updatedAtMs;
+    if (Number.isFinite(ageMs) && ageMs >= 0 && ageMs < CATALOG_REFRESH_INTERVAL_MS) {
+      return 'fresh';
+    }
+
+    if (
+      options.retryIfDue !== true &&
+      this.lastCatalogSyncAttemptAt !== null &&
+      now - this.lastCatalogSyncAttemptAt < CATALOG_RETRY_COOLDOWN_MS
+    ) {
+      return 'retry-cooldown';
+    }
+
+    return null;
   }
 
   private async flushOutboxInternal(): Promise<OutboxSyncSummary> {
@@ -561,6 +675,9 @@ export class ScanSyncService {
       }
     }
 
+    if (sent > 0) {
+      this.outboxAckRevision += 1;
+    }
     await this.workflow.recordSync();
     const summary = await this.createOutboxSummary(sent, stoppedOnError);
     return {
@@ -617,6 +734,7 @@ export class ScanSyncService {
           openedSession.scanSessionId,
           {closeReason: session.closeReason},
         ));
+        this.outboxAckRevision += 1;
         await this.store.deleteSessionCloseRequest(session.clientSessionId);
 
         if (activeSession?.clientSessionId === session.clientSessionId) {
@@ -687,6 +805,7 @@ export class ScanSyncService {
     session: LocalSessionDescriptor,
     activeSession: ScanSessionSnapshot | null,
   ): Promise<boolean> {
+    this.outboxAckRevision += 1;
     await this.store.deleteSessionCloseRequest(session.clientSessionId);
     if (activeSession?.clientSessionId !== session.clientSessionId) {
       return false;
@@ -1012,77 +1131,11 @@ function getHttpStatus(error: unknown): number | null {
   return null;
 }
 
-function toCatalogBook(
-  book: ScanCatalogBook & {isHidden: boolean},
-  optimisticEntries: readonly ScanOutboxEntry[],
-  optimisticSales: readonly ScanSaleOutboxEntry[],
-  sessionMode: 'AvailableNow' | 'NextFair',
-): ScanCatalogBook {
-  const {isHidden: _isHidden, ...catalogBook} = book;
-  const localKeptCount = optimisticEntries.filter(entry =>
-    entry.status === 'Kept' &&
-    !entry.removalRequested &&
-    entry.catalogApplied &&
-    entry.isbn13 === book.isbn13).length;
-  const localSaleQuantity = optimisticSales
-    .filter(entry => entry.isbn13 === book.isbn13 && [
-      undefined,
-      'Pending',
-      'Sending',
-    ].includes(entry.status))
-    .reduce((total, entry) => total + entry.quantity, 0);
-  const localVoidQuantity = optimisticSales
-    .filter(entry => entry.isbn13 === book.isbn13 && (
-      entry.status === 'Cancelled' || entry.status === 'VoidPending'
-    ))
-    .reduce((total, entry) => total + entry.quantity, 0);
-
-  return {
-    ...catalogBook,
-    qtyAvailable: Math.max(0, catalogBook.qtyAvailable + (
-      sessionMode === 'AvailableNow' ? localKeptCount : 0) - localSaleQuantity + localVoidQuantity),
-    qtyAnnounced: catalogBook.qtyAnnounced + (
-      sessionMode === 'NextFair' ? localKeptCount : 0),
-    salesCount: Math.max(0, catalogBook.salesCount + localSaleQuantity - localVoidQuantity),
-  };
-}
-
 function describeError(error: unknown): string {
   if (error instanceof HttpErrorResponse) {
     return error.message || `HTTP ${error.status}`;
   }
   return error instanceof Error ? error.message : 'Network request failed.';
-}
-
-function toLocalRareBook(
-  book: ScanCatalogRareBook,
-  existingBooks: readonly ScanRareBook[],
-  optimisticRareSales: readonly ScanRareSaleOutboxEntry[] = [],
-): ScanRareBook {
-  const existing = existingBooks.find(candidate => candidate.serverId === book.id);
-  const hasPendingSale = optimisticRareSales.some(candidate =>
-    candidate.rareBookId === book.id &&
-    (candidate.status ?? 'Pending') === 'Pending');
-  return {
-    clientId: existing?.clientId ?? book.id,
-    serverId: book.id,
-    clientGestureId: existing?.clientGestureId ?? book.id,
-    isbn13: book.isbn13,
-    title: book.title,
-    authorMention: book.authorMention,
-    publisher: existing?.publisher ?? null,
-    publicationYear: existing?.publicationYear ?? null,
-    price: book.price,
-    condition: book.condition,
-    publicDescription: book.shortDescription,
-    status: existing?.status ?? 'Published',
-    isSold: hasPendingSale || !book.isAvailable,
-    thumbnail: book.thumbnail,
-    updatedAt: book.updatedAt,
-    rowVersion: existing?.rowVersion ?? null,
-    syncStatus: 'Synced',
-    lastError: null,
-  };
 }
 
 function toLocalRareBookAfterSale(

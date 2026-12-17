@@ -67,6 +67,9 @@
     <p *ngIf="cameraError()" class="book-lookup-error" role="alert">
       {{ cameraError() }}
     </p>
+    <p *ngIf="cameraFeedback() === 'ignored-code' && cameraActive()" class="book-lookup-message book-lookup-camera-feedback" role="status" aria-live="polite">
+      Code ignoré. Cadrez un code-barres ISBN pour continuer.
+    </p>
 
     <div
       *ngIf="lookupState() === 'loading'"
@@ -75,6 +78,9 @@
       aria-live="polite"
       aria-busy="true"
       aria-label="Recherche de la fiche du livre">
+      <p class="book-lookup-loading-label">
+        {{ cameraFeedback() === 'recognized-isbn' ? 'ISBN reconnu · ' + isbn() : 'Recherche de la fiche du catalogue…' }}
+      </p>
       <span class="book-lookup-skeleton-cover"></span>
       <span class="book-lookup-skeleton-copy">
         <span></span>

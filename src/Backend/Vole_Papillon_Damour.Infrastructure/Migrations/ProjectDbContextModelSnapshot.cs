@@ -600,6 +600,24 @@ namespace Vole_Papillon_Damour.Infrastructure.Migrations
                     b.ToTable("BookGenres", (string)null);
                 });
 
+            modelBuilder.Entity("Vole_Papillon_Damour.Domain.BookAggregate.Entities.BookIsbndbOtherIsbnRelation", b =>
+                {
+                    b.Property<string>("SourceIsbn")
+                        .IsUnicode(false)
+                        .HasColumnType("char(13)");
+
+                    b.Property<string>("RelatedIsbn")
+                        .IsUnicode(false)
+                        .HasColumnType("char(13)");
+
+                    b.HasKey("SourceIsbn", "RelatedIsbn");
+
+                    b.HasIndex("RelatedIsbn", "SourceIsbn")
+                        .HasDatabaseName("IX_BookIsbndbOtherIsbnRelations_RelatedIsbn_SourceIsbn");
+
+                    b.ToTable("BookIsbndbOtherIsbnRelations", (string)null);
+                });
+
             modelBuilder.Entity("Vole_Papillon_Damour.Domain.BookAggregate.Entities.BookIsbndbRecord", b =>
                 {
                     b.Property<string>("Isbn13")
@@ -2398,6 +2416,16 @@ namespace Vole_Papillon_Damour.Infrastructure.Migrations
                         .HasForeignKey("BookIsbn13")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Vole_Papillon_Damour.Domain.BookAggregate.Entities.BookIsbndbOtherIsbnRelation", b =>
+                {
+                    b.HasOne("Vole_Papillon_Damour.Domain.BookAggregate.Entities.BookIsbndbRecord", null)
+                        .WithMany()
+                        .HasForeignKey("SourceIsbn")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_BookIsbndbOtherIsbnRelations_BookIsbndbRecords_SourceIsbn");
                 });
 
             modelBuilder.Entity("Vole_Papillon_Damour.Domain.BookAggregate.Entities.BookIsbndbRecord", b =>

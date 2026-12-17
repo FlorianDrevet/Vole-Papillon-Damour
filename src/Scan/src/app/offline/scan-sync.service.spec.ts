@@ -4,6 +4,7 @@ import {of, Subject, throwError} from 'rxjs';
 
 import {ScanApiService, ScanPassageAssociationResponse, ScanRareBookResponse} from './scan-api.service';
 import {ScanLocalStoreService} from './scan-local-store.service';
+import {ScanRareBookService} from '../rare-books/scan-rare-book.service';
 import {
   ScanAssociationSettings,
   ScanCatalogBook,
@@ -27,6 +28,7 @@ describe('ScanSyncService', () => {
   let workflow: ScanWorkflowService;
   let store: ScanLocalStoreService;
   let api: jasmine.SpyObj<ScanApiService>;
+  let rareBookService: jasmine.SpyObj<ScanRareBookService>;
 
   beforeEach(async () => {
     api = jasmine.createSpyObj<ScanApiService>('ScanApiService', [
@@ -40,6 +42,15 @@ describe('ScanSyncService', () => {
       'restoreRareBookAvailability',
       'closeSession',
     ]);
+    rareBookService = jasmine.createSpyObj<ScanRareBookService>('ScanRareBookService', [
+      'syncPending',
+    ]);
+    rareBookService.syncPending.and.returnValue(Promise.resolve({
+      created: 0,
+      updated: 0,
+      uploadedPhotos: 0,
+      failed: 0,
+    }));
     api.getCatalogDelta.and.returnValue(of(createDelta()));
     api.openSession.and.returnValue(of(createSessionResponse()));
     api.scanBook.and.returnValue(of(createScanResponse()));
@@ -59,6 +70,7 @@ describe('ScanSyncService', () => {
         ScanVerdictService,
         ScanWorkflowService,
         ScanSyncService,
+        {provide: ScanRareBookService, useValue: rareBookService},
         {provide: ScanApiService, useValue: api},
       ],
     });
@@ -97,6 +109,201 @@ describe('ScanSyncService', () => {
     }));
   });
 
+  it('does not apply an older delta after another tab has advanced the server snapshot', async () => {
+    const newerState = {
+      key: 'catalog-sync' as const,
+      watermark: '2026-12-17T10:05:00.000Z',
+      updatedAt: '2026-12-17T10:05:00.000Z',
+      refreshedAt: '2026-12-17T10:05:01.000Z',
+      nextFair: null,
+    };
+    await store.applyCatalogDelta([
+      {...createBook('9782070363735'), qtyAvailable: 9},
+    ], createSettings(), newerState);
+
+    const olderApplied = await store.applyCatalogDelta([
+      {...createBook('9782070363735'), qtyAvailable: 2},
+    ], createSettings(), {
+      ...newerState,
+      watermark: '2026-12-17T10:04:00.000Z',
+      updatedAt: '2026-12-17T10:04:00.000Z',
+    });
+
+    expect(olderApplied).toBeFalse();
+    expect((await store.getCatalogBook('9782070363735'))?.qtyAvailable).toBe(9);
+    expect((await store.getCatalogSyncState())?.watermark).toBe(newerState.watermark);
+  });
+
+  it('refreshes the catalog on a five-minute cadence while continuing to send outbox entries', async () => {
+    jasmine.clock().install();
+    jasmine.clock().mockDate(new Date('2026-09-03T08:00:00.000Z'));
+
+    try {
+      await service.syncAll();
+      expect(api.getCatalogDelta).toHaveBeenCalledTimes(1);
+
+      await workflow.recordCashSales(
+        ['9782070363735'],
+        new Date('2026-09-03T08:01:00.000Z'),
+      );
+      const skipped = await service.syncAll();
+
+      expect(skipped.catalogStatus).toBe('skipped');
+      expect(skipped.catalogSkipReason).toBe('fresh');
+      expect(api.getCatalogDelta).toHaveBeenCalledTimes(1);
+      expect(api.registerSale).toHaveBeenCalledTimes(1);
+
+      jasmine.clock().tick(5 * 60_000 - 1);
+      expect((await service.syncAll()).catalogStatus).toBe('skipped');
+      expect(api.getCatalogDelta).toHaveBeenCalledTimes(1);
+
+      jasmine.clock().tick(1);
+      expect((await service.syncAll()).catalogStatus).toBe('synced');
+      expect(api.getCatalogDelta).toHaveBeenCalledTimes(2);
+      expect(rareBookService.syncPending).toHaveBeenCalledTimes(4);
+    } finally {
+      jasmine.clock().uninstall();
+    }
+  });
+
+  it('closes a requested session before waiting for a catalog refresh', async () => {
+    const scan = await workflow.recordScan(
+      '9782070363735',
+      new Date('2026-09-03T08:01:00.000Z'),
+    );
+    await workflow.decide(scan.entry.clientGestureId, true);
+    await workflow.requestClose('Manual');
+    const delta = new Subject<ScanCatalogDeltaResponse>();
+    api.getCatalogDelta.and.returnValue(delta);
+
+    const syncing = service.syncAll();
+    await waitForCatalogDeltaCall();
+
+    expect(api.scanBook).toHaveBeenCalled();
+    expect(api.closeSession).toHaveBeenCalled();
+
+    delta.next(createDelta());
+    delta.complete();
+    await syncing;
+  });
+
+  it('preserves a cash sale recorded while the catalog delta is in flight', async () => {
+    const delta = new Subject<ScanCatalogDeltaResponse>();
+    api.getCatalogDelta.and.returnValue(delta);
+
+    const syncing = service.syncAll();
+    await waitForCatalogDeltaCall();
+
+    await store.putCatalogBooks([createBook('9782070363735')]);
+    await workflow.recordCashSales(
+      ['9782070363735'],
+      new Date('2026-09-03T08:01:00.000Z'),
+    );
+    const response: ScanCatalogDeltaResponse = {
+      ...createDelta(),
+      books: [{
+        ...createBook('9782070363735'),
+        qtyAvailable: 10,
+        salesCount: 2,
+        isHidden: false,
+      }],
+    };
+    delta.next(response);
+    delta.complete();
+    await syncing;
+
+    const book = await store.getCatalogBook('9782070363735');
+    expect(book?.qtyAvailable).toBe(9);
+    expect(book?.salesCount).toBe(3);
+  });
+
+  it('retries an older catalog delta after a sale is confirmed during the request', async () => {
+    const first = new Subject<ScanCatalogDeltaResponse>();
+    const refreshed: ScanCatalogDeltaResponse = {
+      ...createDelta(),
+      books: [{
+        ...createBook('9782070363735'),
+        qtyAvailable: 0,
+        salesCount: 1,
+        isHidden: false,
+      }],
+    };
+    api.getCatalogDelta.and.returnValues(first, of(refreshed));
+
+    const syncing = service.syncAll();
+    await waitForCatalogDeltaCall();
+
+    await store.putCatalogBooks([createBook('9782070363735')]);
+    await workflow.recordCashSales(
+      ['9782070363735'],
+      new Date('2026-09-03T08:01:00.000Z'),
+    );
+    await service.syncPendingActions();
+
+    const stale = createDelta();
+    stale.books[0].qtyAvailable = 1;
+    stale.books[0].salesCount = 0;
+    first.next(stale);
+    first.complete();
+    await syncing;
+
+    const book = await store.getCatalogBook('9782070363735');
+    expect(api.registerSale).toHaveBeenCalledTimes(1);
+    expect(api.getCatalogDelta).toHaveBeenCalledTimes(2);
+    expect(book?.qtyAvailable).toBe(0);
+    expect(book?.salesCount).toBe(1);
+  });
+
+  it('bounds automatic retries after a failed catalog request and lets reconnect or manual retry bypass the cooldown', async () => {
+    jasmine.clock().install();
+    jasmine.clock().mockDate(new Date('2026-09-03T08:00:00.000Z'));
+    api.getCatalogDelta.and.returnValue(throwError(() => new Error('network down')));
+
+    try {
+      expect((await service.syncAll()).catalogStatus).toBe('failed');
+      const cooledDown = await service.syncAll();
+      expect(cooledDown.catalogStatus).toBe('skipped');
+      expect(cooledDown.catalogSkipReason).toBe('retry-cooldown');
+      expect(api.getCatalogDelta).toHaveBeenCalledTimes(1);
+
+      jasmine.clock().tick(60_000 - 1);
+      expect((await service.syncAll()).catalogStatus).toBe('skipped');
+      expect(api.getCatalogDelta).toHaveBeenCalledTimes(1);
+
+      jasmine.clock().tick(1);
+      expect((await service.syncAll()).catalogStatus).toBe('failed');
+      expect(api.getCatalogDelta).toHaveBeenCalledTimes(2);
+
+      expect((await service.syncAll({retryIfDue: true})).catalogStatus).toBe('failed');
+      expect(api.getCatalogDelta).toHaveBeenCalledTimes(3);
+
+      expect((await service.syncAll({forceCatalog: true})).catalogStatus).toBe('failed');
+      expect(api.getCatalogDelta).toHaveBeenCalledTimes(4);
+    } finally {
+      jasmine.clock().uninstall();
+    }
+  });
+
+  it('queues a forced catalog refresh behind an active automatic request', async () => {
+    const first = new Subject<ScanCatalogDeltaResponse>();
+    api.getCatalogDelta.and.returnValues(first, of(createDelta()));
+
+    const automatic = service.syncAll();
+    await waitForCatalogDeltaCall();
+    const manual = service.syncAll({forceCatalog: true});
+    await new Promise(resolve => setTimeout(resolve, 0));
+
+    expect(api.getCatalogDelta).toHaveBeenCalledTimes(1);
+
+    first.next(createDelta());
+    first.complete();
+    const [automaticResult, manualResult] = await Promise.all([automatic, manual]);
+
+    expect(automaticResult.catalogStatus).toBe('synced');
+    expect(manualResult.catalogStatus).toBe('synced');
+    expect(api.getCatalogDelta).toHaveBeenCalledTimes(2);
+  });
+
   it('removes a locally cached rare copy when the delta carries its deletion tombstone', async () => {
     await store.putRareBooks([createRareBook()]);
     api.getCatalogDelta.and.returnValue(of({
@@ -107,6 +314,85 @@ describe('ScanSyncService', () => {
     await service.syncCatalog();
 
     expect(await store.getRareBook('rare-client-1')).toBeNull();
+  });
+
+  it('preserves pending rare edits and sales across a catalog update and removal tombstone', async () => {
+    const localRareBook = {
+      ...createRareBook(),
+      title: 'Titre modifié hors ligne',
+      internalCode: '2000000000015',
+      isSold: true,
+      syncStatus: 'PendingUpdate' as const,
+    };
+    await store.putRareBooks([localRareBook]);
+    await store.addRareSaleOutboxEntries([createRareSaleOutboxEntry()], []);
+    api.getCatalogDelta.and.returnValue(of({
+      ...createDelta(),
+      rareBooks: [{
+        ...createCatalogRareBook(),
+        id: localRareBook.serverId!,
+        title: 'Titre serveur',
+        internalCode: '2000000000015',
+        isAvailable: true,
+      }],
+      removedRareBookIds: [localRareBook.serverId!],
+    }));
+
+    await service.syncCatalog();
+
+    expect(await store.getRareBook(localRareBook.clientId)).toEqual(jasmine.objectContaining({
+      title: 'Titre modifié hors ligne',
+      internalCode: '2000000000015',
+      isSold: true,
+      syncStatus: 'PendingUpdate',
+    }));
+  });
+
+  it('preserves a rare-sale restore while the catalogue still marks the copy sold', async () => {
+    const sale = createRareSaleOutboxEntry();
+    const localRareBook = {...createRareBook(), isSold: true};
+    await store.addRareSaleOutboxEntries([sale], [localRareBook]);
+    await store.restoreRareBookAfterPendingSale(sale, {...localRareBook, isSold: false});
+    api.getCatalogDelta.and.returnValue(of({
+      ...createDelta(),
+      rareBooks: [{...createCatalogRareBook(), isAvailable: false}],
+    }));
+
+    await service.syncCatalog();
+
+    expect((await store.getRareBook(localRareBook.clientId))?.isSold).toBeFalse();
+  });
+
+  it('keeps a rare copy with a queued restore when the delta removes it', async () => {
+    const sale = createRareSaleOutboxEntry();
+    const localRareBook = {...createRareBook(), isSold: true};
+    await store.addRareSaleOutboxEntries([sale], [localRareBook]);
+    await store.restoreRareBookAfterPendingSale(sale, {...localRareBook, isSold: false});
+    api.getCatalogDelta.and.returnValue(of({
+      ...createDelta(),
+      removedRareBookIds: ['rare-server-1'],
+    }));
+
+    await service.syncCatalog();
+
+    expect(await store.getRareBook(localRareBook.clientId)).toEqual(
+      jasmine.objectContaining({isSold: false}),
+    );
+  });
+
+  it('preserves a quarantined rare sale even if the catalogue marks the copy available', async () => {
+    const sale = createRareSaleOutboxEntry();
+    const localRareBook = {...createRareBook(), isSold: true};
+    await store.addRareSaleOutboxEntries([sale], [localRareBook]);
+    await store.quarantineRareSaleOutboxEntry(sale.clientGestureId, 'Validation failed');
+    api.getCatalogDelta.and.returnValue(of({
+      ...createDelta(),
+      rareBooks: [{...createCatalogRareBook(), isAvailable: true}],
+    }));
+
+    await service.syncCatalog();
+
+    expect((await store.getRareBook(localRareBook.clientId))?.isSold).toBeTrue();
   });
 
   it('preserves a local kept quantity when a catalog refresh precedes outbox replay', async () => {
@@ -831,6 +1117,14 @@ describe('ScanSyncService', () => {
     expect(await workflow.getSession()).toBeNull();
     expect(result.closed).toBeTrue();
   });
+
+  async function waitForCatalogDeltaCall(): Promise<void> {
+    const deadline = Date.now() + 1_000;
+    while (api.getCatalogDelta.calls.count() === 0 && Date.now() < deadline) {
+      await new Promise(resolve => setTimeout(resolve, 0));
+    }
+    expect(api.getCatalogDelta).toHaveBeenCalled();
+  }
 
   function createDelta(): ScanCatalogDeltaResponse {
     return {

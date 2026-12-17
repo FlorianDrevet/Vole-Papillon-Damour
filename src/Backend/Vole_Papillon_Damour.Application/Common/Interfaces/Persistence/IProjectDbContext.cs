@@ -40,6 +40,7 @@ public interface IProjectDbContext
     DbSet<Order> Orders { get; }
     DbSet<Book> Books { get; }
     DbSet<BookIsbndbRecord> BookIsbndbRecords => throw new NotSupportedException();
+    DbSet<BookIsbndbOtherIsbnRelation> BookIsbndbOtherIsbnRelations => throw new NotSupportedException();
     DbSet<IsbndbQuotaState> IsbndbQuotaStates => throw new NotSupportedException();
     DbSet<IsbndbDailyUsage> IsbndbDailyUsages => throw new NotSupportedException();
     DbSet<IsbndbCatchUpRun> IsbndbCatchUpRuns => throw new NotSupportedException();

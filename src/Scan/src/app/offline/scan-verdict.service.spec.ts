@@ -99,6 +99,7 @@ describe('ScanVerdictService', () => {
       isbn13: '9782070612758',
       publisher: 'Gallimard',
       publicationYear: 1998,
+      physicalFormat: null,
       quantity: 2,
       strong: true,
     }]);
@@ -201,6 +202,7 @@ describe('ScanVerdictService', () => {
       isbn13: '9782070612758',
       publisher: null,
       publicationYear: null,
+      physicalFormat: null,
       quantity: 1,
       strong: true,
     }]);
@@ -224,6 +226,7 @@ describe('ScanVerdictService', () => {
         isbn13: string;
         publisher: string | null | undefined;
         publicationYear: number | null | undefined;
+        physicalFormat: string | null | undefined;
         quantity: number;
         strong: boolean;
       }>;

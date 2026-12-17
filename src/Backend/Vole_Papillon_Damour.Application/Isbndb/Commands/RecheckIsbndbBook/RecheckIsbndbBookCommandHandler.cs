@@ -53,9 +53,9 @@ public sealed class RecheckIsbndbBookCommandHandler(
                 if (patch.Fields.Count == 0) return Error.Validation("Isbndb.EmptyNotice", "ISBNdb returned no usable book metadata.");
                 book.ApplyIsbndbNotice(patch, now);
                 var record = IsbndbNoticeMapper.ToRecord(found.Book, now);
-                var existing = await dbContext.BookIsbndbRecords.SingleOrDefaultAsync(
+                var exists = await dbContext.BookIsbndbRecords.AnyAsync(
                     candidate => candidate.Isbn13 == isbn13, cancellationToken);
-                if (existing is null) dbContext.BookIsbndbRecords.Add(record);
+                if (!exists) dbContext.BookIsbndbRecords.Add(record);
                 else dbContext.BookIsbndbRecords.Update(record);
                 queue = true;
                 break;

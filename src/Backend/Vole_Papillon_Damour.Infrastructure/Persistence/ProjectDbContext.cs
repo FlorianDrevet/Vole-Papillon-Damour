@@ -1,5 +1,7 @@
+using System.Data;
 using Microsoft.EntityFrameworkCore;
 using Vole_Papillon_Damour.Application.Common.Interfaces.Persistence;
+using Vole_Papillon_Damour.Application.Isbndb;
 using Vole_Papillon_Damour.Domain.ActualityAggregate;
 using Vole_Papillon_Damour.Domain.AssoEventsAggregate;
 using Vole_Papillon_Damour.Domain.AssoEventsAggregate.Entities;
@@ -41,6 +43,7 @@ public class ProjectDbContext(DbContextOptions<ProjectDbContext> options) : DbCo
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
     public DbSet<Book> Books => Set<Book>();
     public DbSet<BookIsbndbRecord> BookIsbndbRecords => Set<BookIsbndbRecord>();
+    public DbSet<BookIsbndbOtherIsbnRelation> BookIsbndbOtherIsbnRelations => Set<BookIsbndbOtherIsbnRelation>();
     public DbSet<IsbndbQuotaState> IsbndbQuotaStates => Set<IsbndbQuotaState>();
     public DbSet<IsbndbDailyUsage> IsbndbDailyUsages => Set<IsbndbDailyUsage>();
     public DbSet<IsbndbCatchUpRun> IsbndbCatchUpRuns => Set<IsbndbCatchUpRun>();
@@ -73,6 +76,100 @@ public class ProjectDbContext(DbContextOptions<ProjectDbContext> options) : DbCo
     public DbSet<FairDigestDelivery> FairDigestDeliveries => Set<FairDigestDelivery>();
     public DbSet<ManualRequester> ManualRequesters => Set<ManualRequester>();
     public DbSet<ManualBookRequest> ManualBookRequests => Set<ManualBookRequest>();
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        return SaveChangesAsync(acceptAllChangesOnSuccess, CancellationToken.None)
+            .GetAwaiter()
+            .GetResult();
+    }
+
+    public override async Task<int> SaveChangesAsync(
+        bool acceptAllChangesOnSuccess,
+        CancellationToken cancellationToken = default)
+    {
+        var autoDetectChangesEnabled = ChangeTracker.AutoDetectChangesEnabled;
+        if (autoDetectChangesEnabled)
+        {
+            ChangeTracker.DetectChanges();
+            ChangeTracker.AutoDetectChangesEnabled = false;
+        }
+
+        try
+        {
+            var changedRecords = ChangeTracker.Entries<BookIsbndbRecord>()
+                .Where(entry => entry.State is EntityState.Added or EntityState.Modified)
+                .Select(entry => entry.Entity)
+                .ToArray();
+            if (changedRecords.Length == 0)
+            {
+                return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken)
+                    .ConfigureAwait(false);
+            }
+
+            if (Database.CurrentTransaction is not null)
+            {
+                await SynchronizeBookIsbndbOtherIsbnRelationsAsync(changedRecords, cancellationToken)
+                    .ConfigureAwait(false);
+                return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken)
+                    .ConfigureAwait(false);
+            }
+
+            await using var transaction = await Database.BeginTransactionAsync(
+                IsolationLevel.Serializable,
+                cancellationToken).ConfigureAwait(false);
+            await SynchronizeBookIsbndbOtherIsbnRelationsAsync(changedRecords, cancellationToken)
+                .ConfigureAwait(false);
+            var saveCount = await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken)
+                .ConfigureAwait(false);
+            await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+            return saveCount;
+        }
+        finally
+        {
+            ChangeTracker.AutoDetectChangesEnabled = autoDetectChangesEnabled;
+        }
+    }
+
+    private async Task SynchronizeBookIsbndbOtherIsbnRelationsAsync(
+        IReadOnlyCollection<BookIsbndbRecord> changedRecords,
+        CancellationToken cancellationToken)
+    {
+        var sourceIsbns = changedRecords
+            .Select(record => record.Isbn13)
+            .Distinct()
+            .ToArray();
+        var currentRelations = await BookIsbndbOtherIsbnRelations
+            .Where(relation => sourceIsbns.Contains(relation.SourceIsbn))
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+        var currentBySource = currentRelations
+            .GroupBy(relation => relation.SourceIsbn)
+            .ToDictionary(group => group.Key, group => group.ToList());
+
+        foreach (var record in changedRecords)
+        {
+            var desiredCodes = IsbndbOtherIsbnParser.ParseCatalogRelatedCodes(record.OtherIsbns)
+                .Where(code => code != record.Isbn13)
+                .ToHashSet();
+            if (currentBySource.TryGetValue(record.Isbn13, out var existingRelations))
+            {
+                foreach (var relation in existingRelations)
+                {
+                    if (desiredCodes.Remove(relation.RelatedIsbn))
+                    {
+                        continue;
+                    }
+
+                    BookIsbndbOtherIsbnRelations.Remove(relation);
+                }
+            }
+
+            BookIsbndbOtherIsbnRelations.AddRange(desiredCodes.Select(code =>
+                new BookIsbndbOtherIsbnRelation(record.Isbn13, code)));
+        }
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder
