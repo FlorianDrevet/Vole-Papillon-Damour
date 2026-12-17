@@ -14,6 +14,7 @@ import {
   ScanManualRequestCandidate,
   ScanVolunteerStatisticsResponse,
   ScanPublicCatalogBook,
+  ScanCatalogLookupResponse,
   DiscardBookCopyResponse,
   ScanRareBook,
 } from './scan-offline.model';
@@ -21,6 +22,7 @@ import {
 const RARE_BOOKS_ADMIN_REQUEST_TIMEOUT_MS = 30_000;
 const SCAN_CATALOG_REQUEST_TIMEOUT_MS = 45_000;
 const CATALOG_BOOK_LOOKUP_TIMEOUT_MS = 15_000;
+const SCAN_CATALOG_BOOK_LOOKUP_TIMEOUT_MS = 750;
 const SCAN_BOOK_DISCARD_TIMEOUT_MS = 30_000;
 const SCAN_CASH_REQUEST_TIMEOUT_MS = 30_000;
 
@@ -149,6 +151,18 @@ export class ScanApiService {
       `${this.baseUrl}/scan/catalog/delta`,
       {params},
     ).pipe(timeout({first: SCAN_CATALOG_REQUEST_TIMEOUT_MS}));
+  }
+
+  getScanCatalogBook(code: string, includeRelated = false): Observable<ScanCatalogLookupResponse> {
+    let params = new HttpParams();
+    if (includeRelated) {
+      params = params.set('includeRelated', 'true');
+    }
+
+    return this.http.get<ScanCatalogLookupResponse>(
+      `${this.baseUrl}/scan/catalog/books/${encodeURIComponent(code)}`,
+      {params},
+    ).pipe(timeout({first: SCAN_CATALOG_BOOK_LOOKUP_TIMEOUT_MS}));
   }
 
   getPublicCatalogBook(isbn13: string): Observable<ScanPublicCatalogBook> {

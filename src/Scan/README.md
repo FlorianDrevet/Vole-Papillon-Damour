@@ -2,10 +2,12 @@
 
 Le scanner Angular couvre maintenant `S0-2` et la tranche locale `P1-5`. Il accepte un
 ISBN saisi au clavier, envoyé par une scanette USB, ou lu par la caméra du navigateur,
-puis sépare strictement deux flux :
+et sépare la recherche du livre de son enrichissement bibliographique.
 
-- le verdict, calculé immédiatement depuis la copie locale du catalogue ;
-- la notice bibliographique, récupérée en tâche de fond par `GET /books/{isbn13}/metadata`.
+En tri et en caisse, Scan essaie la recherche authentifiée par code lorsque l’API est
+joignable. Si la réponse tarde ou si le réseau coupe, la recherche utilise la copie
+locale. L’application continue à tenir compte des ventes et gestes locaux en attente.
+La notice bibliographique est récupérée à part par `GET /books/{isbn13}/metadata`.
 
 Les quatre magasins IndexedDB (`catalog`, `outbox`, `sales`, `session`) conservent la copie
 de travail, les décisions, les ventes locales et la session active. Une décision `Kept` ou
@@ -85,6 +87,14 @@ chaque entrée de la file d’envoi. Il ne contient pas l'identifiant du compte 
 **Ne pas vider les données du site, désinstaller l'application ou effacer le cache avant
 d'avoir extrait et conservé ce journal** : les gestes qui n'ont pas encore quitté le
 téléphone ne peuvent pas être récupérés autrement.
+
+## Connexion et copie hors ligne
+
+Le navigateur peut signaler une reconnexion et déclencher une nouvelle tentative. La
+disponibilité du catalogue en ligne dépend du temps de réponse de l’API.
+La mise à jour du catalogue hors ligne se fait par delta en arrière-plan, séparément de
+l’envoi des gestes, des ventes et des demandes de clôture. La synchronisation manuelle
+permet de demander un rafraîchissement immédiat.
 
 ## Lancer en local
 

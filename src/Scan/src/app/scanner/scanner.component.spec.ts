@@ -17,6 +17,7 @@ import {ScanAuthService} from '../auth/scan-auth.service';
 import {
   LocalScanResult,
   ScanAssociationSettings,
+  ScanCatalogLookupResponse,
   ScanLocalStoreError,
   ScanNextBookFair,
   ScanRareBook,
@@ -28,6 +29,7 @@ import {ScanSyncService} from '../offline/scan-sync.service';
 import {ScanStatusBarComponent} from '../offline/scan-status-bar.component';
 import {ScanRecoveryComponent} from '../offline/scan-recovery.component';
 import {ScanStatusService} from '../offline/scan-status.service';
+import {ScanCatalogLookupService} from '../offline/scan-catalog-lookup.service';
 import {ScanTelemetryService} from '../offline/scan-telemetry.service';
 import {ScanWorkflowService} from '../offline/scan-workflow.service';
 import {ScanManualRequestService} from '../offline/scan-manual-request.service';
@@ -53,6 +55,7 @@ describe('ScannerComponent', () => {
   let confirmDialog: jasmine.Spy;
   let sessionSummary: ScanSessionSummaryService;
   let rareCash: jasmine.SpyObj<ScanRareCashService>;
+  let catalogLookup: jasmine.SpyObj<ScanCatalogLookupService>;
   let manualRequestService: jasmine.SpyObj<ScanManualRequestService>;
   let passageAssociation: ScanPassageAssociationService;
   let passageState: WritableSignal<ScanPassageAssociationState>;
@@ -81,12 +84,14 @@ describe('ScannerComponent', () => {
       'listAvailable',
       'findByIsbn',
       'findAvailableByIsbn',
+      'mergeCatalogLookup',
       'recordSales',
       'cancelSale',
     ]);
     rareCash.listAvailable.and.resolveTo([]);
     rareCash.findByIsbn.and.resolveTo(null);
     rareCash.findAvailableByIsbn.and.resolveTo(null);
+    rareCash.mergeCatalogLookup.and.resolveTo(null);
     rareCash.recordSales.and.resolveTo([]);
     rareCash.cancelSale.and.resolveTo('local');
     manualRequestService = jasmine.createSpyObj<ScanManualRequestService>(
@@ -94,6 +99,11 @@ describe('ScannerComponent', () => {
       ['lookup'],
     );
     manualRequestService.lookup.and.resolveTo({state: 'none'});
+    catalogLookup = jasmine.createSpyObj<ScanCatalogLookupService>(
+      'ScanCatalogLookupService',
+      ['lookup', 'notifyOnline'],
+    );
+    catalogLookup.lookup.and.resolveTo({kind: 'unavailable', reason: 'offline'});
 
     passageState = signal<ScanPassageAssociationState>({kind: 'anonymous'});
     const associationDouble = {
@@ -124,6 +134,7 @@ describe('ScannerComponent', () => {
         {provide: ScanWorkflowService, useValue: null},
         {provide: ScanRareCashService, useValue: rareCash},
         {provide: ScanManualRequestService, useValue: manualRequestService},
+        {provide: ScanCatalogLookupService, useValue: catalogLookup},
         {provide: ScanPassageAssociationService, useValue: passageAssociation},
         {provide: ScanConfirmationService, useValue: confirmation},
         ScanSessionSummaryService,
@@ -321,6 +332,193 @@ describe('ScannerComponent', () => {
     await component.lookup('9782070363735', 'cash');
 
     expect(manualRequestService.lookup).not.toHaveBeenCalled();
+  });
+
+  it('passes a complete server projection to triage and skips the local sibling scan', async () => {
+    const result = createLocalScanResult();
+    result.catalogSource = 'server';
+    result.relatedEditionsComplete = true;
+    const projection = createLookupResponse();
+    const workflow = {
+      recordScan: jasmine.createSpy('recordScan').and.resolveTo(result),
+      cacheMetadata: jasmine.createSpy('cacheMetadata').and.resolveTo(),
+      getSiblingEditions: jasmine.createSpy('getSiblingEditions').and.resolveTo([]),
+      getSession: jasmine.createSpy('getSession').and.resolveTo(null),
+      getOutboxCounts: jasmine.createSpy('getOutboxCounts'),
+      getSettings: jasmine.createSpy('getSettings').and.resolveTo(null),
+      getCatalogSyncState: jasmine.createSpy('getCatalogSyncState').and.resolveTo(null),
+    };
+    Object.defineProperty(component, 'scanWorkflow', {value: workflow});
+    metadataService.getMetadata.and.returnValue(of(createMetadata()));
+    catalogLookup.lookup.and.resolveTo({kind: 'success', response: projection});
+
+    await component.lookup('9782070363735', 'tri');
+    await fixture.whenStable();
+
+    expect(workflow.recordScan).toHaveBeenCalledWith(
+      '9782070363735',
+      jasmine.any(Date),
+      projection,
+    );
+    expect(workflow.getSiblingEditions).not.toHaveBeenCalled();
+  });
+
+  it('uses the online rare book and keeps its server id for durable cash checkout', async () => {
+    const projection = createLookupResponse({
+      rareBook: {
+        id: 'rare-server-1',
+        isbn13: '9782070363735',
+        internalCode: '2000000000015',
+        title: 'Livre rare',
+        authorMention: 'Auteur',
+        price: 60,
+        condition: 'Très bon état',
+        shortDescription: null,
+        thumbnail: null,
+        isAvailable: true,
+        updatedAt: '2026-09-04T08:00:00.000Z',
+      },
+    });
+    const rareBook = createRareBook({
+      serverId: 'rare-server-1',
+      isbn13: '9782070363735',
+      internalCode: '2000000000015',
+      title: 'Livre rare',
+    });
+    const workflow = {
+      getCatalogBook: jasmine.createSpy('getCatalogBook').and.resolveTo(null),
+      applyOnlineCatalogLookup: jasmine.createSpy('applyOnlineCatalogLookup').and.resolveTo('applied'),
+    };
+    Object.defineProperty(component, 'scanWorkflow', {value: workflow});
+    rareCash.mergeCatalogLookup.and.resolveTo(rareBook);
+    catalogLookup.lookup.and.resolveTo({kind: 'success', response: projection});
+
+    await component.lookup('2000000000015', 'cash');
+
+    expect(workflow.applyOnlineCatalogLookup).toHaveBeenCalledOnceWith('2000000000015', projection);
+    expect(workflow.getCatalogBook).not.toHaveBeenCalled();
+    expect(rareCash.mergeCatalogLookup).toHaveBeenCalledOnceWith(
+      '2000000000015',
+      projection.generatedAt,
+      projection.rareBook,
+    );
+    expect(component.cashItems).toEqual([
+      jasmine.objectContaining({rareBookId: 'rare-server-1', title: 'Livre rare'}),
+    ]);
+  });
+
+  it('does not sell a server-sold rare book when a local update is pending', async () => {
+    const projection = createLookupResponse({
+      rareBook: {
+        id: 'rare-server-1',
+        isbn13: '9782070363735',
+        internalCode: '2000000000015',
+        title: 'Livre rare',
+        authorMention: 'Auteur',
+        price: 60,
+        condition: 'Très bon état',
+        shortDescription: null,
+        thumbnail: null,
+        isAvailable: false,
+        updatedAt: '2026-09-04T08:00:00.000Z',
+      },
+    });
+    const workflow = {
+      applyOnlineCatalogLookup: jasmine.createSpy('applyOnlineCatalogLookup').and.resolveTo('applied'),
+    };
+    Object.defineProperty(component, 'scanWorkflow', {value: workflow});
+    rareCash.mergeCatalogLookup.and.resolveTo(createRareBook({syncStatus: 'PendingUpdate'}));
+    catalogLookup.lookup.and.resolveTo({kind: 'success', response: projection});
+
+    await component.lookup('2000000000015', 'cash');
+
+    expect(rareCash.mergeCatalogLookup).toHaveBeenCalledOnceWith(
+      '2000000000015',
+      projection.generatedAt,
+      projection.rareBook,
+    );
+    expect(component.cashItems).toEqual([]);
+    expect(component.cashMessage).toContain('n’est plus disponible');
+  });
+
+  it('keeps a successful server absence authoritative instead of reading a stale local cash book', async () => {
+    const projection = createLookupResponse({book: null, rareBook: null});
+    const workflow = {
+      getCatalogBook: jasmine.createSpy('getCatalogBook').and.resolveTo({
+        isbn13: '9782070363735',
+        title: 'Ancienne fiche',
+      }),
+      applyOnlineCatalogLookup: jasmine.createSpy('applyOnlineCatalogLookup').and.resolveTo('applied'),
+    };
+    Object.defineProperty(component, 'scanWorkflow', {value: workflow});
+    catalogLookup.lookup.and.resolveTo({kind: 'success', response: projection});
+
+    await component.lookup('9782070363735', 'cash');
+
+    expect(workflow.getCatalogBook).not.toHaveBeenCalled();
+    expect(component.cashItems[0].title).toBe('ISBN 9782070363735');
+  });
+
+  it('shows the storage error and leaves checkout empty when applying the online projection fails', async () => {
+    const workflow = {
+      getCatalogSyncState: jasmine.createSpy('getCatalogSyncState').and.resolveTo(null),
+      applyOnlineCatalogLookup: jasmine.createSpy('applyOnlineCatalogLookup')
+        .and.rejectWith(new Error('IndexedDB transaction failed.')),
+    };
+    Object.defineProperty(component, 'scanWorkflow', {value: workflow});
+    catalogLookup.lookup.and.resolveTo({kind: 'success', response: createLookupResponse()});
+
+    await component.lookup('9782070363735', 'cash');
+
+    expect(component.isLoading).toBeFalse();
+    expect(component.cashItems).toEqual([]);
+    expect(component.storageAlert?.level).toBe('critical');
+    expect(component.storageAlert?.message).toContain('catalogue local');
+  });
+
+  it('aborts lookup after an authorization response without creating a local gesture or cash line', async () => {
+    const workflow = {
+      recordScan: jasmine.createSpy('recordScan').and.resolveTo(createLocalScanResult()),
+      getCatalogBook: jasmine.createSpy('getCatalogBook').and.resolveTo(null),
+      applyOnlineCatalogLookup: jasmine.createSpy('applyOnlineCatalogLookup').and.resolveTo('applied'),
+    };
+    Object.defineProperty(component, 'scanWorkflow', {value: workflow});
+    catalogLookup.lookup.and.resolveTo({kind: 'authorization'});
+    const auth = jasmine.createSpyObj<ScanAuthService>('ScanAuthService', [
+      'handleServerAuthorizationFailure',
+    ]);
+    Object.defineProperty(component, 'scanAuth', {value: auth});
+
+    await component.lookup('9782070363735', 'tri');
+    await component.lookup('9782070363735', 'cash');
+
+    expect(auth.handleServerAuthorizationFailure).toHaveBeenCalledTimes(2);
+    expect(workflow.recordScan).not.toHaveBeenCalled();
+    expect(workflow.applyOnlineCatalogLookup).not.toHaveBeenCalled();
+    expect(workflow.getCatalogBook).not.toHaveBeenCalled();
+    expect(component.cashItems).toEqual([]);
+  });
+
+  it('clears the lookup cooldown when the browser reconnects', () => {
+    component.onNetworkOffline();
+    expect(component.isOnline).toBeFalse();
+
+    component.onNetworkOnline();
+
+    expect(component.isOnline).toBeTrue();
+    expect(catalogLookup.notifyOnline).toHaveBeenCalledOnceWith();
+  });
+
+  it('keeps catalog lookups local when the browser is online but authorization is degraded', async () => {
+    component.isOnline = true;
+    component.authDegraded = true;
+    (component as unknown as {canSynchronize: boolean}).canSynchronize = false;
+
+    await component.lookup('9782070363735', 'tri');
+
+    expect(catalogLookup.lookup).toHaveBeenCalledOnceWith('9782070363735', false, true);
+    expect(manualRequestService.lookup).toHaveBeenCalledOnceWith('9782070363735', false);
+    expect(metadataService.getMetadata).not.toHaveBeenCalled();
   });
 
   it('subscribes to a login request started from the scanner surface', () => {
@@ -1936,7 +2134,7 @@ describe('ScannerComponent', () => {
     expect(workflow.recordCashSales).toHaveBeenCalledOnceWith(['9782070363735']);
     expect(localComponent.cashItems).toEqual([]);
     expect(localComponent.cashMessage).toContain('enregistré localement');
-    expect(sync.syncAll).toHaveBeenCalledOnceWith();
+    expect(sync.syncAll).toHaveBeenCalledOnceWith({forceCatalog: false, retryIfDue: false});
   });
 
   it('sends ordinary and rare cash lines to separate offline outboxes', async () => {
@@ -2606,7 +2804,7 @@ describe('ScannerComponent', () => {
     await component.endSession();
 
     expect(workflow.requestClose).toHaveBeenCalledOnceWith('Manual');
-    expect(sync.syncAll).toHaveBeenCalledOnceWith();
+    expect(sync.syncAll).toHaveBeenCalledOnceWith({forceCatalog: false, retryIfDue: false});
     expect(component.session).toBeNull();
     expect(component.screen).toBe('session-end');
     expect(sessionSummary.summary()?.counts).toEqual({
@@ -3039,7 +3237,7 @@ describe('ScannerComponent', () => {
     };
   }
 
-  function createRareBook(): ScanRareBook {
+  function createRareBook(overrides: Partial<ScanRareBook> = {}): ScanRareBook {
     return {
       clientId: 'rare-client-1',
       serverId: 'rare-server-1',
@@ -3059,6 +3257,49 @@ describe('ScannerComponent', () => {
       rowVersion: 'AAAA',
       syncStatus: 'Synced',
       lastError: null,
+      ...overrides,
+    };
+  }
+
+  function createLookupResponse(
+    overrides: Partial<ScanCatalogLookupResponse> = {},
+  ): ScanCatalogLookupResponse {
+    return {
+      generatedAt: '2026-09-04T08:00:00.000Z',
+      book: {
+        isbn13: '9782070363735',
+        title: 'Le Petit Prince',
+        authors: 'Antoine de Saint-Exupéry',
+        workId: 'work-1',
+        workKey: null,
+        publisher: 'Gallimard',
+        publicationYear: 1943,
+        physicalFormat: 'Poche',
+        coverUrl: null,
+        otherIsbns: [],
+        qtyAvailable: 1,
+        qtyAnnounced: 0,
+        salesCount: 0,
+        isWanted: false,
+        favoriteCount: 0,
+        isManuallyRequested: false,
+        isRare: false,
+        updatedAt: '2026-09-04T07:59:00.000Z',
+      },
+      rareBook: null,
+      settings: {
+        duplicateThreshold: 5,
+        demandSalesThreshold: 1,
+        deadStockMinAgeDays: 180,
+        deadStockMinQuantity: 3,
+        watchlistMaxItems: 20,
+        alertCooldownDays: 30,
+        sessionIdleTimeoutMinutes: 45,
+        alertDelayMinutes: 120,
+        updatedAt: '2026-09-04T07:00:00.000Z',
+      },
+      relatedBooks: [],
+      ...overrides,
     };
   }
 

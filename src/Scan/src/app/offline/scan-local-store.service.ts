@@ -5,6 +5,8 @@ import {
   ScanAssociationSettings,
   ScanAssociationSettingsRecord,
   ScanCatalogBook,
+  ScanCatalogRareBook,
+  ScanCatalogLookupResponse,
   ScanCatalogSyncState,
   ScanFailureKind,
   ScanLocalStoreError,
@@ -36,6 +38,10 @@ import {
 } from './scan-local-store-migration';
 import {ScanTelemetryService} from './scan-telemetry.service';
 import {createScanClientId} from './scan-client-id';
+import {
+  projectCatalogBooksForLocalChanges,
+  projectCatalogRareBookForLocalChanges,
+} from './scan-catalog-projection';
 
 const SALE_SEND_LEASE_MS = 45_000;
 
@@ -297,46 +303,251 @@ export class ScanLocalStoreService {
     settings: ScanAssociationSettings,
     syncState: ScanCatalogSyncState,
     removedIsbn13s: readonly string[] = [],
-    rareBooks: readonly ScanRareBook[] = [],
+    rareBooks: readonly ScanCatalogRareBook[] = [],
     removedRareBookIds: readonly string[] = [],
-  ): Promise<void> {
+  ): Promise<boolean> {
+    let applied = false;
     await this.runTransaction(
-      [scanStoreNames.catalog, scanStoreNames.session, scanStoreNames.rareBooks],
+      [
+        scanStoreNames.catalog,
+        scanStoreNames.session,
+        scanStoreNames.rareBooks,
+        scanStoreNames.outbox,
+        scanStoreNames.sales,
+        scanStoreNames.rareSales,
+      ],
       'readwrite',
       stores => {
-        for (const book of books) {
-          stores[scanStoreNames.catalog].put(book);
-        }
-        for (const isbn13 of removedIsbn13s) {
-          stores[scanStoreNames.catalog].delete(isbn13);
-        }
-        for (const rareBook of rareBooks) {
-          stores[scanStoreNames.rareBooks].put(rareBook);
-        }
-        if (removedRareBookIds.length > 0) {
-          const removed = new Set(removedRareBookIds);
-          const request = stores[scanStoreNames.rareBooks].openCursor();
-          request.onsuccess = () => {
-            const cursor = request.result;
-            if (!cursor) {
-              return;
-            }
+        const sessionRequest = stores[scanStoreNames.session].get('active-session');
+        const syncStateRequest = stores[scanStoreNames.session].get('catalog-sync');
+        const outboxRequest = stores[scanStoreNames.outbox].getAll();
+        const salesRequest = stores[scanStoreNames.sales].getAll();
+        const rareSalesRequest = stores[scanStoreNames.rareSales].getAll();
+        const rareBooksRequest = stores[scanStoreNames.rareBooks].getAll();
+        let pendingRequests = 6;
 
-            const rareBook = cursor.value as ScanRareBook;
-            if (rareBook.serverId && removed.has(rareBook.serverId)) {
-              cursor.delete();
-            }
-            cursor.continue();
+        const applyDelta = () => {
+          pendingRequests -= 1;
+          if (pendingRequests > 0) {
+            return;
+          }
+
+          const session = sessionRequest.result as ScanSessionSnapshot | undefined;
+          const currentSyncState = syncStateRequest.result as ScanCatalogSyncState | undefined;
+          if (currentSyncState && isTimestampAfter(currentSyncState.updatedAt, syncState.updatedAt)) {
+            return;
+          }
+
+          const optimisticEntries = outboxRequest.result as ScanOutboxEntry[];
+          const optimisticSales = salesRequest.result as ScanSaleOutboxEntry[];
+          const optimisticRareSales = rareSalesRequest.result as ScanRareSaleOutboxEntry[];
+          const existingRareBooks = rareBooksRequest.result as ScanRareBook[];
+          const localProjection = {
+            sessionMode: session?.mode ?? 'AvailableNow',
+            outboxEntries: optimisticEntries,
+            sales: optimisticSales,
           };
-        }
 
-        stores[scanStoreNames.session].put({
-          key: 'association-settings',
-          ...settings,
-        } satisfies ScanAssociationSettingsRecord);
-        stores[scanStoreNames.session].put(syncState);
+          const projectedBooks = projectCatalogBooksForLocalChanges(books, localProjection);
+          for (const book of projectedBooks) {
+            stores[scanStoreNames.catalog].put(book);
+          }
+          for (const isbn13 of removedIsbn13s) {
+            stores[scanStoreNames.catalog].delete(isbn13);
+          }
+          for (const rareBook of rareBooks) {
+            stores[scanStoreNames.rareBooks].put(projectCatalogRareBookForLocalChanges(
+              rareBook,
+              existingRareBooks,
+              optimisticRareSales,
+            ));
+          }
+          if (removedRareBookIds.length > 0) {
+            const removed = new Set(removedRareBookIds);
+            const request = stores[scanStoreNames.rareBooks].openCursor();
+            request.onsuccess = () => {
+              const cursor = request.result;
+              if (!cursor) {
+                return;
+              }
+
+              const rareBook = cursor.value as ScanRareBook;
+              const hasUnsentChanges = [
+                'PendingCreate',
+                'PendingUpdate',
+                'Failed',
+              ].includes(rareBook.syncStatus);
+              const hasUnresolvedSale = optimisticRareSales.some(sale =>
+                sale.rareBookId === rareBook.serverId);
+              if (
+                rareBook.serverId &&
+                removed.has(rareBook.serverId) &&
+                !hasUnsentChanges &&
+                !hasUnresolvedSale
+              ) {
+                cursor.delete();
+              }
+              cursor.continue();
+            };
+          }
+
+          stores[scanStoreNames.session].put({
+            key: 'association-settings',
+            ...settings,
+          } satisfies ScanAssociationSettingsRecord);
+          stores[scanStoreNames.session].put(syncState);
+          applied = true;
+        };
+
+        sessionRequest.onsuccess = applyDelta;
+        syncStateRequest.onsuccess = applyDelta;
+        outboxRequest.onsuccess = applyDelta;
+        salesRequest.onsuccess = applyDelta;
+        rareSalesRequest.onsuccess = applyDelta;
+        rareBooksRequest.onsuccess = applyDelta;
       },
     );
+    return applied;
+  }
+
+  async tryApplyOnlineCatalogLookup(
+    isbn13: string,
+    response: ScanCatalogLookupResponse,
+    includeRelatedContext = false,
+  ): Promise<'applied' | 'pending-local-changes' | 'newer-local-cache'> {
+    const lookupIsbnList = [...new Set([
+      isbn13,
+      ...(response.book ? [response.book.isbn13] : []),
+      ...(includeRelatedContext ? (response.relatedBooks ?? []).map(book => book.isbn13) : []),
+    ])];
+    const affectedIsbns = new Set(lookupIsbnList);
+    let result: 'applied' | 'pending-local-changes' | 'newer-local-cache' = 'applied';
+
+    await this.runTransaction(
+      [scanStoreNames.catalog, scanStoreNames.session, scanStoreNames.outbox, scanStoreNames.sales],
+      'readwrite',
+      stores => {
+        const catalog = stores[scanStoreNames.catalog];
+        const session = stores[scanStoreNames.session];
+        const syncRequest = session.get('catalog-sync');
+        const outboxRequest = stores[scanStoreNames.outbox].getAll();
+        const salesRequest = stores[scanStoreNames.sales].getAll();
+        let pendingRequests = 3;
+
+        const decide = (): void => {
+          pendingRequests -= 1;
+          if (pendingRequests > 0) {
+            return;
+          }
+
+          const outboxEntries = outboxRequest.result as ScanOutboxEntry[];
+          const saleEntries = salesRequest.result as ScanSaleOutboxEntry[];
+          const syncState = syncRequest.result as ScanCatalogSyncState | undefined;
+          const mayHaveUnlistedRelatedEffects = includeRelatedContext && response.relatedBooks === null;
+          const hasPendingScanEffects = outboxEntries.some(entry =>
+            (mayHaveUnlistedRelatedEffects || affectedIsbns.has(entry.isbn13)) &&
+            (!['Synced', 'Removed', 'CancelledLocal'].includes(entry.status) || entry.removalRequested === true),
+          );
+          const hasPendingSaleEffects = saleEntries.some(entry =>
+            (mayHaveUnlistedRelatedEffects || affectedIsbns.has(entry.isbn13)) &&
+            (entry.status ?? 'Pending') !== 'Synced',
+          );
+          if (hasPendingScanEffects || hasPendingSaleEffects) {
+            result = 'pending-local-changes';
+            return;
+          }
+
+          const localIsNewer = isTimestampAfter(syncState?.updatedAt, response.generatedAt);
+          if (localIsNewer) {
+            result = 'newer-local-cache';
+            return;
+          }
+
+          if (response.book) {
+            catalog.put(response.book);
+          }
+          for (const related of response.relatedBooks ?? []) {
+            if (related.isbn13 !== response.book?.isbn13) {
+              catalog.put(related);
+            }
+          }
+          session.put({key: 'association-settings', ...response.settings} satisfies ScanAssociationSettingsRecord);
+        };
+
+        syncRequest.onsuccess = decide;
+        outboxRequest.onsuccess = decide;
+        salesRequest.onsuccess = decide;
+      },
+    );
+    return result;
+  }
+
+  async mergeRareBookFromCatalogLookup(
+    code: string,
+    generatedAt: string,
+    remoteBook: ScanCatalogRareBook | null,
+  ): Promise<{book: ScanRareBook | null; source: 'server' | 'local'}> {
+    let result: {book: ScanRareBook | null; source: 'server' | 'local'} = {
+      book: null,
+      source: 'server',
+    };
+    await this.runTransaction(
+      [scanStoreNames.rareBooks, scanStoreNames.rareSales, scanStoreNames.session],
+      'readwrite',
+      stores => {
+        const rareBooks = stores[scanStoreNames.rareBooks];
+        const booksRequest = rareBooks.getAll();
+        const salesRequest = stores[scanStoreNames.rareSales].getAll();
+        const syncRequest = stores[scanStoreNames.session].get('catalog-sync');
+        let pendingRequests = 3;
+
+        const decide = (): void => {
+          pendingRequests -= 1;
+          if (pendingRequests > 0) {
+            return;
+          }
+
+          const books = booksRequest.result as ScanRareBook[];
+          const sales = salesRequest.result as ScanRareSaleOutboxEntry[];
+          const syncState = syncRequest.result as ScanCatalogSyncState | undefined;
+          const matches = books.filter(book =>
+            book.isbn13 === code || book.internalCode === code ||
+            (remoteBook !== null && book.serverId === remoteBook.id),
+          );
+          const localBook = matches.reduce<ScanRareBook | null>((latest, book) =>
+            !latest || isTimestampAfter(book.updatedAt, latest.updatedAt) ? book : latest, null);
+          const hasPendingDraft = matches.some(book => book.syncStatus !== 'Synced');
+          const matchingServerIds = new Set([
+            ...matches.flatMap(book => book.serverId ? [book.serverId] : []),
+            ...(remoteBook ? [remoteBook.id] : []),
+          ]);
+          const hasPendingSale = sales.some(sale =>
+          matchingServerIds.has(sale.rareBookId),
+          );
+          const newerCatalogState = isTimestampAfter(syncState?.updatedAt, generatedAt);
+          const newerSyncedRareBook = remoteBook !== null && matches.some(book =>
+            book.syncStatus === 'Synced' && isTimestampAfter(book.updatedAt, remoteBook.updatedAt));
+
+          if (hasPendingDraft || hasPendingSale || newerCatalogState || newerSyncedRareBook) {
+            result = {book: localBook, source: 'local'};
+            return;
+          }
+          if (!remoteBook) {
+            result = {book: null, source: 'server'};
+            return;
+          }
+
+          const merged = projectCatalogRareBookForLocalChanges(remoteBook, books, sales);
+          rareBooks.put(merged);
+          result = {book: merged, source: 'server'};
+        };
+
+        booksRequest.onsuccess = decide;
+        salesRequest.onsuccess = decide;
+        syncRequest.onsuccess = decide;
+      },
+    );
+    return result;
   }
 
   async getSession(): Promise<ScanSessionSnapshot | null> {
@@ -2185,6 +2396,16 @@ function normalizeSessionCounts(counts?: Partial<ScanSessionCounts> | null): Sca
     heldForManualRequestCount: counts?.heldForManualRequestCount ?? 0,
     manualRequestMissedIsbns: [...(counts?.manualRequestMissedIsbns ?? [])],
   };
+}
+
+function isTimestampAfter(value: string | null | undefined, reference: string): boolean {
+  if (!value) {
+    return false;
+  }
+  const timestamp = Date.parse(value);
+  const referenceTimestamp = Date.parse(reference);
+  return Number.isFinite(timestamp) && Number.isFinite(referenceTimestamp) &&
+    timestamp > referenceTimestamp;
 }
 
 function normalizeCloseRequest(record: RawScanSessionCloseRequest): ScanSessionCloseRequest {

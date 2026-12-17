@@ -5,6 +5,7 @@ import {ScanApiService} from './scan-api.service';
 import {ScanLocalStoreService} from './scan-local-store.service';
 import {
   ScanRareBook,
+  ScanCatalogRareBook,
   ScanRareSaleOutboxEntry,
   ScanSessionSnapshot,
 } from './scan-offline.model';
@@ -69,6 +70,81 @@ describe('ScanRareCashService', () => {
     }));
     expect(entries[0]).not.toEqual(jasmine.objectContaining({price: jasmine.anything()}));
     expect((await store.getRareBook('rare-client-1'))?.isSold).toBeTrue();
+  });
+
+  it('hydrates a rare internal code and records a durable sale by server id', async () => {
+    const merged = await service.mergeCatalogLookup(
+      '2000000000015',
+      '2026-09-04T08:00:00.000Z',
+      createCatalogRareBook({internalCode: '2000000000015'}),
+    );
+
+    expect(merged).toEqual(jasmine.objectContaining({
+      serverId: 'rare-server-1',
+      internalCode: '2000000000015',
+      syncStatus: 'Synced',
+      isSold: false,
+    }));
+    const entries = await service.recordSales(['rare-server-1']);
+
+    expect(entries).toHaveSize(1);
+    expect(entries[0].rareBookId).toBe('rare-server-1');
+    expect((await store.getRareBookByServerId('rare-server-1'))?.isSold).toBeTrue();
+  });
+
+  it('does not make a sold server rare book available in cash mode', async () => {
+    const sold = await service.mergeCatalogLookup(
+      '9780000000001',
+      '2026-09-04T08:00:00.000Z',
+      createCatalogRareBook({isAvailable: false}),
+    );
+
+    expect(sold?.isSold).toBeTrue();
+    await expectAsync(service.recordSales(['rare-server-1'])).toBeRejectedWithError(
+      'Le livre rare « Livre rare » n’est plus disponible.',
+    );
+  });
+
+  it('retains a newer synced rare record when an older server projection arrives', async () => {
+    await store.putRareBooks([{
+      ...createRareBook(),
+      title: 'Version serveur récente',
+      updatedAt: '2026-09-05T08:00:00.000Z',
+    }]);
+
+    const merged = await service.mergeCatalogLookup(
+      '9780000000001',
+      '2026-09-06T08:00:00.000Z',
+      createCatalogRareBook({title: 'Ancienne version', updatedAt: '2026-09-04T08:00:00.000Z'}),
+    );
+
+    expect(merged?.title).toBe('Version serveur récente');
+  });
+
+  it('preserves a pending local rare sale when a server projection arrives', async () => {
+    await store.putRareBooks([createRareBook()]);
+    await service.recordSales(['rare-server-1']);
+
+    const merged = await service.mergeCatalogLookup(
+      '9780000000001',
+      '2026-09-04T08:00:00.000Z',
+      createCatalogRareBook({isAvailable: true}),
+    );
+
+    expect(merged?.isSold).toBeTrue();
+    expect(await store.listRareSaleOutboxEntries()).toEqual([
+      jasmine.objectContaining({rareBookId: 'rare-server-1', status: 'Pending'}),
+    ]);
+  });
+
+  it('does not revive a local rare book for a successful server absence', async () => {
+    await store.putRareBooks([{
+      ...createRareBook(),
+      updatedAt: '2026-09-05T08:00:00.000Z',
+    }]);
+
+    expect(await service.mergeCatalogLookup('9780000000001', '2026-09-04T08:00:00.000Z', null))
+      .toBeNull();
   });
 
   it('attaches the checkout passage to rare cash sale entries', async () => {
@@ -190,6 +266,25 @@ describe('ScanRareCashService', () => {
       updatedBy: 'volunteer-1',
       rowVersion: 'BBBB',
       photos: [],
+    };
+  }
+
+  function createCatalogRareBook(
+    overrides: Partial<ScanCatalogRareBook> = {},
+  ): ScanCatalogRareBook {
+    return {
+      id: 'rare-server-1',
+      isbn13: '9780000000001',
+      internalCode: null,
+      title: 'Livre rare',
+      authorMention: 'Auteur',
+      price: 60,
+      condition: 'Très bon état',
+      shortDescription: null,
+      thumbnail: null,
+      isAvailable: true,
+      updatedAt: '2026-09-04T07:59:00.000Z',
+      ...overrides,
     };
   }
 

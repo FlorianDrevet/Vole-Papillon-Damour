@@ -408,16 +408,19 @@ describe('ScanAuthService', () => {
       msal.acquireTokenSilent.and.returnValue(new Subject<AuthenticationResult>());
 
       const service = new ScanAuthService(msal, createBroadcastService().service);
-      expect(service.authState.status).toBe('checking');
+      expect(service.authState.status).toBe('degraded');
+      expect(service.canSort).toBeTrue();
+      expect(service.isAuthorized).toBeFalse();
 
       jasmine.clock().tick(14_999);
-      expect(service.authState.status).toBe('checking');
+      expect(service.authState.status).toBe('degraded');
 
       jasmine.clock().tick(1);
 
       expect(service.authState.status).toBe('degraded');
       expect(service.canSort).toBeTrue();
       expect(service.isAuthorized).toBeFalse();
+      expect(msal.loginRedirect).not.toHaveBeenCalled();
     } finally {
       jasmine.clock().uninstall();
     }

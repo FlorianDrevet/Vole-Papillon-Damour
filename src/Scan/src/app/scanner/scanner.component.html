@@ -140,7 +140,7 @@
               *ngIf="pendingDecisionCount > 0 || pendingTransmissionCount > 0"
               type="button"
               class="sync-action"
-              (click)="syncNow()">
+              (click)="syncNow({forceCatalog: true})">
               Synchroniser maintenant
             </button>
           </div>
@@ -238,6 +238,9 @@
         <ng-container *ngTemplateOutlet="statusStrip"></ng-container>
 
         <div class="tri-body">
+          <p *ngIf="catalogLookupMessage" class="scan-feedback" role="status">
+            {{ catalogLookupMessage }}
+          </p>
           <ng-container *ngIf="!localScan && !metadata && metadataLookupState !== 'not-found'; else verdictView">
             <section class="scan-stage" aria-labelledby="scan-instruction-title" (scroll)="onViewportResize()">
               <div #cameraSlot class="camera-slot camera-slot-tri">
@@ -797,6 +800,9 @@
 
         <p *ngIf="errorMessage" class="cash-scan-feedback cash-scan-feedback-error" role="alert" aria-live="polite">
           {{ errorMessage }}
+        </p>
+        <p *ngIf="catalogLookupMessage" class="cash-message" role="status">
+          {{ catalogLookupMessage }}
         </p>
 
         <div *ngIf="isLoading" class="scan-progress scan-progress-light cash-lookup-progress" role="status" aria-live="polite">

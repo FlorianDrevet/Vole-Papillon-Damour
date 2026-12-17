@@ -930,6 +930,7 @@ internal sealed class CatalogDeltaTestDbContext(DbContextOptions<CatalogDeltaTes
 {
     public DbSet<Book> Books => Set<Book>();
     public DbSet<BookIsbndbRecord> BookIsbndbRecords => Set<BookIsbndbRecord>();
+    public DbSet<BookIsbndbOtherIsbnRelation> BookIsbndbOtherIsbnRelations => Set<BookIsbndbOtherIsbnRelation>();
     public DbSet<BookAnnouncement> BookAnnouncements => Set<BookAnnouncement>();
     public DbSet<Watchlist> Watchlists => Set<Watchlist>();
     public DbSet<WatchlistItem> WatchlistItems => Set<WatchlistItem>();
@@ -957,6 +958,8 @@ internal sealed class CatalogDeltaTestDbContext(DbContextOptions<CatalogDeltaTes
     DbSet<Order> IProjectDbContext.Orders => throw new NotSupportedException();
     DbSet<BookMovement> IProjectDbContext.BookMovements => BookMovements;
     DbSet<BookIsbndbRecord> IProjectDbContext.BookIsbndbRecords => BookIsbndbRecords;
+    DbSet<BookIsbndbOtherIsbnRelation> IProjectDbContext.BookIsbndbOtherIsbnRelations =>
+        BookIsbndbOtherIsbnRelations;
     DbSet<ScanSession> IProjectDbContext.ScanSessions => throw new NotSupportedException();
     DbSet<UserAlertHistory> IProjectDbContext.UserAlertHistories => throw new NotSupportedException();
     DbSet<EmailBounceEvent> IProjectDbContext.EmailBounceEvents => throw new NotSupportedException();
@@ -978,6 +981,7 @@ internal sealed class CatalogDeltaTestDbContext(DbContextOptions<CatalogDeltaTes
     {
         modelBuilder.ApplyConfiguration(new BookGenreConfiguration());
         modelBuilder.ApplyConfiguration(new BookPhotoConfiguration());
+        modelBuilder.ApplyConfiguration(new BookIsbndbOtherIsbnRelationConfiguration());
         Vole_Papillon_Damour.Application.Common.Persistence.RowVersionQueries.Register(modelBuilder);
         modelBuilder.ApplyConfiguration(new ManualRequesterConfiguration());
         modelBuilder.ApplyConfiguration(new ManualBookRequestConfiguration());

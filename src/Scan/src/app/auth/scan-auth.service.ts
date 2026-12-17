@@ -7,7 +7,7 @@ import {
   InteractionRequiredAuthError,
   InteractionStatus,
 } from '@azure/msal-browser';
-import {BehaviorSubject, defer, Observable, TimeoutError, timeout} from 'rxjs';
+import {BehaviorSubject, defer, Observable, timeout} from 'rxjs';
 import {filter} from 'rxjs/operators';
 
 import {loginRequest} from './msal-config';
@@ -621,7 +621,7 @@ function hasRole(roles: readonly string[], expectedRole: string): boolean {
 }
 
 function requiresTopLevelSignIn(error: unknown): boolean {
-  if (error instanceof InteractionRequiredAuthError || error instanceof TimeoutError) {
+  if (error instanceof InteractionRequiredAuthError) {
     return true;
   }
 

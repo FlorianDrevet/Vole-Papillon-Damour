@@ -9,6 +9,9 @@ using Testcontainers.MsSql;
 using Vole_Papillon_Damour.Application.Books.Commands.Admin;
 using Vole_Papillon_Damour.Application.Books.Common;
 using Vole_Papillon_Damour.Application.Common.Interfaces.Services;
+using Vole_Papillon_Damour.Domain.BookAggregate;
+using Vole_Papillon_Damour.Domain.BookAggregate.Entities;
+using Vole_Papillon_Damour.Domain.BookAggregate.ValueObjects;
 using Vole_Papillon_Damour.Domain.UserAggregate;
 using Vole_Papillon_Damour.Domain.UserAggregate.ValueObjects;
 using Vole_Papillon_Damour.Infrastructure.Persistence;
@@ -23,6 +26,7 @@ public sealed class SqlServerMigrationsIntegrationTests : IAsyncLifetime
 {
     // Dernière migration avant la séquence : le compteur d'origine existe encore.
     private const string MigrationBeforeSequence = "20261119204819_InternalBookCodeSequence";
+    private const string MigrationBeforeOtherIsbnRelations = "20261120143147_EnforceBookInternalCodeFlag";
     private const string SqlServerImage = "mcr.microsoft.com/mssql/server:2022-latest";
     private static readonly DateTime Now = new(2026, 11, 20, 10, 0, 0, DateTimeKind.Utc);
     private static readonly UserId Volunteer = UserId.Create(Guid.Parse("00000000-0000-0000-0000-000000000042"));
@@ -101,6 +105,62 @@ public sealed class SqlServerMigrationsIntegrationTests : IAsyncLifetime
             .Where(exception => exception.Number == 547);
     }
 
+    [Fact]
+    public async Task OtherIsbnRelationMigration_BackfillsNormalizedAliasesAndReverseIndex()
+    {
+        var connectionString = await CreateDatabaseAsync();
+        var source = ParseBookCode("9782070612758");
+        var related = ParseBookCode("9782070363735");
+        var internalRelated = ParseBookCode("2000000000015");
+        var stale = ParseBookCode("9782070408504");
+        await using var context = CreateContext(connectionString);
+        await context.GetService<IMigrator>().MigrateAsync(MigrationBeforeOtherIsbnRelations);
+
+        context.Books.Add(Book.Create(source, Now));
+        await context.SaveChangesAsync();
+        await context.Database.ExecuteSqlRawAsync(
+            "INSERT INTO [BookIsbndbRecords] ([Isbn13], [FetchedAt], [OtherIsbns]) VALUES ({0}, {1}, {2})",
+            source.Value,
+            Now,
+            "[{\"isbn\":\" 978-2-0703-6373-5 \",\"binding\":\"Poche\"},{\"isbn\":\"2000000000015\"},{\"isbn\":\"9782070363736\"},{\"isbn\":\"97820703637x5\"},{\"isbn\":\"1112070363735\"},{\"isbn\":\"978２０７０３６３７３５\"},{\"isbn\":2070363735}]");
+
+        await context.Database.MigrateAsync();
+
+        (await context.BookIsbndbOtherIsbnRelations.AsNoTracking()
+            .AnyAsync(relation => relation.SourceIsbn == source && relation.RelatedIsbn == related))
+            .Should()
+            .BeTrue();
+        (await context.BookIsbndbOtherIsbnRelations.AsNoTracking()
+            .Where(relation => relation.SourceIsbn == source)
+            .ToListAsync())
+            .Select(relation => relation.RelatedIsbn.Value)
+            .Should()
+            .BeEquivalentTo(
+                [related.Value, "2000000000015"],
+                "malformed, non-ASCII, numeric and wrong-checksum provider values are skipped");
+        var reverseIndexCount = await context.Database.SqlQueryRaw<int>(
+                "SELECT COUNT(*) AS [Value] FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.BookIsbndbOtherIsbnRelations') AND name = N'IX_BookIsbndbOtherIsbnRelations_RelatedIsbn_SourceIsbn'")
+            .SingleAsync();
+        reverseIndexCount.Should().Be(1);
+
+        await context.Database.ExecuteSqlRawAsync(
+            "DELETE FROM [BookIsbndbOtherIsbnRelations] WHERE [SourceIsbn] = {0} AND [RelatedIsbn] = {1}",
+            source.Value,
+            related.Value);
+        await context.Database.ExecuteSqlRawAsync(
+            "INSERT INTO [BookIsbndbOtherIsbnRelations] ([SourceIsbn], [RelatedIsbn]) VALUES ({0}, {1})",
+            source.Value,
+            stale.Value);
+
+        var reconciliationScript = await File.ReadAllTextAsync(
+            Path.Combine(AppContext.BaseDirectory, "ReconcileBookIsbndbOtherIsbnRelations.sql"));
+        await context.Database.ExecuteSqlRawAsync("EXEC sys.sp_executesql {0}", reconciliationScript);
+
+        await AssertReconciledRelationsAsync(context, source, related, internalRelated);
+        await context.Database.ExecuteSqlRawAsync("EXEC sys.sp_executesql {0}", reconciliationScript);
+        await AssertReconciledRelationsAsync(context, source, related, internalRelated);
+    }
+
     private static async Task<ErrorOr<AdminBookOperationResult>> CreateBookWithoutIsbnAsync(
         string connectionString,
         IDateTimeProvider clock,
@@ -158,4 +218,24 @@ public sealed class SqlServerMigrationsIntegrationTests : IAsyncLifetime
 
     private static bool BookCodeIsInternal(string code) =>
         Vole_Papillon_Damour.Domain.BookAggregate.ValueObjects.BookCode.IsValidInternalCode(code);
+
+    private static async Task AssertReconciledRelationsAsync(
+        ProjectDbContext context,
+        BookCode source,
+        BookCode related,
+        BookCode internalRelated)
+    {
+        var relatedCodes = await context.BookIsbndbOtherIsbnRelations
+            .AsNoTracking()
+            .Where(relation => relation.SourceIsbn == source)
+            .Select(relation => relation.RelatedIsbn)
+            .ToListAsync();
+
+        relatedCodes.Should().BeEquivalentTo([related, internalRelated]);
+    }
+
+    private static BookCode ParseBookCode(string value) =>
+        BookCode.TryCreate(value, out var code)
+            ? code
+            : throw new InvalidOperationException($"'{value}' should be a valid test book code.");
 }

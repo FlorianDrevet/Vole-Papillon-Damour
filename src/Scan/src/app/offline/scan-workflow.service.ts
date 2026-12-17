@@ -6,6 +6,7 @@ import {
   PersistentStorageStatus,
   ScanAssociationSettings,
   ScanCatalogBook,
+  ScanCatalogLookupResponse,
   ScanCatalogSyncState,
   ScanOtherEdition,
   ScanOutboxEntry,
@@ -113,6 +114,13 @@ export class ScanWorkflowService {
 
   async getCatalogSyncState(): Promise<ScanCatalogSyncState | null> {
     return await this.store.getCatalogSyncState();
+  }
+
+  async applyOnlineCatalogLookup(
+    isbn13: string,
+    response: ScanCatalogLookupResponse,
+  ): Promise<'applied' | 'pending-local-changes' | 'newer-local-cache'> {
+    return await this.enqueue(() => this.store.tryApplyOnlineCatalogLookup(isbn13, response, false));
   }
 
   async getSettings(): Promise<ScanAssociationSettings | null> {
@@ -466,7 +474,11 @@ export class ScanWorkflowService {
     });
   }
 
-  async recordScan(isbn13: string, occurredAt = new Date()): Promise<LocalScanResult> {
+  async recordScan(
+    isbn13: string,
+    occurredAt = new Date(),
+    onlineLookup?: ScanCatalogLookupResponse,
+  ): Promise<LocalScanResult> {
     return await this.enqueue(async () => {
       const session = await this.ensureSession(occurredAt);
       if (session.closeRequested) {
@@ -494,13 +506,22 @@ export class ScanWorkflowService {
       }
 
       const counts = await this.store.getSessionCounts(session.clientSessionId);
-      const catalogBook = await this.store.getCatalogBook(isbn13);
-      const settings = await this.store.getSettings();
-      const verdict = this.verdictService.calculate(
-        catalogBook,
-        settings,
-        await this.store.getCatalogBooks(),
-      );
+      const onlineApplyResult = onlineLookup
+        ? await this.store.tryApplyOnlineCatalogLookup(isbn13, onlineLookup, true)
+        : null;
+      const useOnlineBook = onlineLookup !== undefined && onlineApplyResult === 'applied';
+      const catalogBook = useOnlineBook && onlineLookup
+        ? onlineLookup.book
+        : await this.store.getCatalogBook(isbn13);
+      const settings = useOnlineBook && onlineLookup
+        ? onlineLookup.settings
+        : await this.store.getSettings();
+      const onlineRelatedBooks = useOnlineBook ? onlineLookup?.relatedBooks : null;
+      const completeOnlineEditions = onlineRelatedBooks !== null && onlineRelatedBooks !== undefined;
+      const catalog = completeOnlineEditions
+        ? onlineRelatedBooks
+        : await this.store.getCatalogBooks();
+      const verdict = this.verdictService.calculate(catalogBook, settings, catalog);
       const timestamp = occurredAt.toISOString();
       const entry: ScanOutboxEntry = {
         clientGestureId: createClientId(),
@@ -537,6 +558,11 @@ export class ScanWorkflowService {
         verdict,
         catalogBook,
         isImmediateRepeat: isImmediateRepeat(previousEntry, isbn13, timestamp),
+        catalogSource: useOnlineBook ? 'server' : 'local',
+        relatedEditionsComplete: completeOnlineEditions,
+        ...(!useOnlineBook && onlineApplyResult && onlineApplyResult !== 'applied'
+          ? {catalogFallbackReason: onlineApplyResult}
+          : {}),
       };
     });
   }

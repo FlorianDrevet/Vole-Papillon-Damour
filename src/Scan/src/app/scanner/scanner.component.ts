@@ -26,6 +26,7 @@ import {
   PersistentStorageStatus,
   ScanAssociationSettings,
   ScanCatalogBook,
+  ScanCatalogLookupResponse,
   ScanManualRequestCandidate,
   ScanLocalStoreError,
   ScanNextBookFair,
@@ -35,8 +36,13 @@ import {
   ScanSessionHistoryItem,
   ScanSessionSnapshot,
 } from '../offline/scan-offline.model';
-import {ScanSyncService} from '../offline/scan-sync.service';
+import {
+  PendingActionsSyncSummary,
+  ScanSyncOptions,
+  ScanSyncService,
+} from '../offline/scan-sync.service';
 import {ScanStatusService} from '../offline/scan-status.service';
+import {ScanCatalogLookupService} from '../offline/scan-catalog-lookup.service';
 import {ScanWorkflowService} from '../offline/scan-workflow.service';
 import {createScanClientId} from '../offline/scan-client-id';
 import {
@@ -103,6 +109,7 @@ interface CashScanItem {
   isRare: boolean;
   quantityAvailable: number;
   quantityAnnounced: number;
+  catalogSnapshot?: {book: ScanCatalogBook | null; generatedAt: string};
 }
 
 interface ScanSessionBookGroup {
@@ -203,9 +210,12 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
   storagePersistenceFeedback: string | null = null;
   statusModalOpen = false;
   syncStatus: 'idle' | 'syncing' | 'success' | 'error' = 'idle';
+  catalogSyncStatus: 'idle' | 'syncing' | 'synced' | 'skipped' | 'failed' | 'unauthenticated' = 'idle';
+  catalogSyncSkipReason: 'fresh' | 'retry-cooldown' | 'superseded' | null = null;
   sessionCloseError: string | null = null;
   authDegraded = false;
   cameraFocusStatus: 'idle' | 'refocusing' | 'requested' | 'unavailable' = 'idle';
+  catalogLookupMessage: string | null = null;
   private currentScreen: ScanScreen = 'tri';
   private routeDriven = false;
   selectedMode: LocalScanMode = 'AvailableNow';
@@ -221,6 +231,8 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
   private localModeReady = false;
   private canSynchronize = true;
   private syncPromise: Promise<void> | null = null;
+  private pendingActionsSyncPromise: Promise<PendingActionsSyncSummary> | null = null;
+  private pendingSyncOptions: ScanSyncOptions | null = null;
   private lastValidatedSaleIds: string[] = [];
   private lastValidatedRareSales: ScanRareSaleReference[] = [];
   private sessionEnding = false;
@@ -260,6 +272,7 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
     @Optional() private readonly scanTelemetry: ScanTelemetryService | null = null,
     @Optional() private readonly bookPhotoService: BookPhotoService | null = null,
     @Optional() @Inject(LABEL_PRINTER) private readonly labelPrinter: LabelPrinter | null = null,
+    @Optional() private readonly scanCatalogLookup: ScanCatalogLookupService | null = null,
   ) {
     // The isolated component tests do not provide the local workflow. Keeping
     // them on the scan surface preserves the old direct-lookup test harness;
@@ -1097,37 +1110,125 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
     this.isLoading = true;
     this.refreshView();
 
-    const lookupStartedAt = performance.now();
-    if (destination === 'cash') {
-      const localLookupStartedAt = performance.now();
-      const localPromise = this.scanWorkflow
-        ? this.scanWorkflow.getCatalogBook(normalizedIsbn)
-        : Promise.resolve(null);
-      await this.lookupCashBook(
-        normalizedIsbn,
-        localPromise,
-        lookupVersion,
-        lookupStartedAt,
-        localLookupStartedAt,
-      );
-      return;
-    }
-
-    // Un code interne n'a pas de notice bibliographique externe (RG-172) : pas de métadonnées ni de demande.
-    const internalCode = isInternalCode(normalizedIsbn);
-    const metadataPromise = internalCode
-      ? null
-      : firstValueFrom(this.metadataService.getMetadata(normalizedIsbn));
-    if (destination === 'tri' && !internalCode) {
-      this.startManualRequestLookup(normalizedIsbn, lookupVersion);
-    }
+    // Keep bibliographic lookup parallel with the bounded catalog request, but
+    // only while the current auth state permits protected Scan traffic.
+    const internalCode = destination === 'tri' && isInternalCode(normalizedIsbn);
+    const metadataPromise = destination === 'tri' && !internalCode && this.isOnline && this.canSynchronize
+      ? firstValueFrom(this.metadataService.getMetadata(normalizedIsbn))
+      : null;
     if (metadataPromise) {
       this.metadataLookupState = 'loading';
       void this.resolveTriageMetadata(metadataPromise, lookupVersion);
     }
 
+    const lookupStartedAt = performance.now();
+    const lookupAttempt = this.scanCatalogLookup
+      ? await this.scanCatalogLookup.lookup(
+        normalizedIsbn,
+        this.isOnline && this.canSynchronize,
+        destination === 'tri',
+      )
+      : {kind: 'unavailable' as const, reason: 'offline' as const};
+    if (lookupVersion !== this.lookupVersion) {
+      return;
+    }
+    if (lookupAttempt.kind === 'authorization') {
+      this.scanAuth?.handleServerAuthorizationFailure();
+      this.lookupVersion += 1;
+      if (this.metadataLookupState === 'loading') {
+        this.metadataLookupState = 'idle';
+      }
+      this.isLoading = false;
+      this.errorMessage = 'Reconnectez-vous pour poursuivre le scan.';
+      this.refreshView();
+      return;
+    }
+    const onlineResponse: ScanCatalogLookupResponse | null = lookupAttempt.kind === 'success'
+      ? lookupAttempt.response
+      : null;
+
+    if (destination === 'cash') {
+      let source: 'server' | 'local' = 'local';
+      let fallbackReason: 'unavailable' | 'pending-local-changes' | 'newer-local-cache' = 'unavailable';
+      let localPromise: Promise<ScanCatalogBook | null>;
+      let rarePromise: Promise<ScanRareBook | null>;
+      if (onlineResponse && this.scanWorkflow) {
+        let applyResult: 'applied' | 'pending-local-changes' | 'newer-local-cache';
+        try {
+          applyResult = await this.scanWorkflow.applyOnlineCatalogLookup(normalizedIsbn, onlineResponse);
+        } catch (error: unknown) {
+          localPromise = Promise.reject(error);
+          rarePromise = Promise.resolve(null);
+          await this.lookupCashBook(
+            normalizedIsbn,
+            localPromise,
+            rarePromise,
+            'local',
+            null,
+            lookupVersion,
+            lookupStartedAt,
+            performance.now(),
+          );
+          return;
+        }
+        if (lookupVersion !== this.lookupVersion) {
+          return;
+        }
+        if (applyResult === 'applied') {
+          source = 'server';
+          localPromise = Promise.resolve(onlineResponse.book);
+          rarePromise = this.scanRareCash
+            ? this.scanRareCash.mergeCatalogLookup(
+              normalizedIsbn,
+              onlineResponse.generatedAt,
+              onlineResponse.rareBook,
+            )
+            : Promise.resolve(null);
+          this.catalogLookupMessage = onlineResponse.book === null
+            ? 'Vérification en ligne : ce code est absent du catalogue.'
+            : null;
+        } else {
+          fallbackReason = applyResult;
+          localPromise = this.scanWorkflow.getCatalogBook(normalizedIsbn);
+          rarePromise = this.scanRareCash
+            ? this.scanRareCash.findByIsbn(normalizedIsbn)
+            : Promise.resolve(null);
+        }
+      } else {
+        localPromise = this.scanWorkflow
+          ? this.scanWorkflow.getCatalogBook(normalizedIsbn)
+          : Promise.resolve(null);
+        rarePromise = this.scanRareCash
+          ? this.scanRareCash.findByIsbn(normalizedIsbn)
+          : Promise.resolve(null);
+      }
+      if (source === 'local' && this.isOnline) {
+        await this.setLocalCatalogFallbackMessage(lookupVersion, onlineResponse
+          ? fallbackReason
+          : lookupAttempt.kind === 'unavailable' ? lookupAttempt.reason : 'unavailable');
+      }
+      const localLookupStartedAt = performance.now();
+      await this.lookupCashBook(
+        normalizedIsbn,
+        localPromise,
+        rarePromise,
+        source,
+        onlineResponse,
+        lookupVersion,
+        lookupStartedAt,
+        localLookupStartedAt,
+        onlineResponse?.rareBook?.isAvailable === false,
+      );
+      return;
+    }
+
+    // Un code interne n'a pas de notice bibliographique externe (RG-172) : pas de demande.
+    if (destination === 'tri' && !internalCode) {
+      this.startManualRequestLookup(normalizedIsbn, lookupVersion);
+    }
+
     const localPromise = this.scanWorkflow
-      ? this.scanWorkflow.recordScan(normalizedIsbn)
+      ? this.scanWorkflow.recordScan(normalizedIsbn, new Date(), onlineResponse ?? undefined)
       : Promise.resolve(null);
     const [localOutcome] = await Promise.allSettled([localPromise]);
     if (lookupVersion !== this.lookupVersion) {
@@ -1137,13 +1238,25 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
     if (localOutcome.status === 'fulfilled') {
       this.localScan = localOutcome.value as LocalScanResult | null;
       this.isLoading = false;
+      if (onlineResponse?.book === null && this.localScan?.catalogSource === 'server') {
+        this.catalogLookupMessage = 'Vérification en ligne : ce code est absent du catalogue.';
+      } else if (this.localScan?.catalogSource === 'local' && this.isOnline) {
+        await this.setLocalCatalogFallbackMessage(lookupVersion,
+          this.localScan.catalogFallbackReason ?? (onlineResponse ? 'pending-local-changes' :
+            lookupAttempt.kind === 'unavailable' ? lookupAttempt.reason : 'unavailable'));
+      }
+      if (lookupVersion !== this.lookupVersion) {
+        return;
+      }
       this.refreshView();
       if (this.localScan) {
         await this.refreshLocalState();
         if (lookupVersion !== this.lookupVersion) {
           return;
         }
-        await this.refreshTriageOtherEditions(lookupVersion);
+        if (!this.localScan.relatedEditionsComplete) {
+          await this.refreshTriageOtherEditions(lookupVersion);
+        }
         this.trySync();
       }
     } else {
@@ -1161,9 +1274,13 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
   private async lookupCashBook(
     isbn13: string,
     localPromise: Promise<ScanCatalogBook | null>,
+    rarePromise: Promise<ScanRareBook | null>,
+    source: 'server' | 'local',
+    onlineResponse: ScanCatalogLookupResponse | null,
     lookupVersion: number,
     lookupStartedAt: number,
     localLookupStartedAt: number,
+    serverRareUnavailable = false,
   ): Promise<void> {
     let localLookupMs = 0;
     const measuredLocalPromise = localPromise.finally(() => {
@@ -1172,9 +1289,6 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
 
     const rareLookupStartedAt = performance.now();
     let rareLookupMs = 0;
-    const rarePromise = this.scanRareCash
-      ? this.scanRareCash.findByIsbn(isbn13)
-      : Promise.resolve(null);
     const measuredRarePromise = rarePromise.finally(() => {
       rareLookupMs = performance.now() - rareLookupStartedAt;
     });
@@ -1185,7 +1299,7 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
     ]);
 
     if (lookupVersion !== this.lookupVersion) {
-      this.trackCashLookup('superseded', lookupStartedAt, localLookupMs, rareLookupMs, 'unknown', 'unknown');
+      this.trackCashLookup('superseded', lookupStartedAt, localLookupMs, rareLookupMs, 'unknown', 'unknown', source);
       return;
     }
 
@@ -1196,7 +1310,7 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
       ));
       this.isLoading = false;
       this.refreshView();
-      this.trackCashLookup('catalog_error', lookupStartedAt, localLookupMs, rareLookupMs, 'error', 'unknown');
+      this.trackCashLookup('catalog_error', lookupStartedAt, localLookupMs, rareLookupMs, 'error', 'unknown', source);
       return;
     }
 
@@ -1210,7 +1324,15 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
       );
       this.isLoading = false;
       this.refreshView();
-      this.trackCashLookup('rare_lookup_error', lookupStartedAt, localLookupMs, rareLookupMs, catalogResult, 'error');
+      this.trackCashLookup('rare_lookup_error', lookupStartedAt, localLookupMs, rareLookupMs, catalogResult, 'error', source);
+      return;
+    }
+
+    if (serverRareUnavailable) {
+      this.cashMessage = 'Ce livre rare n’est plus disponible.';
+      this.isLoading = false;
+      this.refreshView();
+      this.trackCashLookup('rare_unavailable', lookupStartedAt, localLookupMs, rareLookupMs, catalogResult, 'found', source);
       return;
     }
 
@@ -1235,13 +1357,19 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
         result = 'rare_unavailable';
       }
     } else {
-      itemToEnrich = this.createCashItem(isbn13, catalogBook);
+      itemToEnrich = this.createCashItem(
+        isbn13,
+        catalogBook,
+        source === 'server' && onlineResponse
+          ? {book: onlineResponse.book, generatedAt: onlineResponse.generatedAt}
+          : undefined,
+      );
       this.cashItems = [...this.cashItems, itemToEnrich];
     }
 
     this.isLoading = false;
     this.refreshView();
-    this.trackCashLookup(result, lookupStartedAt, localLookupMs, rareLookupMs, catalogResult, rareResult);
+    this.trackCashLookup(result, lookupStartedAt, localLookupMs, rareLookupMs, catalogResult, rareResult, source);
 
     if (itemToEnrich) {
       void this.resolveCashItemMetadata(isbn13, itemToEnrich.id);
@@ -1255,11 +1383,13 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
     rareLookupMs: number,
     catalogResult: string,
     rareResult: string,
+    source: 'server' | 'local',
   ): void {
     this.trackScanEvent('scan_cash_lookup', {
       result,
       catalogResult,
       rareResult,
+      source: source === 'server' ? 'online' : 'local',
       online: String(this.isOnline),
       totalMs: String(Math.round(performance.now() - lookupStartedAt)),
       localLookupMs: String(Math.round(localLookupMs)),
@@ -1273,6 +1403,49 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
     } catch {
       // A telemetry failure must not interrupt the cashier workflow.
     }
+  }
+
+  private async setLocalCatalogFallbackMessage(
+    lookupVersion: number,
+    reason: string,
+  ): Promise<void> {
+    if (!this.isOnline) {
+      return;
+    }
+
+    let synchronizedAt: string | null = null;
+    try {
+      synchronizedAt = (await this.scanWorkflow?.getCatalogSyncState())?.updatedAt ?? null;
+    } catch {
+      // The fallback notice must never prevent an offline scan gesture.
+    }
+    if (lookupVersion !== this.lookupVersion || !this.isOnline) {
+      return;
+    }
+
+    if (reason === 'pending-local-changes') {
+      this.catalogLookupMessage = 'Opérations locales en attente : copie du catalogue utilisée.';
+      return;
+    }
+    if (reason === 'newer-local-cache') {
+      this.catalogLookupMessage = 'Une copie locale plus récente a été utilisée.';
+      return;
+    }
+
+    if (!synchronizedAt) {
+      this.catalogLookupMessage = 'API indisponible : aucun catalogue n’a encore été synchronisé sur cet appareil.';
+      return;
+    }
+    const date = new Date(synchronizedAt);
+    const label = Number.isNaN(date.getTime())
+      ? 'une synchronisation locale'
+      : new Intl.DateTimeFormat('fr-FR', {
+        day: '2-digit',
+        month: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(date);
+    this.catalogLookupMessage = `Catalogue local utilisé · synchronisé le ${label}.`;
   }
 
   private async resolveCashItemMetadata(isbn13: string, itemId: string): Promise<void> {
@@ -1786,7 +1959,7 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
     this.refreshView();
   }
 
-  async syncNow(): Promise<void> {
+  async syncNow(options: ScanSyncOptions = {}): Promise<void> {
     if (
       !this.scanSync ||
       this.accountSwitchPrompt ||
@@ -1799,17 +1972,82 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
     }
 
     if (this.syncPromise) {
-      await this.syncPromise;
+      if (options.forceCatalog || options.retryIfDue) {
+        this.queueSyncOptions(options);
+      }
+      await this.syncPendingActionsWhileCatalogWaits(this.scanSync);
+      if (options.forceCatalog || options.retryIfDue) {
+        await this.syncPromise;
+        if (this.pendingSyncOptions) {
+          await this.syncNow();
+        }
+      }
       return;
     }
 
-    const syncPromise = this.performSync(this.scanSync);
+    this.queueSyncOptions(options);
+    const syncPromise = this.runQueuedSyncs(this.scanSync);
     this.syncPromise = syncPromise;
     try {
       await syncPromise;
     } finally {
       if (this.syncPromise === syncPromise) {
         this.syncPromise = null;
+      }
+      if (this.pendingSyncOptions) {
+        void this.syncNow();
+      }
+    }
+  }
+
+  private queueSyncOptions(options: ScanSyncOptions): void {
+    const pending = this.pendingSyncOptions;
+    this.pendingSyncOptions = {
+      forceCatalog: pending?.forceCatalog === true || options.forceCatalog === true,
+      retryIfDue: pending?.retryIfDue === true || options.retryIfDue === true,
+    };
+  }
+
+  private async runQueuedSyncs(scanSync: ScanSyncService): Promise<void> {
+    while (this.pendingSyncOptions) {
+      const options = this.pendingSyncOptions;
+      this.pendingSyncOptions = null;
+      await this.performSync(scanSync, options);
+    }
+  }
+
+  private async syncPendingActionsWhileCatalogWaits(scanSync: ScanSyncService): Promise<void> {
+    const pendingActions = this.pendingActionsSyncPromise ?? scanSync.syncPendingActions();
+    this.pendingActionsSyncPromise = pendingActions;
+    try {
+      const summary = await pendingActions;
+      if (summary.unauthenticated) {
+        return;
+      }
+      this.scanStatus?.updateSetAsideTotals({
+        orphaned: summary.outbox.orphaned ?? 0,
+        quarantined: summary.outbox.quarantined ?? 0,
+      });
+      this.scanStatus?.setOutboxSummary(
+        summary.outbox.remaining,
+        summary.outbox.stoppedOnError,
+      );
+      const closeWasRequested = this.session?.closeRequested === true;
+      await this.refreshLocalState();
+      if (summary.closed || (closeWasRequested && this.session?.closeRequested !== true)) {
+        this.sessionCloseCompleted = true;
+        this.sessionCloseError = null;
+      } else if (this.session?.closeRequested) {
+        this.sessionCloseError = 'La session reste enregistrée localement et sera clôturée dès que la synchronisation aboutira.';
+      }
+      this.refreshView();
+    } catch {
+      this.syncStatus = 'error';
+      this.setSyncError('info', 'La synchronisation a échoué ; les gestes restent conservés localement.');
+      this.refreshView();
+    } finally {
+      if (this.pendingActionsSyncPromise === pendingActions) {
+        this.pendingActionsSyncPromise = null;
       }
     }
   }
@@ -1835,7 +2073,7 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
 
   async retrySyncFromStatus(): Promise<void> {
     this.closeStatusModal();
-    await this.syncNow();
+    await this.syncNow({forceCatalog: true});
   }
 
   async protectOfflineData(): Promise<void> {
@@ -1885,13 +2123,23 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
     await this.setAsideAccountSwitch();
   }
 
-  private async performSync(scanSync: ScanSyncService): Promise<void> {
+  private async performSync(
+    scanSync: ScanSyncService,
+    options: ScanSyncOptions = {},
+  ): Promise<void> {
+    const previousCatalogSyncStatus = this.catalogSyncStatus;
+    const previousSyncAlert = this.syncAlert;
     this.syncStatus = 'syncing';
+    this.catalogSyncStatus = 'syncing';
+    this.catalogSyncSkipReason = null;
     this.syncAlert = null;
     this.refreshView();
 
     try {
-      const summary = await scanSync.syncAll();
+      const summary = await scanSync.syncAll(options);
+      const catalogStatus = summary.catalogStatus ?? (summary.catalog ? 'synced' : 'failed');
+      this.catalogSyncStatus = catalogStatus;
+      this.catalogSyncSkipReason = summary.catalogSkipReason ?? null;
       const quarantined = summary.outbox.quarantined ?? 0;
       const orphaned = summary.outbox.orphaned ?? 0;
       const newlySetAside = summary.outbox.newlyOrphaned + summary.outbox.newlyQuarantined;
@@ -1911,7 +2159,7 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
         this.sessionCloseCompleted = true;
         this.sessionCloseError = null;
       }
-      if (!summary.catalog) {
+      if (catalogStatus === 'failed') {
         this.syncStatus = 'error';
         this.setSyncError('warning', 'Le compte est connecté, mais le catalogue n’a pas pu être synchronisé (droits ou réseau).');
       } else if (orphaned > 0) {
@@ -1927,11 +2175,20 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
         this.syncStatus = 'error';
         this.setSyncError('info', 'La session est prête, mais sa fermeture serveur sera réessayée automatiquement.');
         this.sessionCloseError = 'La session reste enregistrée localement et sera clôturée dès que la synchronisation aboutira.';
+      } else if (catalogStatus === 'skipped' && previousCatalogSyncStatus === 'failed') {
+        this.syncStatus = 'error';
+        if (previousSyncAlert) {
+          this.syncAlert = previousSyncAlert;
+        } else {
+          this.setSyncError('warning', 'Le catalogue n’a pas pu être actualisé ; une nouvelle tentative sera faite prochainement.');
+        }
       } else {
         this.syncStatus = 'success';
       }
     } catch {
       this.syncStatus = 'error';
+      this.catalogSyncStatus = 'idle';
+      this.catalogSyncSkipReason = null;
       this.scanStatus?.clearMessage();
       this.setSyncError('info', 'La synchronisation a échoué ; les gestes restent conservés localement.');
     } finally {
@@ -2256,8 +2513,9 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
   @HostListener('window:online')
   onNetworkOnline(): void {
     this.isOnline = true;
+    this.scanCatalogLookup?.notifyOnline();
     this.refreshView();
-    this.trySync();
+    void this.syncNow({retryIfDue: true});
   }
 
   @HostListener('window:offline')
@@ -3038,6 +3296,7 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
     this.localScan = null;
     this.manualRequestLookup = {state: 'none'};
     this.errorMessage = null;
+    this.catalogLookupMessage = null;
     this.cameraCaptureStatus = null;
     this.cameraError = null;
     this.isLoading = false;
@@ -3067,7 +3326,9 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
           // Bibliographic metadata is best-effort; the durable scan remains in the outbox.
         }
       }
-      await this.refreshTriageOtherEditions(lookupVersion);
+      if (!this.localScan?.relatedEditionsComplete) {
+        await this.refreshTriageOtherEditions(lookupVersion);
+      }
       return;
     }
 
@@ -3154,7 +3415,7 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
       return;
     }
 
-    const online = this.isOnline;
+    const online = this.isOnline && this.canSynchronize;
     this.manualRequestLookup = online ? {state: 'loading'} : {state: 'unavailable'};
     void this.scanManualRequest.lookup(isbn13, online).then(
       result => {
@@ -3201,6 +3462,7 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
   private createCashItem(
     isbn13: string,
     book: ScanCatalogBook | null,
+    catalogSnapshot?: CashScanItem['catalogSnapshot'],
   ): CashScanItem {
     return {
       id: `${isbn13}-${Date.now()}-${this.cashItems.length}`,
@@ -3215,6 +3477,7 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
       isRare: book?.isRare ?? false,
       quantityAvailable: book?.qtyAvailable ?? 0,
       quantityAnnounced: book?.qtyAnnounced ?? 0,
+      ...(catalogSnapshot ? {catalogSnapshot} : {}),
     };
   }
 

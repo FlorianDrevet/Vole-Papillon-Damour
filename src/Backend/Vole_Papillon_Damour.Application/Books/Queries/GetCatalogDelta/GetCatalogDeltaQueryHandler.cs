@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text.Json;
 using ErrorOr;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -104,7 +103,7 @@ public sealed class GetCatalogDeltaQueryHandler(
                 book.WorkKey,
                 book.Publisher,
                 book.PublicationYear,
-                ParseOtherIsbns(book.OtherIsbns),
+                IsbndbOtherIsbnParser.ParseForScan(book.OtherIsbns),
                 favoriteCounts.GetValueOrDefault(book.Isbn13.Value),
                 book.PhysicalFormat))
             .ToArray();
@@ -364,28 +363,6 @@ public sealed class GetCatalogDeltaQueryHandler(
                    book.PublicationYear,
                    book.PhysicalFormat,
                    record == null ? null : record.OtherIsbns);
-    }
-
-    private static IReadOnlyList<string> ParseOtherIsbns(string? json)
-    {
-        if (string.IsNullOrWhiteSpace(json))
-        {
-            return [];
-        }
-
-        try
-        {
-            return (JsonSerializer.Deserialize<IsbndbOtherIsbn[]>(json) ?? [])
-                .Select(otherIsbn => otherIsbn.Isbn?.Trim())
-                .Where(value => BookCode.TryCreate(value, out _))
-                .Select(value => value!)
-                .Distinct(StringComparer.Ordinal)
-                .ToArray();
-        }
-        catch (JsonException)
-        {
-            return [];
-        }
     }
 
     private async Task<WantedTargets> GetWantedTargetsAsync(CancellationToken cancellationToken)

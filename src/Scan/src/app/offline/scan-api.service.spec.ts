@@ -10,6 +10,7 @@ import {
   ScanBookResponse,
   ScanSessionResponse,
   ScanVolunteerStatisticsResponse,
+  ScanCatalogLookupResponse,
 } from './scan-offline.model';
 
 describe('ScanApiService', () => {
@@ -39,6 +40,43 @@ describe('ScanApiService', () => {
     request.flush({isbn13: '9782070363735', title: 'Le Petit Prince'});
 
     expect(received).toEqual({isbn13: '9782070363735', title: 'Le Petit Prince'});
+  });
+
+  it('looks up the cash catalog projection for an internal EAN without related editions', () => {
+    const response = createScanCatalogLookup();
+    let received: typeof response | undefined;
+    service.getScanCatalogBook('2000000000015').subscribe(value => received = value);
+
+    const request = http.expectOne(`${environment.apiUrl}/scan/catalog/books/2000000000015`);
+    expect(request.request.method).toBe('GET');
+    request.flush(response);
+
+    expect(received).toEqual(response);
+  });
+
+  it('requests bounded related editions for triage', () => {
+    service.getScanCatalogBook('9782070363735', true).subscribe();
+
+    const request = http.expectOne(
+      `${environment.apiUrl}/scan/catalog/books/9782070363735?includeRelated=true`,
+    );
+    expect(request.request.method).toBe('GET');
+    request.flush(createScanCatalogLookup());
+  });
+
+  it('cancels a scan catalog request after 750 ms', (done: DoneFn) => {
+    let request: ReturnType<HttpTestingController['expectOne']> | undefined;
+    service.getScanCatalogBook('9782070363735', true).subscribe({
+      error: error => {
+        expect(error).toEqual(jasmine.any(TimeoutError));
+        expect(request?.cancelled).toBeTrue();
+        done();
+      },
+    });
+
+    request = http.expectOne(
+      `${environment.apiUrl}/scan/catalog/books/9782070363735?includeRelated=true`,
+    );
   });
 
   it('requests the full catalog when no watermark exists', () => {
@@ -284,6 +322,16 @@ describe('ScanApiService', () => {
         alertDelayMinutes: 120,
         updatedAt: '2026-09-03T08:00:00.000Z',
       },
+    };
+  }
+
+  function createScanCatalogLookup(): ScanCatalogLookupResponse {
+    return {
+      generatedAt: '2026-09-04T08:00:00.000Z',
+      book: null,
+      rareBook: null,
+      settings: createDelta().settings,
+      relatedBooks: [],
     };
   }
 

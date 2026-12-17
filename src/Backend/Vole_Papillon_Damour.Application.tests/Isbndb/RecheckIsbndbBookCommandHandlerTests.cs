@@ -6,6 +6,7 @@ using Vole_Papillon_Damour.Application.Isbndb;
 using Vole_Papillon_Damour.Application.Isbndb.Commands.RecheckIsbndbBook;
 using Vole_Papillon_Damour.Application.tests.Books.Commands.ScanBook;
 using Vole_Papillon_Damour.Domain.BookAggregate;
+using Vole_Papillon_Damour.Domain.BookAggregate.Entities;
 using Vole_Papillon_Damour.Domain.BookAggregate.ValueObjects;
 using Vole_Papillon_Damour.Domain.IsbndbAggregate;
 using Vole_Papillon_Damour.Domain.UserAggregate.ValueObjects;
@@ -85,6 +86,47 @@ public sealed class RecheckIsbndbBookCommandHandlerTests
         persisted.IsAbsentFromIsbndb.Should().BeFalse();
         persisted.Title.Should().Be("Titre ISBNdb");
         (await fixture.Context.BookIsbndbRecords.SingleAsync()).RawJson.Should().Be(notice.RawJson);
+    }
+
+    [Fact]
+    public async Task Handle_WhenIsbndbRefreshesExistingRecord_ReplacesTheProviderNotice()
+    {
+        await using var fixture = await ScanBookFixture.CreateAsync();
+        Isbn13.TryCreate("9782070363735", out var isbn13).Should().BeTrue();
+        var book = Book.Create(isbn13, Now.AddDays(-1));
+        book.MarkAbsentFromIsbndb(Now.AddDays(-1));
+        fixture.Context.Books.Add(book);
+        fixture.Context.BookIsbndbRecords.Add(BookIsbndbRecord.Create(
+            isbn13,
+            Now.AddDays(-1),
+            otherIsbns: "[{\"isbn\":\"9782070612758\"}]",
+            rawJson: "{\"title\":\"Old title\"}"));
+        await fixture.Context.SaveChangesAsync();
+
+        // A production request uses a fresh scoped context; do not keep the seed
+        // record tracked when the handler checks for an existing provider row.
+        fixture.Context.ChangeTracker.Clear();
+        var notice = new IsbndbBook
+        {
+            Isbn13 = isbn13.Value,
+            Title = "Refreshed title",
+            Authors = ["Auteur"],
+            OtherIsbns = [new IsbndbOtherIsbn { Isbn = "9782070408504" }],
+            RawJson = "{\"title\":\"Refreshed title\"}"
+        };
+        var lookups = Substitute.For<IIsbndbLookupService>();
+        lookups.LookupAsync(isbn13, IsbndbUsage.Administration, Arg.Any<CancellationToken>())
+            .Returns(new IsbndbLookup.Found(notice));
+
+        var result = await CreateHandler(fixture, lookups).Handle(
+            new RecheckIsbndbBookCommand(isbn13.Value), CancellationToken.None);
+
+        result.IsError.Should().BeFalse();
+        var persistedRecord = await fixture.Context.BookIsbndbRecords.SingleAsync();
+        persistedRecord.RawJson.Should().Be(notice.RawJson);
+        IsbndbOtherIsbnParser.ParseForScan(persistedRecord.OtherIsbns)
+            .Should()
+            .Equal("9782070408504");
     }
 
     [Fact]

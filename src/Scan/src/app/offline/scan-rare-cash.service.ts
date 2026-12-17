@@ -9,6 +9,7 @@ import {ScanLocalStoreService} from './scan-local-store.service';
 import {createScanClientId} from './scan-client-id';
 import {
   ScanRareBook,
+  ScanCatalogRareBook,
   ScanRareSaleOutboxEntry,
   ScanSessionSnapshot,
 } from './scan-offline.model';
@@ -59,6 +60,17 @@ export class ScanRareCashService {
 
   async findByIsbn(isbn13: string): Promise<ScanRareBook | null> {
     return await this.enqueue(() => this.findByIsbnInternal(isbn13));
+  }
+
+  async mergeCatalogLookup(
+    code: string,
+    generatedAt: string,
+    rareBook: ScanCatalogRareBook | null,
+  ): Promise<ScanRareBook | null> {
+    return await this.enqueue(async () => {
+      const merged = await this.store.mergeRareBookFromCatalogLookup(code, generatedAt, rareBook);
+      return merged.book;
+    });
   }
 
   async recordSales(

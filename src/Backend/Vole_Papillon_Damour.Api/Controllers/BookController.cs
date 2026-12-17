@@ -22,6 +22,7 @@ using Vole_Papillon_Damour.Application.Books.Commands.ScanSession;
 using Vole_Papillon_Damour.Application.Books.Common;
 using Vole_Papillon_Damour.Application.Common.Services;
 using Vole_Papillon_Damour.Application.Books.Queries.GetCatalogDelta;
+using Vole_Papillon_Damour.Application.Books.Queries.GetScanCatalogBook;
 using Vole_Papillon_Damour.Application.Books.Queries.GetBookMetadata;
 using Vole_Papillon_Damour.Application.Books.Queries.GetBookPhotos;
 using Vole_Papillon_Damour.Application.Books.Queries.GetDeadStock;
@@ -506,6 +507,25 @@ public static class BookController
                 .RequireAuthorization("ScanVolunteer");
 
             endpoints.MapGet(
+                    "/scan/catalog/books/{code}",
+                    async (
+                        string code,
+                        bool? includeRelated,
+                        IMediator mediator,
+                        CancellationToken cancellationToken) =>
+                    {
+                        var result = await mediator.Send(
+                            new GetScanCatalogBookQuery(code, includeRelated == true),
+                            cancellationToken);
+
+                        return result.Match(
+                            lookup => Results.Ok(ToResponse(lookup)),
+                            error => error.Result());
+                    })
+                .WithName("GetScanCatalogBook")
+                .RequireAuthorization("ScanVolunteer");
+
+            endpoints.MapGet(
                     "/scan/me/statistics",
                     async (
                         ClaimsPrincipal principal,
@@ -933,52 +953,14 @@ public static class BookController
         return new ScanCatalogDeltaResponse(
             result.GeneratedAt,
             result.NextWatermark,
-                result.Books
-                .Select(book => new ScanCatalogBookResponse(
-                    book.Isbn13,
-                    book.Title,
-                    book.Authors,
-                    book.WorkId,
-                    book.QtyAvailable,
-                    book.QtyAnnounced,
-                    book.SalesCount,
-                    book.IsWanted,
-                    book.IsManuallyRequested,
-                    book.IsRare,
-                    book.IsHidden,
-                    book.UpdatedAt,
-                    book.WorkKey,
-                    book.Publisher,
-                    book.PublicationYear,
-                    book.OtherIsbns,
-                    book.FavoriteCount,
-                    book.PhysicalFormat))
+            result.Books
+                .Select(ToResponse)
                 .ToArray(),
             result.RareBooks
-                .Select(book => new ScanCatalogRareBookResponse(
-                    book.Id,
-                    book.Isbn13,
-                    book.InternalCode,
-                    book.Title,
-                    book.AuthorMention,
-                    book.Price,
-                    book.Condition,
-                    book.ShortDescription,
-                    book.Thumbnail,
-                    book.IsAvailable,
-                    book.UpdatedAt))
+                .Select(ToResponse)
                 .ToArray(),
             result.RemovedRareBookIds,
-            new ScanAssociationSettingsResponse(
-                result.Settings.DuplicateThreshold,
-                result.Settings.DemandSalesThreshold,
-                result.Settings.DeadStockMinAgeDays,
-                result.Settings.DeadStockMinQuantity,
-                result.Settings.WatchlistMaxItems,
-                result.Settings.AlertCooldownDays,
-                result.Settings.SessionIdleTimeoutMinutes,
-                result.Settings.AlertDelayMinutes,
-                result.Settings.UpdatedAt),
+            ToResponse(result.Settings),
             result.NextFair is null
                 ? null
                 : new ScanNextBookFairResponse(
@@ -989,6 +971,61 @@ public static class BookController
                     result.NextFair.OpenAt,
                     result.NextFair.CloseAt));
     }
+
+    private static ScanCatalogBookLookupResponse ToResponse(ScanCatalogBookLookupResult result) =>
+        new(
+            result.GeneratedAt,
+            result.Book is null ? null : ToResponse(result.Book),
+            result.RareBook is null ? null : ToResponse(result.RareBook),
+            ToResponse(result.Settings),
+            result.RelatedBooks?.Select(ToResponse).ToArray());
+
+    private static ScanCatalogBookResponse ToResponse(ScanCatalogBookResult book) =>
+        new(
+            book.Isbn13,
+            book.Title,
+            book.Authors,
+            book.WorkId,
+            book.QtyAvailable,
+            book.QtyAnnounced,
+            book.SalesCount,
+            book.IsWanted,
+            book.IsManuallyRequested,
+            book.IsRare,
+            book.IsHidden,
+            book.UpdatedAt,
+            book.WorkKey,
+            book.Publisher,
+            book.PublicationYear,
+            book.OtherIsbns,
+            book.FavoriteCount,
+            book.PhysicalFormat);
+
+    private static ScanCatalogRareBookResponse ToResponse(ScanCatalogRareBookResult book) =>
+        new(
+            book.Id,
+            book.Isbn13,
+            book.InternalCode,
+            book.Title,
+            book.AuthorMention,
+            book.Price,
+            book.Condition,
+            book.ShortDescription,
+            book.Thumbnail,
+            book.IsAvailable,
+            book.UpdatedAt);
+
+    private static ScanAssociationSettingsResponse ToResponse(AssociationSettingsResult settings) =>
+        new(
+            settings.DuplicateThreshold,
+            settings.DemandSalesThreshold,
+            settings.DeadStockMinAgeDays,
+            settings.DeadStockMinQuantity,
+            settings.WatchlistMaxItems,
+            settings.AlertCooldownDays,
+            settings.SessionIdleTimeoutMinutes,
+            settings.AlertDelayMinutes,
+            settings.UpdatedAt);
 
     private static ScanSessionResponse ToResponse(ScanSessionResult result)
     {

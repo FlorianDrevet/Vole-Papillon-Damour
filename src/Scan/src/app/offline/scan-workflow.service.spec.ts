@@ -1,7 +1,11 @@
 import {TestBed} from '@angular/core/testing';
 
 import {ScanLocalStoreService} from './scan-local-store.service';
-import {ScanAssociationSettings, ScanCatalogBook} from './scan-offline.model';
+import {
+  ScanAssociationSettings,
+  ScanCatalogBook,
+  ScanCatalogLookupResponse,
+} from './scan-offline.model';
 import {ScanVerdictService} from './scan-verdict.service';
 import {ScanWorkflowService} from './scan-workflow.service';
 import {clearScanCatalogForTest} from './scan-test.utils';
@@ -95,6 +99,121 @@ describe('ScanWorkflowService', () => {
     expect((await store.getSession())?.lastScanAt).toBe('2026-09-03T08:01:00.000Z');
   });
 
+  it('uses a fresh complete server projection without loading the local catalog', async () => {
+    const book = createBook({workId: 'work-1', qtyAvailable: 1});
+    const related = createBook({
+      isbn13: '9782070612758',
+      workId: 'work-1',
+      publisher: 'Gallimard',
+      publicationYear: 1998,
+      qtyAvailable: 1,
+    });
+    const projection = createOnlineLookup({
+      book,
+      relatedBooks: [related],
+      settings: createSettings(2, 1),
+    });
+    const readCatalog = spyOn(store, 'getCatalogBooks').and.callThrough();
+
+    const result = await service.recordScan(
+      book.isbn13,
+      new Date('2026-09-04T08:01:00.000Z'),
+      projection,
+    );
+
+    expect(result.catalogSource).toBe('server');
+    expect(result.relatedEditionsComplete).toBeTrue();
+    expect(result.catalogBook).toEqual(book);
+    expect(result.verdict.otherEditions.map(edition => edition.isbn13)).toEqual([related.isbn13]);
+    expect(readCatalog).not.toHaveBeenCalled();
+  });
+
+  it('keeps a confirmed server absence distinct from a stale local book', async () => {
+    const stale = createBook({
+      title: 'Ancienne fiche',
+      qtyAvailable: 4,
+      // Metadata retrieval is a local timestamp, not proof the server catalog is newer.
+      updatedAt: '2026-09-05T08:00:00.000Z',
+    });
+    await store.putCatalogBooks([stale]);
+    const projection = createOnlineLookup({book: null, relatedBooks: []});
+
+    const result = await service.recordScan(
+      stale.isbn13,
+      new Date('2026-09-04T08:01:00.000Z'),
+      projection,
+    );
+
+    expect(result.catalogSource).toBe('server');
+    expect(result.catalogBook).toBeNull();
+    expect(result.verdict.isKnown).toBeFalse();
+    expect((await store.getCatalogBook(stale.isbn13))?.title).toBe(stale.title);
+  });
+
+  it('adds a confirmed absent ISBN when the volunteer chooses to keep it', async () => {
+    const projection = createOnlineLookup({book: null, relatedBooks: []});
+
+    const result = await service.recordScan(
+      '9782070363735',
+      new Date('2026-09-04T08:01:00.000Z'),
+      projection,
+    );
+    await service.decide(result.entry.clientGestureId, true);
+
+    expect(result.catalogSource).toBe('server');
+    expect((await store.getCatalogBook('9782070363735'))?.qtyAvailable).toBe(1);
+  });
+
+  it('falls back to local triage when auto-keeping a pending scan creates local catalog effects', async () => {
+    await store.saveSettings(createSettings(1, 1));
+    const cached = createBook({qtyAvailable: 0});
+    await store.putCatalogBooks([cached]);
+    await service.recordScan(cached.isbn13, new Date('2026-09-04T08:00:00.000Z'));
+    const projection = createOnlineLookup({
+      book: createBook({qtyAvailable: 50}),
+      relatedBooks: [],
+    });
+
+    const result = await service.recordScan(
+      cached.isbn13,
+      new Date('2026-09-04T08:01:00.000Z'),
+      projection,
+    );
+
+    expect(result.catalogSource).toBe('local');
+    expect(result.catalogBook?.qtyAvailable).toBe(1);
+    expect(result.verdict.verdict).toBe('TooMany');
+  });
+
+  it('applies an online cash lookup only when no local catalog mutation is pending', async () => {
+    const cached = createBook({qtyAvailable: 2});
+    await store.putCatalogBooks([cached]);
+    const projection = createOnlineLookup({book: createBook({qtyAvailable: 7})});
+
+    expect(await service.applyOnlineCatalogLookup(cached.isbn13, projection)).toBe('applied');
+    expect((await store.getCatalogBook(cached.isbn13))?.qtyAvailable).toBe(7);
+
+    await service.recordCashSales([cached.isbn13], new Date('2026-09-04T08:00:00.000Z'));
+    const newerLookup = createOnlineLookup({book: createBook({qtyAvailable: 9})});
+
+    expect(await service.applyOnlineCatalogLookup(cached.isbn13, newerLookup)).toBe('pending-local-changes');
+    expect((await store.getCatalogBook(cached.isbn13))?.qtyAvailable).toBe(6);
+  });
+
+  it('uses the server sync timestamp rather than the browser refresh timestamp for online freshness', async () => {
+    await store.saveCatalogSyncState({
+      key: 'catalog-sync',
+      watermark: 'watermark-1',
+      updatedAt: '2026-09-03T08:00:00.000Z',
+      refreshedAt: '2026-09-06T08:00:00.000Z',
+      nextFair: null,
+    });
+    const projection = createOnlineLookup({book: createBook({qtyAvailable: 7})});
+
+    expect(await service.applyOnlineCatalogLookup('9782070363735', projection)).toBe('applied');
+    expect((await store.getCatalogBook('9782070363735'))?.qtyAvailable).toBe(7);
+  });
+
   it('uses strongly linked local editions in the scan verdict while retaining their details', async () => {
     await store.saveSettings(createSettings(3, 10));
     await store.putCatalogBooks([
@@ -120,6 +239,7 @@ describe('ScanWorkflowService', () => {
       isbn13: '9782070612758',
       publisher: 'Gallimard',
       publicationYear: 1998,
+      physicalFormat: null,
       quantity: 2,
       strong: true,
     }]);
@@ -547,6 +667,19 @@ describe('ScanWorkflowService', () => {
       sessionIdleTimeoutMinutes: 120,
       alertDelayMinutes: 120,
       updatedAt: '2026-09-03T08:00:00.000Z',
+    };
+  }
+
+  function createOnlineLookup(
+    overrides: Partial<ScanCatalogLookupResponse> = {},
+  ): ScanCatalogLookupResponse {
+    return {
+      generatedAt: '2026-09-04T08:00:00.000Z',
+      book: createBook(),
+      rareBook: null,
+      settings: createSettings(5, 1),
+      relatedBooks: [],
+      ...overrides,
     };
   }
 
