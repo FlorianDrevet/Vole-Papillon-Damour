@@ -37,5 +37,5 @@
 - Backend: `dotnet build .\src\Backend\Vole_Papillon_Damour.slnx`; `dotnet test .\src\Backend\Vole_Papillon_Damour.slnx`.
 - AppHost: `dotnet run --project .\src\Backend\Vole_Papillon_Damour.AppHost\Vole_Papillon_Damour.AppHost.csproj`.
 - Angular: run `npm run build` or `npm test` from `src/BackOffice`, `src/Website`, `src/Catalog`, or `src/Scan`. Frontend unit tests remain a local validation step.
-- MAUI: `dotnet build .\src\MauiCashApp\ShopAppVpd.csproj --framework net10.0-android`; requires the Android SDK. The CI workflow may target `net9.0-android` stale config—check project TFM when interpreting CI failures.
+- MAUI: `dotnet build .\src\MauiCashApp\ShopAppVpd.csproj --framework net10.0-android`; requires the Android SDK. CI builds the same `net10.0-android` target.
 - Existing Angular bundle/style/CommonJS warnings are known; report new warnings separately. Check `NEXT.md` before operational deployments or data-changing jobs.

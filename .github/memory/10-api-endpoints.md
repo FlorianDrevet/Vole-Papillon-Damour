@@ -10,9 +10,9 @@
 
 - Actualities: public `GET /actuality/all|latest|{id}` exposes published rows only. Admin draft review uses `GET /actuality/all?includeDrafts=true`, `/actuality/drafts`, `POST /actuality/{id}/publish`; writes require admin policy.
 - Events: public `GET /asso-events`, `/{id}`, `/next-bingo`, `/next-books`, `/next-other-event`, and `/today`. `/today` returns 204 when no non-cancelled event is happening, prioritizes Bingo, uses the Paris day, and is cached 10 seconds.
-- Admin event writes include `POST/PUT /asso-events`, party/line/lot operations, draw/undo, `win-partie`, and `bingo-win`. Check each registration's policy; `DELETE /asso-events/{id}` is a known authorization asymmetry to recheck.
+- Admin event writes include `POST/PUT /asso-events`, party/line/lot operations, draw/undo, `win-partie`, and `bingo-win`. Check each registration's policy; `DELETE /asso-events/{id}` requires the admin policy (checked in code on 2026-12-22).
 - Live board: `GET /asso-events/{id}/tableau/sse` streams full snapshots with `LiveRevision` as SSE ID, 3-second retry hint, and 15-second idle pings. It subscribes before its initial DB read; a missing event is 404. Mutations publish after save; revision conflicts map to 409; `LiveTableauSyncService` propagates changes across API replicas.
-- `GET /product` is the full cashier/admin projection; Website prices use public `GET /product/public`, filtered by availability and `VisibleOnWebsite`. Product writes are admin routes; `DELETE /product/{id}` is another known authorization asymmetry. Orders use `POST/GET /orders` and are admin-protected.
+- `GET /product` is the full cashier/admin projection; Website prices use public `GET /product/public`, filtered by availability and `VisibleOnWebsite`. Product writes are admin routes, including `DELETE /product/{id}` (checked in code on 2026-12-22). Orders use `POST/GET /orders` and are admin-protected.
 - `PUT /product/books/order` is admin-protected and saves the full ordered list of book product IDs into the existing `Product.Index` field; the API rejects incomplete or duplicate orderings.
 
 ## Public catalogue and bibliographic reads
@@ -39,5 +39,5 @@
 
 ## Known auth asymmetries
 
-- Verify the explicit endpoint policy before assuming every mutation is protected. Current known items: `DELETE /asso-events/{id}`, `DELETE /product/{id}`, and public `POST /auth/register`.
+- Verify the explicit endpoint policy before assuming every mutation is protected. Current known item (checked in code on 2026-12-22): `POST /auth/register` is public because its authorization line is commented out; it creates a legacy account with the `User` role. `DELETE /asso-events/{id}` and `DELETE /product/{id}` now require the admin policy.
 - Exact request and response fields belong in the endpoint registration/contracts and feature docs; this memory is a route map, not a substitute for inspecting the route before changing it.

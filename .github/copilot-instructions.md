@@ -15,9 +15,9 @@ L'utilisateur travaille sur **Windows**. Toutes les commandes terminal doivent u
 - Open-source repository for the association application
 - Backend: ASP.NET Core Web API on **.NET 10**
 - Architecture: `Domain` / `Application` / `Infrastructure` / `Api` / `Contracts` with CQRS via MediatR + FluentValidation
-- Web UIs: **Angular 21** apps in `src/BackOffice/` and `src/Website/`
-- Native client: Android-only .NET MAUI app in `src/MauiCashApp/` (`net9.0-android`, **outside the solution**)
-- Tests: xUnit domain tests exist; add focused tests before production edits
+- Web UIs: **Angular 22** apps in `src/BackOffice/`, `src/Website/`, `src/Catalog/` and `src/Scan/`
+- Native client: Android-only .NET MAUI app in `src/MauiCashApp/` (`net10.0-android`, **outside the solution**)
+- Tests: five xUnit projects cover the backend; add focused tests before production edits
 
 ## Agents
 

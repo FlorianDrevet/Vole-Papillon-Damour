@@ -1,7 +1,7 @@
 # Catalog request and statistics latency
 
 The implementation is in [PR #346](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/346),
-open and not merged. No deployment was made.
+merged on 2026-10-25. No deployment was made when this note was written.
 
 ## Deployed telemetry (2026-10-18 to 2026-10-25)
 

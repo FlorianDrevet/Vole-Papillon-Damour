@@ -6,16 +6,18 @@ This repository has been bootstrapped for the actual `Vole-Papillon-Damour` appl
 
 - Open-source repo for the `Vole-Papillon-Damour` application stack
 - Backend: **.NET 10** ASP.NET Core API with layered CQRS, in `src/Backend/`
-- Web frontends: **Angular 21** apps in `src/BackOffice/` and `src/Website/`, sharing
-  `src/SharedUi/` through the `@vpd/ui` tsconfig alias
-- Native client: **.NET MAUI** app in `src/MauiCashApp/`, currently `net9.0-*`, **not
+- Web frontends: **Angular 22** apps in `src/BackOffice/`, `src/Website/`, `src/Catalog/`
+  (public books catalogue) and `src/Scan/` (triage and cash PWA), sharing `src/SharedUi/`
+  through the `@vpd/ui` tsconfig alias
+- Background jobs: isolated .NET Worker in `src/Backend/Vole_Papillon_Damour.Worker/`
+- Native client: **.NET MAUI** app in `src/MauiCashApp/`, targeting `net10.0-android`, **not
   referenced by `Vole_Papillon_Damour.slnx`** — building the solution does not build it
-- Tests: xUnit tests in the three `*.tests` projects; `src/BackOffice` has **no** spec
-  file, so `npm test` fails there by design until tests exist
+- Tests: xUnit tests in the five `*.tests` projects (Domain, Application, Infrastructure,
+  Api, Worker); each Angular app has its own specs, run locally with `npm test`
 
-> **Work in progress.** A new module — *bourse aux livres* — is specified, designed and
-> planned but **not implemented**. Read [`NEXT.md`](NEXT.md) before touching anything: it
-> carries the current step and everything git cannot (Azure, DNS, tenant, measurements).
+> The *bourse aux livres* module is **implemented and in production**, and still evolving.
+> Read [`NEXT.md`](NEXT.md) before touching it: it carries the current step and everything
+> git cannot (Azure, DNS, tenant, measurements).
 
 ## Agents
 
@@ -67,7 +69,7 @@ This repository has been bootstrapped for the actual `Vole-Papillon-Damour` appl
 - Keep backend work inside the existing layer boundaries.
 - Write tests before executable production changes.
 - Update thematic memory after non-trivial work.
-- Validate the touched application surface locally because no CI pipeline file is currently present.
+- Validate the touched application surface locally: CI (`.github/workflows/ci.yml`) builds every app and runs the Domain, Application and Infrastructure tests, but not the Api, Worker or frontend test suites.
 - Apply [`perf-guardrails`](.github/skills/perf-guardrails/SKILL.md) §A to every list/table/search screen, list endpoint, EF query, import/export, image and outbound call. Pagination, filtering and sorting are **always server-side**. Paid or infrastructure options (Redis, CDN, bigger SQL tier…) are only proposed in one line (§B) and never implemented without the user's yes.
 
 ## Mandatory delivery workflow

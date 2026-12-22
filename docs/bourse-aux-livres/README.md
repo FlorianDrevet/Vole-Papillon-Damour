@@ -1,9 +1,8 @@
 # Bourse aux livres — spécifications fonctionnelles
 
-Ce dossier décrit **ce que doit faire** le futur outil de tri, de mise à disposition et de
+Ce dossier décrit **ce que doit faire** l'outil de tri, de mise à disposition et de
 mise en ligne des livres de la bourse aux livres. Il ne décrit pas *comment* le
-construire : l'architecture technique fera l'objet d'un travail séparé, à partir de
-ces documents.
+construire : l'architecture technique est dans [`technique/`](technique/README.md).
 
 ## Par où commencer
 
@@ -19,7 +18,7 @@ ces documents.
 
 | Document | Objet |
 |---|---|
-| [10-evolution-compte-selection-achats.md](10-evolution-compte-selection-achats.md) | Proposition d'évolution du compte membre : sélection, carte de passage et historique des achats |
+| [10-evolution-compte-selection-achats.md](10-evolution-compte-selection-achats.md) | Évolution du compte membre : sélection, carte de passage et historique des achats |
 | [11-signalement-livre-introuvable.md](11-signalement-livre-introuvable.md) | Proposition : remplacer les états de Ma sélection par un signalement « livre introuvable » et une file de vérification en administration |
 | [`00-note-presidente.md`](00-note-presidente.md) | Présentation non technique destinée à la validation par l'association |
 | [`01-vision-et-perimetre.md`](01-vision-et-perimetre.md) | Objectifs, acteurs, périmètre, paliers de livraison |
@@ -36,9 +35,9 @@ ces documents.
 
 ## Statut
 
-**Spécification stabilisée, architecture écrite, plan d'exécution écrit. Rien
-d'implémenté.** Les décisions structurantes de `08` sont tranchées : `Q-01`, `Q-05`,
-`Q-10` et `Q-11` le sont, `Q-02` est reportée hors v1, `Q-04`, `Q-06` et `Q-09` sont des
+**Module implémenté et en production.** L'état courant est dans
+[`../../NEXT.md`](../../NEXT.md). Les décisions structurantes de `08` sont tranchées : `Q-01`, `Q-05`,
+`Q-07`, `Q-10` et `Q-11` le sont, `Q-02` est reportée hors v1, `Q-04`, `Q-06` et `Q-09` sont des
 risques assumés.
 
 **Ce qui attend encore une réponse**, et qui vient de l'association plus que de la
@@ -47,17 +46,15 @@ technique :
 | Question | Attendue pour |
 |---|---|
 | `Q-03` — proportion de livres sans ISBN | Se **mesure** au palier 0, ne se décide pas |
-| `Q-07` — genres et classement | Pendant le palier 1, parce qu'elle bloque le palier 2 |
 | `Q-08` — matériel de scan | Après le palier 0, pas avant |
-| Les chiffres cibles du palier 0 | **Avant** de lancer la campagne (`S0-1`) |
 
 Le plan signale par ailleurs quatre arbitrages qui lui sont propres : voir
 [`plan/README.md`](plan/README.md), « Les décisions que le plan n'a pas le droit de prendre
 seul ».
 
 L'extension décrite dans [10-evolution-compte-selection-achats.md](10-evolution-compte-selection-achats.md)
-est une proposition fonctionnelle hors du périmètre actuellement arrêté. Elle ne doit pas
-être interprétée comme une fonctionnalité déjà disponible.
+est implémentée (lots CS-1 à CS-26, PR #224) ; son acceptation sur le terrain reste à
+confirmer.
 
 ## Conventions
 
