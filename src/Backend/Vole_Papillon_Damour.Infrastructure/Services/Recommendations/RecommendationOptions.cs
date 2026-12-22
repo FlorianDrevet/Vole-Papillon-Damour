@@ -7,6 +7,8 @@ public sealed class RecommendationOptions
     internal static float[] DefaultHeartThresholds => [0.50f, 0.58f, 0.66f, 0.74f, 0.82f];
 
     public bool Enabled { get; set; }
+    /// <summary>Requeues stopped or failed recommendation work from the hourly sweep. Keep off until the compact recomputation is deployed and measured.</summary>
+    public bool RecoveryEnabled { get; set; }
     public string? Endpoint { get; set; }
     public string? EmbeddingDeploymentName { get; set; } = "text-embedding-3-small";
     public int Dimensions { get; set; } = 512;

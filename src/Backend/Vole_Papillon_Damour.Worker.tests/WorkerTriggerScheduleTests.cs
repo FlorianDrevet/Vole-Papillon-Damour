@@ -51,6 +51,12 @@ public sealed class WorkerTriggerScheduleTests
     }
 
     [Fact]
+    public void Recommendation_recovery_runs_half_an_hour_after_the_sweep()
+    {
+        GetSchedule<RecommendationsRecoveryFunction>().Should().Be("0 30 * * * *");
+    }
+
+    [Fact]
     public void Enrichment_is_started_manually_with_a_function_key()
     {
         var runMethod = typeof(BookEnrichmentFunction).GetMethod(nameof(BookEnrichmentFunction.Run))
