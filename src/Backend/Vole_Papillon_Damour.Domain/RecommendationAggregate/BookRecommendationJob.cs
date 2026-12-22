@@ -89,6 +89,73 @@ public sealed class BookRecommendationJob : Entity<string>
         return true;
     }
 
+    /// <summary>
+    /// Handles an in-progress job whose run started before the lease expired (its Worker stopped
+    /// mid-run): it goes back to the queue with a new version, so a late completion from the stopped
+    /// run is ignored. Once every attempt has stopped this way, the job is failed instead, so a book
+    /// that keeps crashing its Worker cannot be retried forever.
+    /// </summary>
+    public LeaseExpiryOutcome ReleaseExpiredLease(DateTime now, TimeSpan lease, int maxAttempts)
+    {
+        now = DomainTime.RequireUtc(now, nameof(now));
+        if (lease <= TimeSpan.Zero)
+        {
+            throw new ArgumentOutOfRangeException(nameof(lease), "A lease must be positive.");
+        }
+
+        if (maxAttempts < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(maxAttempts));
+        }
+
+        if (Status != BookRecommendationJobStatus.InProgress ||
+            StartedAt is null ||
+            StartedAt.Value > now - lease)
+        {
+            return LeaseExpiryOutcome.NotExpired;
+        }
+
+        if (AttemptCount >= maxAttempts)
+        {
+            Status = BookRecommendationJobStatus.Failed;
+            CompletedAt = now;
+            LastError = "Le calcul a été interrompu à chaque tentative et n’a pas été relancé.";
+            Touch();
+            return LeaseExpiryOutcome.GaveUp;
+        }
+
+        LastError = "Le calcul a été interrompu avant la fin et relancé automatiquement.";
+        Requeue(now);
+        return LeaseExpiryOutcome.Requeued;
+    }
+
+    /// <summary>Requeues a failed job that still has attempts left. The caller decides when it is due.</summary>
+    public bool RequeueFailed(DateTime now, int maxAttempts)
+    {
+        now = DomainTime.RequireUtc(now, nameof(now));
+        if (maxAttempts < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(maxAttempts));
+        }
+
+        if (Status != BookRecommendationJobStatus.Failed || AttemptCount >= maxAttempts)
+        {
+            return false;
+        }
+
+        Requeue(now);
+        return true;
+    }
+
+    private void Requeue(DateTime now)
+    {
+        RequestVersion = checked(RequestVersion + 1);
+        RequestedAt = now;
+        Status = BookRecommendationJobStatus.Pending;
+        CompletedAt = null;
+        Touch();
+    }
+
     public void AdvanceTo(BookRecommendationJobStage stage)
     {
         if (Status != BookRecommendationJobStatus.InProgress)

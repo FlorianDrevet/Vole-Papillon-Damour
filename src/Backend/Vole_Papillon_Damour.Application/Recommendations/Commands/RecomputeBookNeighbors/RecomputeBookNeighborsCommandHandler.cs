@@ -1,6 +1,5 @@
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Vole_Papillon_Damour.Application.Common.Interfaces.Persistence;
@@ -10,15 +9,21 @@ using Vole_Papillon_Damour.Domain.RecommendationAggregate;
 
 namespace Vole_Papillon_Damour.Application.Recommendations.Commands.RecomputeBookNeighbors;
 
+/// <summary>
+/// Refreshes the text and the embedding of the requested books and of the books sharing their work, then marks
+/// the books whose neighbour lists must change. The neighbour lists themselves are computed by
+/// <see cref="RecomputeBookNeighborPassCommand"/>, which runs on its own timer, so a job waits for the embedding
+/// only and never for the whole catalogue. Work groups are read in full only when they change.
+/// </summary>
 public sealed class RecomputeBookNeighborsCommandHandler(
     IProjectDbContext dbContext,
     IRecommendationSettings settings,
     IBookEmbeddingService embeddings,
-    IBookNeighborWriter neighborWriter,
     IDateTimeProvider dateTimeProvider)
     : IRequestHandler<RecomputeBookNeighborsCommand, RecomputeBookNeighborsResult>
 {
     private const string FeatureTextVersion = "similarity-features-v1";
+    private const int ChunkSize = 500;
 
     public async Task<RecomputeBookNeighborsResult> Handle(
         RecomputeBookNeighborsCommand request,
@@ -30,89 +35,153 @@ public sealed class RecomputeBookNeighborsCommandHandler(
         }
 
         var now = dateTimeProvider.UtcNow;
-        var visibleBooks = await dbContext.Books
-                .AsNoTracking()
-                .Where(book => !book.IsHiddenFromCatalog && book.RedirectedToIsbn13 == null)
-                .Select(book => new { Isbn13 = book.Id, book.Summary, book.IsFavoriteReference })
-                .ToListAsync(cancellationToken);
-        var summariesByIsbn = visibleBooks.ToDictionary(
-            book => book.Isbn13.Value,
-            book => book.Summary,
-            StringComparer.Ordinal);
-        var visibleIsbns = summariesByIsbn.Keys.ToHashSet(StringComparer.Ordinal);
-        var candidateEligible = visibleBooks
-            .Where(book => !book.IsFavoriteReference)
-            .Select(book => book.Isbn13.Value)
-            .ToHashSet(StringComparer.Ordinal);
+        var visibleIsbns = await ReadVisibleIsbnsAsync(cancellationToken);
+        var catalog = await BookNeighborCatalog.LoadAsync(dbContext, visibleIsbns, now, cancellationToken);
+        var (groupedFeatures, roots) = WorkGrouping.GroupFeatures(catalog.Select(entry => entry.Raw).ToArray());
 
-        var profiles = await dbContext.BookSimilarityProfiles
-            .Where(profile => profile.NoticeFound)
-            .ToListAsync(cancellationToken);
-        var eligibleProfiles = profiles
-            .Where(profile => visibleIsbns.Contains(profile.Isbn13))
-            .OrderBy(profile => profile.Isbn13, StringComparer.Ordinal)
-            .ToArray();
-
-        var profileByIsbn = eligibleProfiles.ToDictionary(profile => profile.Isbn13, StringComparer.Ordinal);
-        var editions = eligibleProfiles.Select(profile =>
-        {
-            if (string.IsNullOrWhiteSpace(profile.NoticeJson))
-            {
-                throw new InvalidOperationException($"Found notice for {profile.Isbn13} has no JSON payload.");
-            }
-
-            var edition = JsonSerializer.Deserialize<SimilarityEdition>(profile.NoticeJson)
-                          ?? throw new InvalidOperationException($"Found notice for {profile.Isbn13} is empty.");
-            if (!string.Equals(edition.Isbn13, profile.Isbn13, StringComparison.Ordinal))
-            {
-                throw new InvalidOperationException($"Notice ISBN does not match profile {profile.Isbn13}.");
-            }
-
-            return edition;
-        }).ToArray();
-
-        var groupedEditions = WorkGrouping.Group(editions, summariesByIsbn);
         var requestedIsbns = request.Isbn13s?.ToHashSet(StringComparer.Ordinal);
         var requestedFeatures = requestedIsbns is null
             ? Array.Empty<SimilarityFeatures>()
-            : groupedEditions
-                .Where(grouped => requestedIsbns.Contains(grouped.Edition.Isbn13))
-                .Select(grouped => grouped.Features)
+            : catalog
+                .Select((entry, index) => (entry, index))
+                .Where(item => requestedIsbns.Contains(item.entry.Isbn13))
+                .Select(item => groupedFeatures[item.index])
                 .ToArray();
-        var profilesNeedingEmbedding = new List<(BookSimilarityProfile Profile, string TextHash)>();
-        var embeddingTexts = new List<string>();
-        var changedIsbns = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var grouped in groupedEditions)
+        var changedIndices = new List<int>();
+        for (var index = 0; index < catalog.Count; index++)
         {
-            var text = SimilarityFeatureBuilder.ComposeText(grouped.Edition, grouped.WorkSummary);
+            var requestedBook = requestedIsbns is null || requestedIsbns.Contains(catalog[index].Isbn13);
+            var sharesRequestedWork = requestedFeatures.Any(target =>
+                SimilarityFeatureBuilder.SameWork(groupedFeatures[index], target));
+            if (requestedBook || sharesRequestedWork)
+            {
+                changedIndices.Add(index);
+            }
+        }
+
+        var (embeddedCount, changedIsbns, changedProfiles) = await RefreshTextsAndEmbeddingsAsync(
+            catalog,
+            roots,
+            changedIndices,
+            now,
+            cancellationToken);
+
+        var booksWithVector = 0;
+        var changedSet = changedIndices.ToHashSet();
+        for (var index = 0; index < catalog.Count; index++)
+        {
+            var vector = changedSet.Contains(index)
+                ? BookNeighborCatalog.CurrentVector(
+                    changedProfiles[catalog[index].Isbn13].Embedding,
+                    changedProfiles[catalog[index].Isbn13].ProfileTextHash,
+                    changedProfiles[catalog[index].Isbn13].EmbeddedTextHash)
+                : catalog[index].CurrentVector;
+            if (vector is not null)
+            {
+                booksWithVector++;
+            }
+        }
+
+        var targets = (requestedIsbns ?? catalog.Select(entry => entry.Isbn13).ToHashSet(StringComparer.Ordinal))
+            .Concat(changedIsbns)
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+        await MarkNeighborsPendingAsync(targets, cancellationToken);
+
+        return new RecomputeBookNeighborsResult(
+            requestedIsbns?.Count ?? booksWithVector,
+            embeddedCount,
+            0,
+            null);
+    }
+
+    private async Task<HashSet<string>> ReadVisibleIsbnsAsync(CancellationToken cancellationToken)
+    {
+        var books = await dbContext.Books
+            .AsNoTracking()
+            .Where(book => !book.IsHiddenFromCatalog && book.RedirectedToIsbn13 == null)
+            .Select(book => book.Id)
+            .ToListAsync(cancellationToken);
+        return books.Select(isbn => isbn.Value).ToHashSet(StringComparer.Ordinal);
+    }
+
+    /// <summary>
+    /// Rewrites the text and embedding of the changed books. Only the work groups that contain a changed book
+    /// are read in full, because their summary is the only input the text needs from other editions.
+    /// </summary>
+    private async Task<(int EmbeddedCount, HashSet<string> ChangedIsbns, Dictionary<string, BookSimilarityProfile> ChangedProfiles)>
+        RefreshTextsAndEmbeddingsAsync(
+            List<BookNeighborCatalogEntry> catalog,
+            int[] roots,
+            List<int> changedIndices,
+            DateTime now,
+            CancellationToken cancellationToken)
+    {
+        var changedIsbns = new HashSet<string>(StringComparer.Ordinal);
+        var changedProfiles = new Dictionary<string, BookSimilarityProfile>(StringComparer.Ordinal);
+        if (changedIndices.Count == 0)
+        {
+            return (0, changedIsbns, changedProfiles);
+        }
+
+        var changedRoots = changedIndices.Select(index => roots[index]).ToHashSet();
+        var membersByRoot = Enumerable.Range(0, catalog.Count)
+            .Where(index => changedRoots.Contains(roots[index]))
+            .GroupBy(index => roots[index])
+            .ToDictionary(group => group.Key, group => group.ToArray());
+        var memberIsbns = membersByRoot.Values
+            .SelectMany(indices => indices)
+            .Select(index => catalog[index].Isbn13)
+            .ToHashSet(StringComparer.Ordinal);
+        var editionsByIsbn = await ReadEditionsAsync(memberIsbns, cancellationToken);
+        var summariesByIsbn = await ReadSummariesAsync(memberIsbns, cancellationToken);
+
+        var summaryByRoot = membersByRoot.ToDictionary(
+            pair => pair.Key,
+            pair => WorkGrouping.SummaryFor(
+                pair.Value.Select(index => editionsByIsbn[catalog[index].Isbn13]).ToArray(),
+                summariesByIsbn));
+
+        foreach (var chunk in changedIndices.Select(index => catalog[index].Isbn13).Chunk(ChunkSize))
+        {
+            var loaded = await dbContext.BookSimilarityProfiles
+                .Where(profile => chunk.Contains(profile.Isbn13))
+                .ToListAsync(cancellationToken);
+            foreach (var profile in loaded)
+            {
+                changedProfiles[profile.Isbn13] = profile;
+            }
+        }
+
+        var profilesNeedingEmbedding = new List<(BookSimilarityProfile Profile, string TextHash, string Text)>();
+        foreach (var index in changedIndices)
+        {
+            var entry = catalog[index];
+            var edition = editionsByIsbn[entry.Isbn13];
+            var text = SimilarityFeatureBuilder.ComposeText(edition, summaryByRoot[roots[index]]);
             var textHash = Convert.ToHexString(
                     SHA256.HashData(Encoding.UTF8.GetBytes(
                         $"{FeatureTextVersion}\n{settings.EmbeddingModelVersion ?? "unspecified"}\n{text}")))
                 .ToLowerInvariant();
-            var profile = profileByIsbn[grouped.Edition.Isbn13];
-            var requestedBook = requestedIsbns is null || requestedIsbns.Contains(profile.Isbn13);
-            var sharesRequestedWork = requestedFeatures.Any(target =>
-                SimilarityFeatureBuilder.SameWork(grouped.Features, target));
-            if (requestedBook || sharesRequestedWork)
+            var profile = changedProfiles[entry.Isbn13];
+            profile.SetProfileText(text, textHash);
+            if (profile.NeedsEmbedding)
             {
-                profile.SetProfileText(text, textHash);
-                if (profile.NeedsEmbedding)
-                {
-                    profilesNeedingEmbedding.Add((profile, textHash));
-                    embeddingTexts.Add(text);
-                    changedIsbns.Add(profile.Isbn13);
-                }
+                profilesNeedingEmbedding.Add((profile, textHash, text));
+                changedIsbns.Add(entry.Isbn13);
             }
         }
 
         var embeddedCount = 0;
-        if (embeddingTexts.Count > 0)
+        if (profilesNeedingEmbedding.Count > 0)
         {
-            var vectors = await embeddings.EmbedAsync(embeddingTexts, cancellationToken);
-            if (vectors.Count != embeddingTexts.Count)
+            var vectors = await embeddings.EmbedAsync(
+                profilesNeedingEmbedding.Select(item => item.Text).ToArray(),
+                cancellationToken);
+            if (vectors.Count != profilesNeedingEmbedding.Count)
             {
                 throw new InvalidOperationException(
-                    $"The embedding provider returned {vectors.Count} vectors for {embeddingTexts.Count} texts.");
+                    $"The embedding provider returned {vectors.Count} vectors for {profilesNeedingEmbedding.Count} texts.");
             }
 
             for (var index = 0; index < vectors.Count; index++)
@@ -126,105 +195,67 @@ public sealed class RecomputeBookNeighborsCommandHandler(
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);
+        return (embeddedCount, changedIsbns, changedProfiles);
+    }
 
-        var computedEditions = groupedEditions
-            .Where(grouped =>
-            {
-                var profile = profileByIsbn[grouped.Edition.Isbn13];
-                return profile.Embedding is not null &&
-                       string.Equals(profile.EmbeddedTextHash, profile.ProfileTextHash, StringComparison.Ordinal);
-            })
-            .ToArray();
-        var features = computedEditions.Select(grouped => grouped.Features).ToArray();
-        var vectorsForBooks = computedEditions
-            .Select(grouped => EmbeddingBytes.ToFloats(profileByIsbn[grouped.Edition.Isbn13].Embedding!))
-            .ToArray();
-        Dictionary<string, IReadOnlyList<NeighborCandidate>> neighborsByIsbn;
-        if (requestedIsbns is null)
+    /// <summary>
+    /// Sets the pending flag with a set-based update. The flag is read by the pass without tracking, so the
+    /// database stays the single source of truth for it.
+    /// </summary>
+    private async Task MarkNeighborsPendingAsync(string[] isbns, CancellationToken cancellationToken)
+    {
+        foreach (var chunk in isbns.Chunk(ChunkSize))
         {
-            neighborsByIsbn = new Dictionary<string, IReadOnlyList<NeighborCandidate>>(
-                NeighborComputer.Compute(
-                    features,
-                    vectorsForBooks,
-                    settings.NeighborsPerBook,
-                    candidateEligible),
-                StringComparer.Ordinal);
+            var markedAt = dateTimeProvider.UtcNow;
+            await dbContext.BookSimilarityFeatures
+                .Where(feature => chunk.Contains(feature.Isbn13))
+                .ExecuteUpdateAsync(
+                    setters => setters
+                        .SetProperty(feature => feature.NeighborsPending, true)
+                        .SetProperty(feature => feature.UpdatedAt, markedAt),
+                    cancellationToken);
         }
-        else
+    }
+
+    private async Task<Dictionary<string, SimilarityEdition>> ReadEditionsAsync(
+        HashSet<string> isbns,
+        CancellationToken cancellationToken)
+    {
+        var editions = new Dictionary<string, SimilarityEdition>(StringComparer.Ordinal);
+        foreach (var chunk in isbns.Order(StringComparer.Ordinal).Chunk(ChunkSize))
         {
-            var generation = await dbContext.RecommendationGenerations
+            var profiles = await dbContext.BookSimilarityProfiles
                 .AsNoTracking()
-                .SingleOrDefaultAsync(item => item.Id == 1, cancellationToken);
-            var existingRows = generation?.CurrentGenerationId is { } currentGenerationId
-                ? await dbContext.BookNeighbors
-                    .AsNoTracking()
-                    .Where(row => row.GenerationId == currentGenerationId)
-                    .OrderBy(row => row.Isbn13)
-                    .ThenBy(row => row.Rank)
-                    .ToListAsync(cancellationToken)
-                : [];
-            var currentNeighbors = existingRows
-                .GroupBy(row => row.Isbn13, StringComparer.Ordinal)
-                .ToDictionary(
-                    group => group.Key,
-                    group => (IReadOnlyList<NeighborCandidate>)group
-                        .Select(row => new NeighborCandidate(row.NeighborIsbn13, row.Score, row.Reason))
-                        .ToArray(),
-                    StringComparer.Ordinal);
-            var changedTargets = requestedIsbns.Concat(changedIsbns)
-                .Distinct(StringComparer.Ordinal)
-                .ToArray();
-            neighborsByIsbn = new Dictionary<string, IReadOnlyList<NeighborCandidate>>(
-                NeighborComputer.ComputeIncremental(
-                    features,
-                    vectorsForBooks,
-                    changedTargets,
-                    currentNeighbors,
-                    settings.NeighborsPerBook,
-                    candidateEligible),
-                StringComparer.Ordinal);
-        }
-
-        var rows = new List<BookNeighborRow>();
-        foreach (var (isbn13, neighbors) in neighborsByIsbn)
-        {
-            for (var index = 0; index < neighbors.Count; index++)
+                .Where(profile => chunk.Contains(profile.Isbn13))
+                .Select(profile => new { profile.Isbn13, profile.NoticeJson })
+                .ToListAsync(cancellationToken);
+            foreach (var profile in profiles)
             {
-                var neighbor = neighbors[index];
-                rows.Add(new BookNeighborRow(
-                    isbn13,
-                    checked((byte)(index + 1)),
-                    neighbor.NeighborIsbn13,
-                    neighbor.Score,
-                    neighbor.Reason));
+                editions[profile.Isbn13] = BookNeighborCatalog.ParseEdition(profile.Isbn13, profile.NoticeJson);
             }
         }
 
-        var generationId = Guid.NewGuid();
-        if (requestedIsbns is null)
+        return editions;
+    }
+
+    private async Task<Dictionary<string, string?>> ReadSummariesAsync(
+        HashSet<string> isbns,
+        CancellationToken cancellationToken)
+    {
+        var summaries = new Dictionary<string, string?>(StringComparer.Ordinal);
+        var books = dbContext.Books
+            .AsNoTracking()
+            .Where(book => !book.IsHiddenFromCatalog && book.RedirectedToIsbn13 == null)
+            .Select(book => new { Isbn13 = book.Id, book.Summary })
+            .AsAsyncEnumerable();
+        await foreach (var book in books.WithCancellation(cancellationToken))
         {
-            await neighborWriter.WriteGenerationAsync(
-                generationId,
-                rows,
-                features.Length,
-                now,
-                cancellationToken);
-        }
-        else
-        {
-            generationId = await neighborWriter.WriteIncrementalGenerationAsync(
-                generationId,
-                neighborsByIsbn.Keys.ToArray(),
-                rows,
-                features.Length,
-                now,
-                cancellationToken);
+            if (isbns.Contains(book.Isbn13.Value))
+            {
+                summaries[book.Isbn13.Value] = book.Summary;
+            }
         }
 
-        return new RecomputeBookNeighborsResult(
-            requestedIsbns is null ? features.Length : requestedIsbns.Count,
-            embeddedCount,
-            rows.Count,
-            generationId);
+        return summaries;
     }
 }

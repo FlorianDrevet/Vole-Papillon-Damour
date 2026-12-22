@@ -109,6 +109,35 @@ public sealed class RecomputeBookNeighborsCommandHandlerTests
     }
 
     [Fact]
+    public async Task Pass_ClearsOnlyTheFlagsSetBeforeItStarted()
+    {
+        await using var fixture = await RecommendationProfileFixture.CreateAsync();
+        await fixture.AddEditionAsync(Edition("9782742793099", "Saga 1", series: "Saga", tome: 1), Now);
+        await fixture.AddEditionAsync(Edition("9782742765010", "Saga 2", series: "Saga", tome: 2), Now);
+        var embeddings = new CapturingEmbeddingService(_ => Vector(1f, 0f));
+        var writer = new CapturingNeighborWriter();
+        var clock = Substitute.For<IDateTimeProvider>();
+        clock.UtcNow.Returns(Now);
+        var settings = Substitute.For<IRecommendationSettings>();
+        settings.Enabled.Returns(true);
+        settings.NeighborsPerBook.Returns(30);
+        settings.EmbeddingModelVersion.Returns("test-model");
+        var embed = new RecomputeBookNeighborsCommandHandler(fixture.Context, settings, embeddings, clock);
+        var pass = new RecomputeBookNeighborPassCommandHandler(fixture.Context, settings, writer, clock);
+        await embed.Handle(new RecomputeBookNeighborsCommand(), CancellationToken.None);
+        await pass.Handle(new RecomputeBookNeighborPassCommand(), CancellationToken.None);
+        (await fixture.Context.BookSimilarityFeatures.CountAsync(feature => feature.NeighborsPending)).Should().Be(0);
+
+        // A flag stamped after the pass started belongs to a later pass, so it must survive this one.
+        clock.UtcNow.Returns(Now.AddHours(1));
+        await embed.Handle(new RecomputeBookNeighborsCommand(["9782742793099"]), CancellationToken.None);
+        clock.UtcNow.Returns(Now.AddMinutes(30));
+        await pass.Handle(new RecomputeBookNeighborPassCommand(), CancellationToken.None);
+
+        (await fixture.Context.BookSimilarityFeatures.CountAsync(feature => feature.NeighborsPending)).Should().Be(1);
+    }
+
+    [Fact]
     public async Task Handle_WhenEmbeddingIsNotConfigured_DoesNotEmbedOrWriteGeneration()
     {
         await using var fixture = await RecommendationProfileFixture.CreateAsync();
@@ -147,7 +176,7 @@ public sealed class RecomputeBookNeighborsCommandHandlerTests
         embeddedText.Should().NotContain(privateMarker);
     }
 
-    private static RecomputeBookNeighborsCommandHandler CreateHandler(
+    private static NeighborPipeline CreateHandler(
         RecommendationProfileTestDbContext context,
         CapturingEmbeddingService embeddings,
         CapturingNeighborWriter writer,
@@ -158,7 +187,24 @@ public sealed class RecomputeBookNeighborsCommandHandlerTests
         settings.NeighborsPerBook.Returns(30);
         var clock = Substitute.For<IDateTimeProvider>();
         clock.UtcNow.Returns(Now);
-        return new RecomputeBookNeighborsCommandHandler(context, settings, embeddings, writer, clock);
+        return new NeighborPipeline(
+            new RecomputeBookNeighborsCommandHandler(context, settings, embeddings, clock),
+            new RecomputeBookNeighborPassCommandHandler(context, settings, writer, clock));
+    }
+
+    /// <summary>Runs the embedding step and then the neighbour pass, as the Worker does on its two timers.</summary>
+    private sealed class NeighborPipeline(
+        RecomputeBookNeighborsCommandHandler embedding,
+        RecomputeBookNeighborPassCommandHandler pass)
+    {
+        public async Task<RecomputeBookNeighborsResult> Handle(
+            RecomputeBookNeighborsCommand command,
+            CancellationToken cancellationToken)
+        {
+            var embedded = await embedding.Handle(command, cancellationToken);
+            var passed = await pass.Handle(new RecomputeBookNeighborPassCommand(), cancellationToken);
+            return new RecomputeBookNeighborsResult(embedded.Books, embedded.Embedded, passed.Neighbors, passed.GenerationId);
+        }
     }
 
     private static SimilarityEdition Edition(

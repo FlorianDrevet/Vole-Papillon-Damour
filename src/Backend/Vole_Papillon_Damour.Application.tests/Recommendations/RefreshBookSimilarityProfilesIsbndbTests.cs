@@ -171,12 +171,10 @@ public sealed class RefreshBookSimilarityProfilesIsbndbTests
         embeddings.EmbedAsync(Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>())
             .Returns(call => Task.FromResult<IReadOnlyList<float[]>>(
                 call.ArgAt<IReadOnlyList<string>>(0).Select(_ => new float[512]).ToArray()));
-        var writer = Substitute.For<IBookNeighborWriter>();
         var recomputeHandler = new RecomputeBookNeighborsCommandHandler(
             fixture.Context,
             settings,
             embeddings,
-            writer,
             clock);
 
         var recomputeResult = await recomputeHandler.Handle(

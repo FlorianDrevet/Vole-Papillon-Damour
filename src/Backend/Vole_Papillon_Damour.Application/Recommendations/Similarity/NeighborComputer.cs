@@ -192,8 +192,17 @@ public static class NeighborComputer
 
                 var (bonus, reason) = Adjust(features[i], features[j]);
                 var score = TensorPrimitives.Dot<float>(vectors[i], vectors[j]) + bonus;
-                var candidate = new NeighborCandidate(features[j].Isbn13, score, reason);
-                heap.Enqueue(candidate, new NeighborPriority(score, candidate.NeighborIsbn13));
+                var priority = new NeighborPriority(score, features[j].Isbn13);
+                // Le tas est plein : un candidat plus faible que le plus faible retenu n'entre pas.
+                // On ne crée l'objet candidat qu'à l'entrée, ce qui évite une allocation par paire.
+                if (heap.Count >= neighborsPerBook &&
+                    (heap.Count == 0 || !heap.TryPeek(out _, out var weakest) ||
+                     NeighborPriorityComparer.Instance.Compare(priority, weakest) <= 0))
+                {
+                    continue;
+                }
+
+                heap.Enqueue(new NeighborCandidate(features[j].Isbn13, score, reason), priority);
                 if (heap.Count > neighborsPerBook)
                 {
                     heap.Dequeue(); // retire le plus faible

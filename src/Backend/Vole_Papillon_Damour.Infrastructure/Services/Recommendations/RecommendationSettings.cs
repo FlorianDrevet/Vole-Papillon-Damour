@@ -8,6 +8,7 @@ public sealed class RecommendationSettings(IOptions<RecommendationOptions> optio
     private RecommendationOptions Values => options.Value;
 
     public bool Enabled => Values.Enabled;
+    public bool RecoveryEnabled => Values.RecoveryEnabled;
     public int NeighborsPerBook => Values.NeighborsPerBook;
     public int ProfileBatchSize => Values.ProfileBatchSize;
     public string EmbeddingModelVersion =>

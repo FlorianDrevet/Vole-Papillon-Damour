@@ -66,3 +66,34 @@
   changes to those rules until version metadata is added. The separate profile tracking fix
   is still in PR #443; measure its impact separately.
 - The complementary batch/query and incremental top-K changes are in [PR #447](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/447), merged on 2026-12-14.
+
+## 2026-12-22 Worker recovery and split recomputation (lots 1 and 2)
+
+- Hourly `RecommendationsRecovery` timer (minute 30) runs `RecoverRecommendationJobsCommand`. It
+  requeues in-progress jobs whose run outlived a 60 min lease (`BookRecommendationJob.ReleaseExpiredLease`),
+  pending jobs older than 2 h, and failed jobs with attempts left (1 h backoff). A job whose every
+  attempt stopped is marked Failed (`GaveUp`), not retried. Each run touches at most 2000 jobs,
+  saves before publishing, and logs a warning for jobs stuck over 24 h or exhausted.
+- The sweep is off by default: `Recommendations:RecoveryEnabled` (`RecommendationOptions`). With it
+  off, the sweep only reports. Keep it off until the compact recomputation is deployed and measured:
+  about 1,900 blocked books would otherwise run the current heavy recomputation again.
+- Compact table `BookSimilarityFeatures` (migration `AddBookSimilarityFeatures`): one row per found notice
+  with the features the neighbour computation needs, the notice fetch time it was built from, and
+  `NeighborsPending`. A row is rebuilt from the notice JSON when its fetch time differs from the profile's, so
+  every `RecordNotice` must carry a new fetch time. `BookNeighborCatalog` (shared reader) rebuilds in chunks of 500.
+- `RecomputeBookNeighborsCommand` (embedding step, used by `ProcessBookRecommendations`) refreshes text and
+  embedding of the requested books and of the books sharing their work, reads notice JSON and summaries only for
+  those work groups, then sets `NeighborsPending` on the requested and re-embedded books. It no longer computes
+  neighbours, so a job becomes Ready after embedding.
+- `RecomputeBookNeighborPassCommand` (Worker timer `RecommendationsNeighborPass`, minutes 15 and 45) computes the
+  pending books as one new generation: incremental over the pending books, or the whole catalogue when every book
+  is pending. It then clears flags stamped before it started (`UpdatedAt <= startedAt`). A flag set during a pass
+  survives it. Expect up to 30 minutes between a job Ready and its neighbours.
+- Flags are set and cleared with `ExecuteUpdate`, not with tracked entities: a tracked copy went stale and
+  silently dropped a write in tests.
+- `NeighborComputer.ComputeForBooks` builds a candidate only when its score enters the top-K heap.
+- Equivalence: `RecomputeBookNeighborsEquivalenceTests` runs the former handler (copied from main under
+  `Application.tests/Recommendations/Legacy`) and the new embedding step followed by the pass, on identical
+  databases, over full and incremental runs. It compares neighbours, written rows, embedded texts and stored profiles.
+- Not done: stage timings, reading the poison queue, the Azure alert rule, and any measurement on Azure. Nothing
+  is deployed. Deploy order: Books runtime (API and Worker, with migrations) before relying on the pass timer.
