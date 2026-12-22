@@ -81,6 +81,40 @@ public sealed class RecomputeBookNeighborsCommandHandlerTests
     }
 
     [Fact]
+    public async Task Handle_IncrementalRecomputeTracksOnlyProfilesItUpdates()
+    {
+        const string requestedIsbn = "9782742793099";
+        const string sameWorkIsbn = "9782742765010";
+        const string unrelatedIsbn = "9782253157533";
+        await using var fixture = await RecommendationProfileFixture.CreateAsync();
+        await fixture.AddEditionAsync(
+            Edition(requestedIsbn, "Même œuvre", workId: "WORK-1", summary: Summary("Résumé partagé.")),
+            Now);
+        await fixture.AddEditionAsync(
+            Edition(sameWorkIsbn, "Même œuvre", workId: "WORK-1"),
+            Now);
+        await fixture.AddEditionAsync(
+            Edition(unrelatedIsbn, "Autre œuvre", workId: "WORK-2"),
+            Now);
+
+        fixture.Context.ChangeTracker.Clear();
+        await fixture.Context.BookSimilarityProfiles
+            .SingleAsync(profile => profile.Isbn13 == requestedIsbn);
+        var embeddings = new CapturingEmbeddingService(_ => Vector(1f, 0f));
+        var writer = new CapturingNeighborWriter();
+        var handler = CreateHandler(fixture.Context, embeddings, writer, enabled: true);
+
+        await handler.Handle(
+            new RecomputeBookNeighborsCommand([requestedIsbn]),
+            CancellationToken.None);
+
+        fixture.Context.BookSimilarityProfiles.Local
+            .Select(profile => profile.Isbn13)
+            .Should()
+            .BeEquivalentTo([requestedIsbn, sameWorkIsbn]);
+    }
+
+    [Fact]
     public async Task Handle_ReembedsOnlyEditionsSharingAChangedWorkSummary()
     {
         await using var fixture = await RecommendationProfileFixture.CreateAsync();

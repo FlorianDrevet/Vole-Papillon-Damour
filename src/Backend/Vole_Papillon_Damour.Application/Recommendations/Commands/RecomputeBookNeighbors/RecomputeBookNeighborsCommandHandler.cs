@@ -46,6 +46,7 @@ public sealed class RecomputeBookNeighborsCommandHandler(
             .ToHashSet(StringComparer.Ordinal);
 
         var profiles = await dbContext.BookSimilarityProfiles
+            .AsNoTracking()
             .Where(profile => profile.NoticeFound)
             .ToListAsync(cancellationToken);
         var eligibleProfiles = profiles
@@ -53,7 +54,12 @@ public sealed class RecomputeBookNeighborsCommandHandler(
             .OrderBy(profile => profile.Isbn13, StringComparer.Ordinal)
             .ToArray();
 
-        var profileByIsbn = eligibleProfiles.ToDictionary(profile => profile.Isbn13, StringComparer.Ordinal);
+        var trackedProfilesByIsbn = dbContext.BookSimilarityProfiles.Local
+            .ToDictionary(profile => profile.Isbn13, StringComparer.Ordinal);
+        var profileByIsbn = eligibleProfiles.ToDictionary(
+            profile => profile.Isbn13,
+            profile => trackedProfilesByIsbn.GetValueOrDefault(profile.Isbn13) ?? profile,
+            StringComparer.Ordinal);
         var editions = eligibleProfiles.Select(profile =>
         {
             if (string.IsNullOrWhiteSpace(profile.NoticeJson))
@@ -95,6 +101,14 @@ public sealed class RecomputeBookNeighborsCommandHandler(
                 SimilarityFeatureBuilder.SameWork(grouped.Features, target));
             if (requestedBook || sharesRequestedWork)
             {
+                var textIsCurrent = string.Equals(profile.ProfileTextHash, textHash, StringComparison.Ordinal);
+                var embeddingIsCurrent = string.Equals(profile.EmbeddedTextHash, textHash, StringComparison.Ordinal);
+                if (dbContext.BookSimilarityProfiles.Entry(profile).State == EntityState.Detached &&
+                    (!textIsCurrent || !embeddingIsCurrent))
+                {
+                    dbContext.BookSimilarityProfiles.Attach(profile);
+                }
+
                 profile.SetProfileText(text, textHash);
                 if (profile.NeedsEmbedding)
                 {
