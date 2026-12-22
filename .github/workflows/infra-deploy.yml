@@ -15,6 +15,10 @@ on:
         description: Enable similar-book and personalized recommendations in the API and Worker
         type: boolean
         default: true
+      recommendations_recovery_enabled:
+        description: Let the Worker relaunch interrupted and stuck recommendation jobs (keep off until the memory is measured on Azure)
+        type: boolean
+        default: false
 
 permissions:
   id-token: write
@@ -135,6 +139,7 @@ jobs:
           TITLE_GENERATION_ACCOUNT_NAME: ${{ secrets.TITLE_GENERATION_ACCOUNT_NAME }}
           TITLE_GENERATION_DEPLOYMENT_NAME: ${{ secrets.TITLE_GENERATION_DEPLOYMENT_NAME }}
           RECOMMENDATIONS_ENABLED: ${{ inputs.recommendations_enabled }}
+          RECOMMENDATIONS_RECOVERY_ENABLED: ${{ inputs.recommendations_recovery_enabled }}
         run: |
           set -euo pipefail
           az deployment sub what-if \
@@ -164,6 +169,7 @@ jobs:
           TITLE_GENERATION_ACCOUNT_NAME: ${{ secrets.TITLE_GENERATION_ACCOUNT_NAME }}
           TITLE_GENERATION_DEPLOYMENT_NAME: ${{ secrets.TITLE_GENERATION_DEPLOYMENT_NAME }}
           RECOMMENDATIONS_ENABLED: ${{ inputs.recommendations_enabled }}
+          RECOMMENDATIONS_RECOVERY_ENABLED: ${{ inputs.recommendations_recovery_enabled }}
         run: |
           set -euo pipefail
           az deployment sub create \
@@ -194,6 +200,7 @@ jobs:
             echo "| Worker invocation-key vault | \`$(jq -r .workerFunctionKeyVaultName.value outputs.json)\` |"
             echo "| ISBNdb manual catch-up | \`POST /api/IsbndbCatchUpManual\` (Function key in \`x-functions-key\`) |"
             echo "| Recommendations | \`${{ inputs.recommendations_enabled }}\` (API and Worker) |"
+            echo "| Recommendation recovery | \`${{ inputs.recommendations_recovery_enabled }}\` (Worker) |"
             echo "| SQL server | \`$(jq -r .sqlServerFqdn.value outputs.json)\` |"
             echo "| Storage account | \`$(jq -r .storageAccountName.value outputs.json)\` |"
             echo "| Key Vault | \`$(jq -r .keyVaultName.value outputs.json)\` |"

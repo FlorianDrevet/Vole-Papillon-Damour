@@ -334,6 +334,9 @@ param titleGenerationEnabled bool = false
 @description('Whether personalized and similar-book recommendations are enabled')
 param recommendationsEnabled bool = false
 
+@description('Whether the Worker relaunches interrupted and stuck recommendation jobs')
+param recommendationsRecoveryEnabled bool = false
+
 @description('Whether pre-fair recommendation emails are enabled')
 param fairDigestEnabled bool = false
 
@@ -1794,6 +1797,10 @@ module containerAppWorkerModule './modules/ContainerApp/functionContainerApp.mod
       {
         name: 'Recommendations__Enabled'
         value: string(recommendationsEnabled)
+      }
+      {
+        name: 'Recommendations__RecoveryEnabled'
+        value: string(recommendationsRecoveryEnabled)
       }
       {
         name: 'FairDigest__Enabled'
