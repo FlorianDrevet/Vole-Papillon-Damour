@@ -67,7 +67,7 @@
   is still in PR #443; measure its impact separately.
 - The complementary batch/query and incremental top-K changes are in [PR #447](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/447), merged on 2026-12-14.
 
-## 2026-12-22 Worker recovery and top-K allocation (lots 1 and 2, partial)
+## 2026-12-22 Worker recovery and reduced recomputation (lots 1 and 2, partial)
 
 - Hourly `RecommendationsRecovery` timer (minute 30) runs `RecoverRecommendationJobsCommand`. It
   requeues in-progress jobs whose run outlived a 60 min lease (`BookRecommendationJob.ReleaseExpiredLease`),
@@ -77,8 +77,13 @@
 - The sweep is off by default: `Recommendations:RecoveryEnabled` (`RecommendationOptions`). With it
   off, the sweep only reports. Keep it off until the compact recomputation is deployed and measured:
   about 1,900 blocked books would otherwise run the current heavy recomputation again.
+- `RecomputeBookNeighborsCommandHandler` reads each found notice once (AsNoTracking), keeps only its
+  features and current vector, groups on features alone (`WorkGrouping.GroupFeatures`), and reads
+  summaries and notice JSON only for work groups that contain a changed book. Tracked entities are
+  limited to the changed profiles. Current neighbour lists are streamed and their ISBN strings reused.
 - `NeighborComputer.ComputeForBooks` builds a candidate only when its score enters the top-K heap.
-  Results are unchanged (same ordering and tie-break); this removes one allocation per pair.
-- Not done: the dedicated compact table with its migration, the single grouped catalogue pass, stage
-  timings, reading the poison queue, and the Azure alert rule. The cloud container has no .NET SDK,
-  so the change was verified by CI only; the PR records this.
+- Equivalence: `RecomputeBookNeighborsEquivalenceTests` runs the former handler (copied from main
+  under `Application.tests/Recommendations/Legacy`) and the reduced one on identical databases, over
+  full and incremental runs, and compares neighbours, written rows, embedded texts and stored profiles.
+- Not done: the dedicated compact table with its migration, the single grouped catalogue pass,
+  stage timings, reading the poison queue, and the Azure alert rule. Memory on Azure is not measured.

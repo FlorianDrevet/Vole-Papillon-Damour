@@ -9,7 +9,48 @@ public static class WorkGrouping
         IReadOnlyDictionary<string, string?>? summariesByIsbn = null)
     {
         var raw = editions.Select(e => SimilarityFeatureBuilder.Build(e)).ToArray();
-        var parent = Enumerable.Range(0, editions.Count).ToArray();
+        var roots = Partition(raw);
+        var result = new GroupedEdition[editions.Count];
+        foreach (var group in Enumerable.Range(0, editions.Count).GroupBy(i => roots[i]))
+        {
+            var members = group.ToArray();
+            var summary = SummaryFor(members.Select(i => editions[i]).ToArray(), summariesByIsbn);
+            var audience = AudienceFor(members.Select(i => raw[i].Audience));
+            foreach (var i in members)
+            {
+                result[i] = new GroupedEdition(editions[i], raw[i] with { Audience = audience }, summary);
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Groups features alone, without summaries: returns each feature with its group's audience, and the
+    /// group root of each index. The groups are the same as <see cref="Group"/> produces for the same features.
+    /// </summary>
+    public static (IReadOnlyList<SimilarityFeatures> Features, int[] Roots) GroupFeatures(
+        IReadOnlyList<SimilarityFeatures> raw)
+    {
+        var roots = Partition(raw);
+        var result = new SimilarityFeatures[raw.Count];
+        foreach (var group in Enumerable.Range(0, raw.Count).GroupBy(i => roots[i]))
+        {
+            var members = group.ToArray();
+            var audience = AudienceFor(members.Select(i => raw[i].Audience));
+            foreach (var i in members)
+            {
+                result[i] = raw[i] with { Audience = audience };
+            }
+        }
+
+        return (result, roots);
+    }
+
+    /// <summary>Union-find on the exact work keys. Returns the root index of each feature.</summary>
+    public static int[] Partition(IReadOnlyList<SimilarityFeatures> raw)
+    {
+        var parent = Enumerable.Range(0, raw.Count).ToArray();
 
         int Find(int i) => parent[i] == i ? i : parent[i] = Find(parent[i]);
 
@@ -36,39 +77,39 @@ public static class WorkGrouping
         UnionBy(f => f.OpenLibraryWorkKey);
         UnionBy(f => f.TitleKey);
 
-        var groups = Enumerable.Range(0, editions.Count).GroupBy(Find).ToArray();
-        var result = new GroupedEdition[editions.Count];
-        foreach (var group in groups)
-        {
-            var members = group.ToArray();
-            var summary = members
-                .Select(i => summariesByIsbn is not null &&
-                             summariesByIsbn.TryGetValue(editions[i].Isbn13, out var storedSummary)
-                    ? SimilarityText.CleanSummary(storedSummary, editions[i].Title)
-                    : null)
-                .Where(s => s is not null)
-                .OrderByDescending(s => s!.Length)
-                .FirstOrDefault()
-                ?? members
-                    .Select(i => SimilarityText.CleanSummary(editions[i].EditionSummary, editions[i].Title))
-                    .Where(s => s is not null)
-                    .OrderByDescending(s => s!.Length)
-                    .FirstOrDefault()
-                ?? members
-                    .Select(i => SimilarityText.CleanSummary(editions[i].OpenLibraryDescription, editions[i].Title))
-                    .FirstOrDefault(s => s is not null);
-            var audience = members
-                .GroupBy(i => raw[i].Audience)
-                .OrderByDescending(g => g.Count())
-                .ThenBy(g => g.Key)
-                .First()
-                .Key;
-            foreach (var i in members)
-            {
-                result[i] = new GroupedEdition(editions[i], raw[i] with { Audience = audience }, summary);
-            }
-        }
+        return Enumerable.Range(0, raw.Count).Select(Find).ToArray();
+    }
 
-        return result;
+    /// <summary>Audience of a group: the most frequent one, ties broken by enum order.</summary>
+    public static SimilarityAudience AudienceFor(IEnumerable<SimilarityAudience> audiences) =>
+        audiences
+            .GroupBy(audience => audience)
+            .OrderByDescending(group => group.Count())
+            .ThenBy(group => group.Key)
+            .First()
+            .Key;
+
+    /// <summary>Work summary of a group, from the stored book summaries first, then the edition's own texts.</summary>
+    /// <param name="members">Group members, in the order used for tie-breaks (ascending ISBN).</param>
+    public static string? SummaryFor(
+        IReadOnlyList<SimilarityEdition> members,
+        IReadOnlyDictionary<string, string?>? summariesByIsbn)
+    {
+        return members
+                   .Select(edition => summariesByIsbn is not null &&
+                                      summariesByIsbn.TryGetValue(edition.Isbn13, out var storedSummary)
+                       ? SimilarityText.CleanSummary(storedSummary, edition.Title)
+                       : null)
+                   .Where(s => s is not null)
+                   .OrderByDescending(s => s!.Length)
+                   .FirstOrDefault()
+               ?? members
+                   .Select(edition => SimilarityText.CleanSummary(edition.EditionSummary, edition.Title))
+                   .Where(s => s is not null)
+                   .OrderByDescending(s => s!.Length)
+                   .FirstOrDefault()
+               ?? members
+                   .Select(edition => SimilarityText.CleanSummary(edition.OpenLibraryDescription, edition.Title))
+                   .FirstOrDefault(s => s is not null);
     }
 }
