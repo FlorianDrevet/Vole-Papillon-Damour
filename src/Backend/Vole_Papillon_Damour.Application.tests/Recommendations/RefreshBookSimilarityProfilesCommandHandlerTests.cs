@@ -337,6 +337,8 @@ internal sealed class RecommendationProfileTestDbContext(DbContextOptions<Recomm
     public DbSet<BookSimilarityProfile> BookSimilarityProfiles => Set<BookSimilarityProfile>();
     public DbSet<BookIsbndbRecord> BookIsbndbRecords => Set<BookIsbndbRecord>();
     public DbSet<BookNeighbor> BookNeighbors => Set<BookNeighbor>();
+
+    public DbSet<BookSimilarityFeature> BookSimilarityFeatures => Set<BookSimilarityFeature>();
     public DbSet<RecommendationGeneration> RecommendationGenerations => Set<RecommendationGeneration>();
 
     DbSet<Product> IProjectDbContext.Products => throw new NotSupportedException();
@@ -347,6 +349,7 @@ internal sealed class RecommendationProfileTestDbContext(DbContextOptions<Recomm
     DbSet<BookRecommendationJob> IProjectDbContext.BookRecommendationJobs => BookRecommendationJobs;
     DbSet<BookIsbndbRecord> IProjectDbContext.BookIsbndbRecords => BookIsbndbRecords;
     DbSet<BookNeighbor> IProjectDbContext.BookNeighbors => BookNeighbors;
+    DbSet<BookSimilarityFeature> IProjectDbContext.BookSimilarityFeatures => BookSimilarityFeatures;
     DbSet<RecommendationGeneration> IProjectDbContext.RecommendationGenerations => RecommendationGenerations;
     DbSet<BookAnnouncement> IProjectDbContext.BookAnnouncements => throw new NotSupportedException();
     DbSet<BookMovement> IProjectDbContext.BookMovements => throw new NotSupportedException();
@@ -395,6 +398,7 @@ internal sealed class RecommendationProfileTestDbContext(DbContextOptions<Recomm
         modelBuilder.ApplyConfiguration(new BookSimilarityProfileConfiguration());
         modelBuilder.ApplyConfiguration(new BookRecommendationJobConfiguration());
         modelBuilder.ApplyConfiguration(new BookNeighborConfiguration());
+        modelBuilder.ApplyConfiguration(new BookSimilarityFeatureConfiguration());
         modelBuilder.ApplyConfiguration(new RecommendationGenerationConfiguration());
         modelBuilder.Entity<BookSimilarityProfile>().Property(profile => profile.NoticeJson).HasColumnType("TEXT");
         modelBuilder.Entity<BookSimilarityProfile>().Property(profile => profile.ProfileText).HasColumnType("TEXT");

@@ -64,6 +64,7 @@ public interface IProjectDbContext
     DbSet<BookSimilarityProfile> BookSimilarityProfiles => throw new NotSupportedException();
     DbSet<BookRecommendationJob> BookRecommendationJobs => throw new NotSupportedException();
     DbSet<BookNeighbor> BookNeighbors => throw new NotSupportedException();
+    DbSet<BookSimilarityFeature> BookSimilarityFeatures => throw new NotSupportedException();
     DbSet<RecommendationGeneration> RecommendationGenerations => throw new NotSupportedException();
     DbSet<AdminDashboardSnapshot> AdminDashboardSnapshots => throw new NotSupportedException();
     DbSet<MemberRecommendationPreference> MemberRecommendationPreferences => throw new NotSupportedException();

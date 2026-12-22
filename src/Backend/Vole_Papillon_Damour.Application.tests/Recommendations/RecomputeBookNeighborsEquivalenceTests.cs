@@ -62,8 +62,10 @@ public sealed class RecomputeBookNeighborsEquivalenceTests
                 var index = random.Next(editions.Length);
                 var edition = RandomEdition(random, editions[index].Isbn13);
                 editions[index] = edition;
-                await RecordNotice(former, edition);
-                await RecordNotice(reduced, edition);
+                // Each refresh of a notice records its own fetch time, as production does.
+                var fetchedAt = Now.AddMinutes(step * 10 + change + 1);
+                await RecordNotice(former, edition, fetchedAt);
+                await RecordNotice(reduced, edition, fetchedAt);
             }
 
             var requested = Enumerable.Range(0, 1 + random.Next(6))
@@ -95,6 +97,10 @@ public sealed class RecomputeBookNeighborsEquivalenceTests
             reduced.Context,
             Settings(),
             reducedEmbeddings,
+            Clock());
+        var reducedPass = new RecomputeBookNeighborPassCommandHandler(
+            reduced.Context,
+            Settings(),
             reducedWriter,
             Clock());
 
@@ -104,10 +110,13 @@ public sealed class RecomputeBookNeighborsEquivalenceTests
         var reducedResult = await reducedHandler.Handle(
             new RecomputeBookNeighborsCommand(requested),
             CancellationToken.None);
+        var reducedNeighbors = await reducedPass.Handle(
+            new RecomputeBookNeighborPassCommand(),
+            CancellationToken.None);
 
         reducedResult.Books.Should().Be(formerResult.Books);
         reducedResult.Embedded.Should().Be(formerResult.Embedded);
-        reducedResult.Neighbors.Should().Be(formerResult.Neighbors);
+        reducedNeighbors.Neighbors.Should().Be(formerResult.Neighbors);
         Normalize(reducedWriter.LastRows).Should().Equal(Normalize(formerWriter.LastRows));
         reducedEmbeddings.AllTexts.Order(StringComparer.Ordinal)
             .Should().Equal(formerEmbeddings.AllTexts.Order(StringComparer.Ordinal));
@@ -160,10 +169,10 @@ public sealed class RecomputeBookNeighborsEquivalenceTests
     private static async Task Seed(RecommendationProfileFixture fixture, SimilarityEdition edition, bool hidden)
     {
         await fixture.AddBookAsync(edition.Isbn13, Now, hidden);
-        await RecordNotice(fixture, edition);
+        await RecordNotice(fixture, edition, Now);
     }
 
-    private static async Task RecordNotice(RecommendationProfileFixture fixture, SimilarityEdition edition)
+    private static async Task RecordNotice(RecommendationProfileFixture fixture, SimilarityEdition edition, DateTime fetchedAt)
     {
         var profile = await fixture.Context.BookSimilarityProfiles
             .SingleOrDefaultAsync(candidate => candidate.Isbn13 == edition.Isbn13);
@@ -173,7 +182,7 @@ public sealed class RecomputeBookNeighborsEquivalenceTests
             fixture.Context.BookSimilarityProfiles.Add(profile);
         }
 
-        profile.RecordNotice(JsonSerializer.Serialize(edition), true, Now);
+        profile.RecordNotice(JsonSerializer.Serialize(edition), true, fetchedAt);
         await fixture.Context.SaveChangesAsync();
     }
 

@@ -1792,6 +1792,54 @@ namespace Vole_Papillon_Damour.Infrastructure.Migrations
                     b.ToTable("BookRecommendationJobs", (string)null);
                 });
 
+            modelBuilder.Entity("Vole_Papillon_Damour.Domain.RecommendationAggregate.BookSimilarityFeature", b =>
+                {
+                    b.Property<string>("Isbn13")
+                        .IsUnicode(false)
+                        .HasColumnType("char(13)");
+
+                    b.Property<byte>("Audience")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("BnfWorkId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte>("Form")
+                        .HasColumnType("tinyint");
+
+                    b.Property<bool>("NeighborsPending")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("NoticeFetchedAt")
+                        .HasColumnType("datetime2(7)");
+
+                    b.Property<string>("OpenLibraryWorkKey")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SeriesKey")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Surnames")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TitleKey")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("Tome")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2(7)");
+
+                    b.HasKey("Isbn13");
+
+                    b.HasIndex("NeighborsPending");
+
+                    b.ToTable("BookSimilarityFeatures", (string)null);
+                });
+
             modelBuilder.Entity("Vole_Papillon_Damour.Domain.RecommendationAggregate.BookSimilarityProfile", b =>
                 {
                     b.Property<string>("Isbn13")

@@ -57,6 +57,12 @@ public sealed class WorkerTriggerScheduleTests
     }
 
     [Fact]
+    public void Recommendation_neighbour_pass_runs_at_quarter_past_and_quarter_to()
+    {
+        GetSchedule<RecommendationsNeighborPassFunction>().Should().Be("0 15,45 * * * *");
+    }
+
+    [Fact]
     public void Enrichment_is_started_manually_with_a_function_key()
     {
         var runMethod = typeof(BookEnrichmentFunction).GetMethod(nameof(BookEnrichmentFunction.Run))
