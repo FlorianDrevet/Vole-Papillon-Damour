@@ -1,0 +1,229 @@
+{
+  "project": "Vole-Papillon-Damour",
+  "entries": [
+    {
+      "id": "ADR-001",
+      "title": "Livraison par worktree depuis origin/main et pull request vers main",
+      "description": "Toute modification du dépôt passe par un worktree dédié créé depuis origin/main, une branche de tâche, puis une pull request vers main.",
+      "owner": "engineering-team",
+      "type": "decision",
+      "deciders": [],
+      "origin": "project",
+      "supersedes": [],
+      "scope": [
+        ".github/skills/delivery-workflow/**",
+        "AGENTS.md"
+      ],
+      "sources": [
+        { "path": "AGENTS.md", "status": "current" },
+        { "path": ".github/skills/delivery-workflow/SKILL.md", "status": "current" },
+        { "path": "tools/worktree-dependency-sharing.mjs", "status": "current" }
+      ],
+      "related": [],
+      "summary": "Preuves : AGENTS.md:73-81 (« Mandatory delivery workflow », worktree depuis origin/main, PR vers main, merge uniquement sur demande explicite) ; .github/skills/delivery-workflow/SKILL.md:25-31 (git worktree add -b ... origin/main) et :105 (la PR cible main). Proposition : conserver cette règle comme référence unique de livraison et ne pas implémenter sur main ni dans le checkout principal.",
+      "uncertainty": "Corrigé après relecture : le script cité par AGENTS.md:78 et SKILL.md:17-20 existe, suivi par git (tools/worktree-dependency-sharing.mjs, présent sur origin/main) et documenté dans docs/development/worktree-dependency-sharing.md. Le hook .git/hooks/post-checkout du checkout principal contient son bloc marqué vpd-worktree-dependency-sharing, et son helper .git/hooks/vpd-worktree-dependency-sharing.mjs est copié par --install : il est hors suivi git, comme la doc le prévoit. Reste ouvert : l'emplacement des worktrees. CLAUDE.md:13 et SKILL.md:28 prévoient un worktree frère (../Vole-Papillon-Damour-<slug>) ; git worktree list montre les deux usages (frères, par ex. D:/Vole-Papillon-Damour-bluefy-update, et D:/Vole-Papillon-Damour/.worktrees/) ; /.worktrees/ est exclu par .git/info/exclude du dépôt principal. À trancher."
+    },
+    {
+      "id": "ADR-002",
+      "title": "Backend en couches avec CQRS, MediatR et FluentValidation",
+      "description": "L'API backend .NET suit une architecture en couches (Api, Application, Domain, Infrastructure, Contracts) avec commandes et requêtes CQRS via MediatR et validation via FluentValidation.",
+      "owner": "engineering-team",
+      "type": "decision",
+      "deciders": [],
+      "origin": "project",
+      "supersedes": [],
+      "scope": [
+        "src/Backend/**"
+      ],
+      "sources": [
+        { "path": ".github/copilot-instructions.md", "status": "current" },
+        { "path": "src/Backend/Directory.Packages.props", "status": "current" },
+        { "path": "AGENTS.md", "status": "current" }
+      ],
+      "related": [],
+      "summary": "Preuves : .github/copilot-instructions.md:17 (Domain / Application / Infrastructure / Api / Contracts, CQRS via MediatR et FluentValidation) ; src/Backend/Directory.Packages.props:24-25 (FluentValidation 12.2.0) et :28 (MediatR 14.1.0) ; AGENTS.md:67 (« Keep backend work inside the existing layer boundaries »). Proposition : une nouvelle fonctionnalité backend respecte ces frontières et passe par les gabarits CQRS du dépôt.",
+      "uncertainty": "Le contenu de .github/copilot-instructions.md est un résumé ; les règles détaillées de couches sont dans .github/skills/cqrs-feature/SKILL.md, non relu pour cette proposition."
+    },
+    {
+      "id": "ADR-003",
+      "title": "Traitements d'arrière-plan dans un Worker isolé sans migration",
+      "description": "Les traitements asynchrones (suppression de compte, enrichissement des livres, alertes, imports) tournent dans un Worker isolé déployé séparément de l'API, qui n'exécute jamais les migrations EF Core.",
+      "owner": "engineering-team",
+      "type": "decision",
+      "deciders": [],
+      "origin": "project",
+      "supersedes": [],
+      "scope": [
+        "src/Backend/Vole_Papillon_Damour.Worker/**",
+        "infra/modules/ContainerApp/functionContainerApp.module.bicep"
+      ],
+      "sources": [
+        { "path": "src/Backend/Vole_Papillon_Damour.Worker/Program.cs", "status": "current" },
+        { "path": "infra/modules/ContainerApp/functionContainerApp.module.bicep", "status": "current" },
+        { "path": ".github/workflows/worker-deploy.yml", "status": "current" }
+      ],
+      "related": [],
+      "summary": "Preuves : src/Backend/Vole_Papillon_Damour.Worker/Program.cs:30 (runMigrations: false) ; infra/main.bicep:1740 (module containerAppWorkerModule basé sur functionContainerApp.module.bicep, déclaré en dehors de l'API) ; infra/modules/ContainerApp/functionContainerApp.module.bicep:48 (ressource Microsoft.App/containerApps) ; .github/workflows/worker-deploy.yml:3 (« Manual only: the worker is deployed separately from the API so migrations… »). Proposition : le Worker reste un hôte séparé ; ne pas lui ajouter de dépendance d'authentification API.",
+      "uncertainty": "Le déploiement du Worker est manuel (worker-deploy.yml:3) alors que books-runtime-deploy.yml déploie API et Worker ensemble ; la chaîne exacte de rollout à retenir n'est pas tranchée dans le dépôt."
+    },
+    {
+      "id": "ADR-004",
+      "title": "Authentification Entra External ID en déploiement et Keycloak seulement en local",
+      "description": "Les environnements déployés authentifient les utilisateurs via Entra External ID ; Keycloak n'est utilisé que par l'AppHost Aspire en développement local.",
+      "owner": "engineering-team",
+      "type": "decision",
+      "deciders": [],
+      "origin": "project",
+      "supersedes": [],
+      "scope": [
+        "src/Backend/Vole_Papillon_Damour.AppHost/**",
+        "src/Backend/Vole_Papillon_Damour.Api/Program.cs",
+        "src/Backend/Vole_Papillon_Damour.Api/Authentication/**",
+        "infra/entra/**"
+      ],
+      "sources": [
+        { "path": "src/Backend/Vole_Papillon_Damour.AppHost/Program.cs", "status": "current" },
+        { "path": "src/Backend/Vole_Papillon_Damour.Api/Program.cs", "status": "current" },
+        { "path": "src/Backend/Vole_Papillon_Damour.Infrastructure/DependencyInjection.cs", "status": "current" },
+        { "path": "infra/entra/README.md", "status": "current" }
+      ],
+      "related": [],
+      "summary": "Preuves : src/Backend/Vole_Papillon_Damour.AppHost/Program.cs:49 (AddKeycloak, port 8080, réservé à l'AppHost) ; src/Backend/Vole_Papillon_Damour.AppHost/Program.cs:67 (Authentication__Provider = Keycloak, local seulement) ; src/Backend/Vole_Papillon_Damour.Api/appsettings.Development.json:9 (Provider Keycloak en développement) ; src/Backend/Vole_Papillon_Damour.Api/appsettings.json:12 (Provider Entra par défaut) ; infra/main.bicep:1471-1473 (Authentication__Provider = Entra pour les déploiements Azure) ; src/Backend/Vole_Papillon_Damour.Api/Program.cs:68-70 (le rôle Entra est autoritaire, Admin conservé en compatibilité) ; src/Backend/Vole_Papillon_Damour.Api/Authentication/EntraMemberIdentityClaims.cs:5 (claims Entra) ; infra/entra/README.md (scripts de configuration Entra). Proposition : ne pas introduire de dépendance Keycloak dans les déploiements.",
+      "uncertainty": "Corrigé après relecture : le schéma JWT hérité LegacyJwt est bien présent, mais il est enregistré dans src/Backend/Vole_Papillon_Damour.Infrastructure/DependencyInjection.cs (constante l.50, AddJwtBearer(LegacyAuthenticationScheme, …) l.440, sélection par émetteur legacy l.516), appelé par AddInfrastructure depuis src/Backend/Vole_Papillon_Damour.Api/Program.cs:94. Il n'apparaît pas dans Api/Program.cs lui-même. Les tests le couvrent dans src/Backend/Vole_Papillon_Damour.Infrastructure.tests/AuthenticationRegistrationTests.cs:46, :78, :160. Reste ouvert : la date de suppression de LegacyJwt n'est documentée nulle part dans le dépôt (Api/Program.cs:68-70 indique seulement « until the final deployment removes the legacy scheme »). Le schéma Keycloak existe aussi dans Infrastructure, mais n'est actif que si Authentication:Provider vaut Keycloak (configuration locale)."
+    },
+    {
+      "id": "ADR-005",
+      "title": "Infrastructure Azure décrite en Bicep et déployée par workflow GitHub Actions",
+      "description": "L'infrastructure Azure est décrite en Bicep (infra/main.bicep et modules) et appliquée par les workflows GitHub Actions ; un changement d'infrastructure n'est pas appliqué par la simple fusion du code.",
+      "owner": "operations-team",
+      "type": "decision",
+      "deciders": [],
+      "origin": "project",
+      "supersedes": [],
+      "scope": [
+        "infra/**",
+        ".github/workflows/infra-deploy.yml"
+      ],
+      "sources": [
+        { "path": "infra/main.bicep", "status": "current" },
+        { "path": ".github/workflows/infra-deploy.yml", "status": "current" },
+        { "path": "infra/README.md", "status": "current" }
+      ],
+      "related": [],
+      "summary": "Preuves : infra/main.bicep:451 et :467 (modules d'environnement et Key Vault) ; infra/README.md:257-263 (table des workflows : API - deploy, Books runtime - deploy) ; infra/README.md:328-331 (az bicep build et build-params) ; .github/workflows/infra-deploy.yml:26 (RESOURCE_GROUP). Proposition : valider le Bicep en local avant fusion et déployer l'infrastructure seulement via le workflow dédié.",
+      "uncertainty": "La règle « un changement Bicep n'a pas d'effet tant que Infra - deploy n'a pas tourné » provient de la mémoire du projet (.github/memory/08-runtime-and-orchestration.md:20) ; elle n'est pas vérifiée dans le workflow lui-même."
+    },
+    {
+      "id": "ADR-006",
+      "title": "Migrations EF Core appliquées par workflow avant la mise en service",
+      "description": "Les migrations EF Core ne sont pas appliquées au démarrage des environnements déployés ; elles sont exécutées par les workflows de déploiement avant le rollout, sur demande explicite.",
+      "owner": "operations-team",
+      "type": "decision",
+      "deciders": [],
+      "origin": "project",
+      "supersedes": [],
+      "scope": [
+        ".github/workflows/api-deploy.yml",
+        ".github/workflows/books-runtime-deploy.yml",
+        "src/Backend/Vole_Papillon_Damour.Api/Program.cs",
+        "src/Backend/Vole_Papillon_Damour.Infrastructure/Persistence/**"
+      ],
+      "sources": [
+        { "path": ".github/workflows/api-deploy.yml", "status": "current" },
+        { "path": ".github/workflows/books-runtime-deploy.yml", "status": "current" },
+        { "path": "src/Backend/Vole_Papillon_Damour.Api/Program.cs", "status": "current" }
+      ],
+      "related": [],
+      "summary": "Preuves : .github/workflows/api-deploy.yml:15-18 (input run_migrations, commentaire « Deployed API environments do not migrate on startup ») et :92-93 (application des migrations avant rollout) ; .github/workflows/books-runtime-deploy.yml:12-15 et :96-97 (même logique pour API et Worker) ; src/Backend/Vole_Papillon_Damour.Api/Program.cs:96-98 (runMigrations piloté par DatabaseMigrationPolicy.ShouldRunOnStartup). Proposition : ne pas supposer qu'un changement de code a mis à jour le schéma déployé.",
+      "uncertainty": "Le corps de DatabaseMigrationPolicy.ShouldRunOnStartup n'a pas été relu ; le comportement exact hors Development reste à confirmer par un test."
+    },
+    {
+      "id": "ADR-007",
+      "title": "Livre identifié par son ISBN-13 persisté dans Books.Isbn13",
+      "description": "L'identifiant de domaine Book.Id est persisté dans la colonne Books.Isbn13 ; le SQL brut doit donc joindre sur Isbn13 et non sur Id.",
+      "owner": "engineering-team",
+      "type": "decision",
+      "deciders": [],
+      "origin": "project",
+      "supersedes": [],
+      "scope": [
+        "src/Backend/Vole_Papillon_Damour.Infrastructure/Persistence/**"
+      ],
+      "sources": [
+        { "path": "src/Backend/Vole_Papillon_Damour.Infrastructure/Persistence/Configurations/BookConfiguration.cs", "status": "current" }
+      ],
+      "related": [],
+      "summary": "Preuves : BookConfiguration.cs:13 (ToTable \"Books\"), :23 (HasKey(book => book.Id)), :28 (HasColumnName \"Isbn13\"), :29-33 (conversion via BookPersistenceConversions). Proposition : toute requête SQL brute sur Books joint sur Isbn13.",
+      "uncertainty": "Les requêtes SQL brutes existantes n'ont pas été relues une à une ; la règle est confirmée pour la configuration EF uniquement."
+    },
+    {
+      "id": "ADR-008",
+      "title": "Pagination, filtre, tri et recherche toujours côté serveur",
+      "description": "Toute liste, tableau ou recherche expose pagination, filtre, tri et recherche côté serveur ; le navigateur ne filtre pas de collections complètes.",
+      "owner": "engineering-team",
+      "type": "decision",
+      "deciders": [],
+      "origin": "project",
+      "supersedes": [],
+      "scope": [
+        "src/Backend/**",
+        "src/BackOffice/src/**",
+        "src/Catalog/src/**"
+      ],
+      "sources": [
+        { "path": ".github/skills/perf-guardrails/SKILL.md", "status": "current" },
+        { "path": "AGENTS.md", "status": "current" }
+      ],
+      "related": [],
+      "summary": "Preuves : .github/skills/perf-guardrails/SKILL.md:33-35 (§A, règle A1 « Pagination, filtre, tri et recherche : TOUJOURS côté serveur ») ; AGENTS.md:71 (« Pagination, filtering and sorting are always server-side »). Proposition : appliquer la règle A1 à chaque écran de liste et endpoint de liste ; les options payantes restent soumises à l'accord de l'utilisateur (§B).",
+      "uncertainty": "La règle est formulée pour les garde-fous de performance ; son application à chaque endpoint existant n'a pas été auditée dans ce plan."
+    },
+    {
+      "id": "ADR-009",
+      "title": "Noms de ressources « dev » traités comme production",
+      "description": "Les ressources Azure nommées dev (rg-vpd-dev, vpd-sql-dev, vpdstdevfc) portent l'environnement de production ; toute opération de données ou de déploiement les cible avec ce statut.",
+      "owner": "operations-team",
+      "type": "decision",
+      "deciders": [],
+      "origin": "project",
+      "supersedes": [],
+      "scope": [
+        "infra/**",
+        ".github/workflows/**",
+        ".agents/skills/book-data-reset/**",
+        ".agents/skills/vpd-prod-backup/**"
+      ],
+      "sources": [
+        { "path": "infra/parameters/main.dev.bicepparam", "status": "current" },
+        { "path": "infra/README.md", "status": "current" },
+        { "path": ".github/workflows/api-deploy.yml", "status": "current" },
+        { "path": ".agents/skills/book-data-reset/SKILL.md", "status": "current" }
+      ],
+      "related": [],
+      "summary": "Preuves : infra/parameters/main.dev.bicepparam:7 (applicationResourceGroupName = 'rg-vpd-dev') ; .github/workflows/api-deploy.yml:26 et :31 (RESOURCE_GROUP rg-vpd-dev, SQL_SERVER vpd-sql-dev) ; infra/README.md:3-7 (migration vers France Central, suffixe -dev-fc) ; .agents/skills/book-data-reset/SKILL.md (skill présente ; son contenu n'a pas été relu pour cette proposition). Proposition : traiter ces noms comme production pour les sauvegardes, les réinitialisations et les déploiements.",
+      "uncertainty": "Le statut « production » vient de la mémoire du projet (.github/memory/08-runtime-and-orchestration.md:5) ; le dépôt ne déclare pas explicitement d'environnement de production. À confirmer par l'opérateur avant toute acceptation. Confirmée par l'auteur le 2026-12-16."
+    },
+    {
+      "id": "ADR-010",
+      "title": "Claude conçoit une fonctionnalité et Codex l'implémente à partir de HANDOFF.md",
+      "description": "Pour les fonctionnalités avec écrans, Claude produit la spécification, les maquettes et le plan dans docs/features/<slug>/ ; Codex implémente à partir de HANDOFF.md et ouvre la pull request.",
+      "owner": "engineering-team",
+      "type": "decision",
+      "deciders": [],
+      "origin": "project",
+      "supersedes": [],
+      "scope": [
+        "docs/features/**",
+        ".agents/skills/implement-handoff/**",
+        "CLAUDE.md"
+      ],
+      "sources": [
+        { "path": "CLAUDE.md", "status": "current" },
+        { "path": ".agents/skills/implement-handoff/SKILL.md", "status": "current" }
+      ],
+      "related": [],
+      "summary": "Preuves : CLAUDE.md:11-15 (« Répartition Claude / Codex » : Claude conçoit, Codex implémente, une feature = un dossier docs/features/<slug>/, Claude n'ouvre pas la PR d'une feature passée par /feature) ; .agents/skills/implement-handoff/SKILL.md (exécution d'un HANDOFF.md validé). Proposition : ne pas faire implémenter par Claude une feature qui a suivi la voie /feature.",
+      "uncertainty": "La règle vit dans CLAUDE.md alors que les agents Copilot vivent dans .github/ ; aucun contrôle automatique ne vérifie la répartition."
+    }
+  ]
+}
