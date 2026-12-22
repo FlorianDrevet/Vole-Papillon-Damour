@@ -11,7 +11,7 @@ ne le recopie pas. Ce skill garde ce qui est vrai pour **notre** stack et écart
 
 Contexte VPD qui explique les règles : **Azure SQL Standard S0 (10 DTU)**, très sensible
 aux lectures logiques, aux scans et aux plans qui régressent ; Container Apps en France
-Central ; API .NET 10 + EF Core ; Worker existant ; fronts Angular 21 ; App Insights déjà
+Central ; API .NET 10 + EF Core ; Worker existant ; fronts Angular 22 ; App Insights déjà
 en place.
 
 ## Comment l'utiliser
@@ -169,7 +169,7 @@ déclencheur change.
 | **Mesure d'usage réel (Web Vitals via App Insights navigateur)** | Besoin de chiffres LCP/INP/CLS par page | Consentement RGPD, aucune donnée personnelle dans les événements. |
 | **Résilience Azure SQL** (`EnableRetryOnFailure`) | Erreurs transitoires observées | Impose `CreateExecutionStrategy` pour les transactions manuelles : changement de comportement, à valider. |
 | **Rendu serveur/statique** (SSR/SSG) | Pages publiques à SEO ou partage de lien (Website, Catalog) | Plus de calcul serveur ; jamais de donnée privée dans le HTML rendu. |
-| **Contrôle de perf en CI** (Lighthouse CI, budgets) | Régressions de perf répétées | Pas de pipeline CI aujourd'hui : c'est un projet à part. |
+| **Contrôle de perf en CI** (Lighthouse CI, budgets) | Régressions de perf répétées | La CI actuelle (`ci.yml`) compile et teste le backend mais ne mesure pas la performance : c'est un projet à part. |
 
 ---
 

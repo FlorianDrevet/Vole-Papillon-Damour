@@ -65,4 +65,4 @@
   The generation does not persist a scoring/top-K version, so run a full rebuild after future
   changes to those rules until version metadata is added. The separate profile tracking fix
   is still in PR #443; measure its impact separately.
-- The complementary batch/query and incremental top-K changes are in [PR #447](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/447), open and not merged or deployed.
+- The complementary batch/query and incremental top-K changes are in [PR #447](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/447), merged on 2026-12-14.

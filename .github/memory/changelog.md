@@ -1,9 +1,12 @@
 # Memory Changelog
 
-Entries are grouped by date; this file retains the 60 days through 2026-11-23.
+Entries are grouped by date; this file retains the last 60 days. PR and deployment states
+(« open », « unmerged », « no deployment ») are those of the entry date: check GitHub for
+the current state.
 
 | Date | Change |
 |---|---|
+| 2026-12-22 | Corrected stale repository notes against code and GitHub: stack, CI and test facts in `AGENTS.md`, delivered status of the bourse aux livres docs, merged PR states in thematic files, and the protected `DELETE` routes in `10-api-endpoints.md`. Documentation only. `NEXT.md` was left unchanged because open documentation PRs edit it. |
 | 2026-12-17 | Scan shows camera read and rejection feedback and checks the authenticated per-code endpoint before falling back to IndexedDB. Catalogue deltas run independently of outbox replay and session closing. The ISBNdb relation migration and post-rollout reconciliation preserve incoming aliases in online triage. The rollout procedure is in `docs/bourse-aux-livres/plan/scan-lecture-et-connexion.md` ([PR #449](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/449)). |
 | 2026-12-14 | BackOffice now routes persistent 401/token-renewal failures to a session-recovery screen, offers same-account interactive sign-in, and preserves the page URL. Focused auth tests pass; the full BackOffice suite has one unrelated event-detail viewport assertion failure. Build and Graphify pass; no deployment. See `.github/memory/09-auth-and-build.md`. |
 | 2026-12-14 | Rebased PR #440 onto current `main`, retaining scan-close fix #442 without duplicate code/tests. Post-rebase Application tests 887/887, Blob upload 1/1, Catalog targeted specs 81/81, Catalog production build, and Graphify pass. The user declined the paired API/Worker CPU and memory increase; no Azure resources changed yet. Merge and Books runtime/Catalog deployment are pending CI. See `NEXT.md` and `docs/development/perf-decisions.md`. |
