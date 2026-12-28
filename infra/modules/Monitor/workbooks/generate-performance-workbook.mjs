@@ -193,23 +193,24 @@ const workbook = {
     tab('latency', [
       markdown(
         'Temps passé dans chaque type de dépendance par opération. Une opération dont le temps SQL ' +
-          'ou HTTP est proche de sa durée totale attend sa dépendance ; sinon le temps est dans le code API.',
+          'ou HTTP est proche de sa durée totale attend sa dépendance ; sinon le temps est dans le code API. ' +
+          'Les tableaux de décomposition et de requêtes SQL par opération portent sur 25 % des requêtes.',
       ),
       query(
         'Décomposition moyenne par opération',
-        `let requests = ${api.replaceAll('\n', ' ')}\n    | project OperationId, Operation = Name, RequestMs = DurationMs;\nAppDependencies\n| where ${apiRolePredicate}\n| summarize DependencyMs = sum(DurationMs), Calls = count() by OperationId, DependencyType\n| join kind=inner requests on OperationId\n| summarize Requetes = dcount(OperationId), DureeMoyenneMs = round(avg(RequestMs)), DependanceMoyenneMs = round(avg(DependencyMs)), AppelsMoyens = round(avg(Calls), 1) by Operation, DependencyType\n| extend PartDependance = round(100.0 * DependanceMoyenneMs / DureeMoyenneMs, 1)\n| order by DependanceMoyenneMs desc`,
+        `let requests = ${api.replaceAll('\n', ' ')}\n    | where substring(OperationId, 0, 1) in ("0", "1", "2", "3")\n    | project OperationId, Operation = Name, RequestMs = DurationMs;\nAppDependencies\n| where ${apiRolePredicate} and substring(OperationId, 0, 1) in ("0", "1", "2", "3")\n| summarize DependencyMs = sum(DurationMs), Calls = count() by OperationId, DependencyType\n| join kind=inner requests on OperationId\n| summarize Requetes = dcount(OperationId), DureeMoyenneMs = round(avg(RequestMs)), DependanceMoyenneMs = round(avg(DependencyMs)), AppelsMoyens = round(avg(Calls), 1) by Operation, DependencyType\n| extend PartDependance = round(100.0 * DependanceMoyenneMs / DureeMoyenneMs, 1)\n| order by DependanceMoyenneMs desc`,
       ),
       half(query(
         'Requêtes SQL par opération (détection N+1)',
-        `AppDependencies\n| where ${apiRolePredicate} and DependencyType =~ "SQL"\n| summarize SqlCalls = count() by OperationId\n| join kind=inner (${api.replaceAll('\n', ' ')} | project OperationId, Name) on OperationId\n| summarize AppelsSqlMoyens = round(avg(SqlCalls), 1), AppelsSqlMax = max(SqlCalls), Requetes = count() by Name\n| order by AppelsSqlMax desc\n| take 20`,
+        `AppDependencies\n| where ${apiRolePredicate} and DependencyType =~ "SQL" and substring(OperationId, 0, 1) in ("0", "1", "2", "3")\n| summarize SqlCalls = count() by OperationId\n| join kind=inner (${api.replaceAll('\n', ' ')} | where substring(OperationId, 0, 1) in ("0", "1", "2", "3") | project OperationId, Name) on OperationId\n| summarize AppelsSqlMoyens = round(avg(SqlCalls), 1), AppelsSqlMax = max(SqlCalls), Requetes = count() by Name\n| order by AppelsSqlMax desc\n| take 20`,
       )),
       half(query(
         'Instructions SQL les plus lentes',
-        `AppDependencies\n| where DependencyType =~ "SQL"\n| summarize Appels = count(), P95 = round(percentile(DurationMs, 95)), Max = round(max(DurationMs)) by AppRoleName, Instruction = substring(Data, 0, 300)\n| order by P95 desc\n| take 30`,
+        `AppDependencies\n| where DependencyType =~ "SQL"\n| summarize Appels = sum(ItemCount), P95 = round(percentilew(DurationMs, ItemCount, 95)), Max = round(max(DurationMs)) by AppRoleName, Instruction = substring(Data, 0, 300)\n| order by P95 desc\n| take 30`,
       )),
       query(
         'Dépendances par cible',
-        `AppDependencies\n| where ${backendRolePredicate}\n| summarize Appels = count(), Echecs = countif(Success == false), P50 = round(percentile(DurationMs, 50)), P95 = round(percentile(DurationMs, 95)) by AppRoleName, DependencyType, Target\n| order by P95 desc`,
+        `AppDependencies\n| where ${backendRolePredicate}\n| summarize Appels = sum(ItemCount), Echecs = sumif(ItemCount, Success == false), P50 = round(percentilew(DurationMs, ItemCount, 50)), P95 = round(percentilew(DurationMs, ItemCount, 95)) by AppRoleName, DependencyType, Target\n| order by P95 desc`,
       ),
       query(
         'Fournisseurs bibliographiques',
