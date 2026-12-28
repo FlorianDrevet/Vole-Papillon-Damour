@@ -26,18 +26,21 @@ param retentionInDays int = 30
 var sevenDayLogTableNames = [
   'AppAvailabilityResults'
   'AppBrowserTimings'
-  'AppDependencies'
   'AppExceptions'
   'AppEvents'
-  'AppMetrics'
   'AppPageViews'
-  'AppPerformanceCounters'
-  'AppRequests'
   'AppSystemEvents'
   'AppTraces'
-  'ContainerAppConsoleLogs'
   'ContainerAppHTTPLogs'
   'ContainerAppSystemLogs'
+]
+
+var workspaceTransformTableNames = [
+  'AppMetrics'
+  'AppPerformanceCounters'
+  'AppRequests'
+  'AppDependencies'
+  'ContainerAppConsoleLogs'
 ]
 
 @description('Daily ingestion quota in GB (-1 for unlimited)')
@@ -46,19 +49,21 @@ param dailyQuotaGb int = -1
 @description('Resource tags')
 param tags object = {}
 
+var workspaceProperties = {
+  sku: {
+    name: sku
+  }
+  retentionInDays: retentionInDays
+  workspaceCapping: {
+    dailyQuotaGb: dailyQuotaGb
+  }
+}
+
 resource logAnalyticsWorkspace 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
   name: name
   location: location
   tags: tags
-  properties: {
-    sku: {
-      name: sku
-    }
-    retentionInDays: retentionInDays
-    workspaceCapping: {
-      dailyQuotaGb: dailyQuotaGb
-    }
-  }
+  properties: workspaceProperties
 }
 
 resource sevenDayLogTables 'Microsoft.OperationalInsights/workspaces/tables@2022-10-01' = [for tableName in sevenDayLogTableNames: {
@@ -69,5 +74,43 @@ resource sevenDayLogTables 'Microsoft.OperationalInsights/workspaces/tables@2022
     totalRetentionInDays: 7
   }
 }]
+
+resource workspaceTransformTables 'Microsoft.OperationalInsights/workspaces/tables@2022-10-01' = [for tableName in workspaceTransformTableNames: {
+  parent: logAnalyticsWorkspace
+  name: tableName
+  properties: {
+    retentionInDays: 7
+    totalRetentionInDays: 7
+    schema: {
+      name: tableName
+    }
+  }
+}]
+
+module workspaceTransformations './workspaceTransformations.module.bicep' = {
+  name: 'workspaceTransformations'
+  params: {
+    location: location
+    name: '${name}-transforms'
+    tags: tags
+    workspaceResourceId: logAnalyticsWorkspace.id
+  }
+  dependsOn: [
+    workspaceTransformTables
+  ]
+}
+
+// The first deployment pass creates the workspace without a link; this second pass links
+// the DCR after it exists. Transformations can take up to 60 minutes to apply.
+module workspaceTransformationLink './workspaceTransformationLink.module.bicep' = {
+  name: 'workspaceTransformationLink'
+  params: {
+    location: location
+    name: name
+    tags: tags
+    workspaceProperties: workspaceProperties
+    dataCollectionRuleResourceId: workspaceTransformations.outputs.id
+  }
+}
 
 output logAnalyticsWorkspaceId string = logAnalyticsWorkspace.id
