@@ -142,4 +142,43 @@ Describe 'Workspace transformations ARM template' {
         $dcrDeployment[0].dependsOn | Should -Contain 'workspaceTransformTables'
         $linkDeployment[0].dependsOn | Should -Contain 'workspaceTransformations'
     }
+
+    It 'keeps BackOffice and Scan at one minimum and two maximum replicas in compiled dev parameters' {
+        $fakeEnvironment = @{
+            ACS_EMAIL_WEBHOOK_SECRET = 'fake-secret'
+            BOOK_ALERTS_UNSUBSCRIBE_SIGNING_KEY = 'fake-signing-key'
+            MEMBER_CARD_SIGNING_KEY = 'fake-signing-key'
+            ENTRA_GRAPH_CLIENT_ID = '00000000-0000-0000-0000-000000000001'
+            ENTRA_GRAPH_CLIENT_SECRET = 'fake-client-secret'
+            SQL_ADMIN_PASSWORD = 'FakePassw0rd!'
+            JWT_SECRET = 'fake-jwt-signing-key'
+        }
+        $previousEnvironment = @{}
+        foreach ($name in $fakeEnvironment.Keys) {
+            $previousEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
+            [Environment]::SetEnvironmentVariable($name, $fakeEnvironment[$name], 'Process')
+        }
+
+        try {
+            $parametersPath = Join-Path $tempDirectory 'main.dev.parameters.json'
+            $parameterFile = Join-Path $repoRoot 'infra/parameters/main.dev.bicepparam'
+            $buildOutput = & az bicep build-params --file $parameterFile --outfile $parametersPath 2>&1
+            if ($LASTEXITCODE -ne 0) {
+                throw "az bicep build-params failed: $($buildOutput -join [Environment]::NewLine)"
+            }
+
+            $parameters = Get-Content -Path $parametersPath -Raw | ConvertFrom-Json -AsHashtable
+            foreach ($name in @('containerAppBackOfficeScaling', 'containerAppScanScaling')) {
+                $scaling = $parameters.parameters[$name].value
+                $scaling.minReplicas | Should -Be 1
+                $scaling.maxReplicas | Should -Be 2
+                @($scaling.Keys) | Should -Not -Contain 'cooldownPeriodSeconds'
+            }
+        }
+        finally {
+            foreach ($name in $previousEnvironment.Keys) {
+                [Environment]::SetEnvironmentVariable($name, $previousEnvironment[$name], 'Process')
+            }
+        }
+    }
 }

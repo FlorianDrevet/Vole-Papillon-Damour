@@ -116,11 +116,10 @@ param containerAppBackOfficeContainerRuntime = {
   memoryGi: '0.5Gi'
 }
 param containerAppBackOfficeScaling = {
-  // HTTP ingress wakes the app from zero. Keep it warm for three hours after
-  // the last request so an administration session does not repeatedly cold-start.
-  minReplicas: 0
+  // One warm replica gets ACA's inactive rate and avoids cold starts; zero
+  // replicas with the three-hour cooldown used the active rate about 20 of 27 days.
+  minReplicas: 1
   maxReplicas: 2
-  cooldownPeriodSeconds: 10800
 }
 param containerAppBackOfficeIngress = {
   enabled: true
@@ -148,11 +147,10 @@ param containerAppScanContainerRuntime = {
   memoryGi: '0.5Gi'
 }
 param containerAppScanScaling = {
-  // HTTP ingress wakes the app from zero. Keep it warm for three hours after
-  // the last request so a scan session does not repeatedly cold-start.
-  minReplicas: 0
+  // One warm replica gets ACA's inactive rate and avoids cold starts; zero
+  // replicas with the three-hour cooldown used the active rate about 20 of 27 days.
+  minReplicas: 1
   maxReplicas: 2
-  cooldownPeriodSeconds: 10800
 }
 param containerAppScanIngress = {
   enabled: true
