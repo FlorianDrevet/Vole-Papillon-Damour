@@ -1,0 +1,1606 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-28T15:00:00Z"
+ },
+ "title": "Site des livres : maquette de référence",
+ "launch": {
+  "view": "canvas",
+  "page": "public-1"
+ },
+ "pages": [
+  {
+   "id": "public-1",
+   "name": "Public · Accueil et menu"
+  },
+  {
+   "id": "public-2",
+   "name": "Public · Recherche"
+  },
+  {
+   "id": "public-3",
+   "name": "Public · Fiches livre et œuvre"
+  },
+  {
+   "id": "public-4",
+   "name": "Public · Livres rares"
+  },
+  {
+   "id": "public-5",
+   "name": "Public · Prochaines dates"
+  },
+  {
+   "id": "public-6",
+   "name": "Public · Trouver mon prochain livre et connexion"
+  },
+  {
+   "id": "public-7",
+   "name": "Public · Pages d’information"
+  },
+  {
+   "id": "connecte-1",
+   "name": "Membre · Accueil et coups de cœur"
+  },
+  {
+   "id": "connecte-2",
+   "name": "Membre · Livres recherchés"
+  },
+  {
+   "id": "connecte-3",
+   "name": "Membre · Ma sélection"
+  },
+  {
+   "id": "connecte-4",
+   "name": "Membre · Achats et carte"
+  },
+  {
+   "id": "connecte-5",
+   "name": "Membre · Compte et bénévole"
+  },
+  {
+   "id": "admin-1",
+   "name": "Admin · Pilotage et accès"
+  },
+  {
+   "id": "admin-2",
+   "name": "Admin · Sessions de scan"
+  },
+  {
+   "id": "admin-3",
+   "name": "Admin · Désengorgement et introuvables"
+  },
+  {
+   "id": "admin-4",
+   "name": "Admin · Demandes manuelles"
+  },
+  {
+   "id": "admin-5",
+   "name": "Admin · Catalogue"
+  },
+  {
+   "id": "admin-6",
+   "name": "Admin · ISBN et sources"
+  },
+  {
+   "id": "admin-7",
+   "name": "Admin · Livres rares et sans ISBN"
+  },
+  {
+   "id": "admin-8",
+   "name": "Admin · Statistiques"
+  },
+  {
+   "id": "admin-9",
+   "name": "Admin · Comptes, e-mail et paramètres"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 3905,
+   "title": "Accueil, visiteur",
+   "page": "public-1",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Main-mobile.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 7006,
+   "title": "Accueil, visiteur · 390",
+   "page": "public-1",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "P02-Accueil-genres.dc.html": {
+   "x": 1990,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Accueil, menu des genres ouvert",
+   "page": "public-1"
+  },
+  "P02-Accueil-genres-mobile.dc.html": {
+   "x": 3510,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Accueil, menu des genres ouvert · 390",
+   "page": "public-1"
+  },
+  "P26-Bandeau-cookies.dc.html": {
+   "x": 3980,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Bandeau cookies",
+   "page": "public-1"
+  },
+  "P26-Bandeau-cookies-mobile.dc.html": {
+   "x": 5500,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Bandeau cookies · 390",
+   "page": "public-1"
+  },
+  "P27-Menu-mobile.dc.html": {
+   "x": 5970,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Menu mobile ouvert · 390",
+   "page": "public-1"
+  },
+  "P04-Recherche.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 3864,
+   "title": "Recherche, tout le catalogue (grille)",
+   "page": "public-2",
+   "expand": "fill"
+  },
+  "P04-Recherche-mobile.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 5988,
+   "title": "Recherche, tout le catalogue (grille) · 390",
+   "page": "public-2",
+   "expand": "fill"
+  },
+  "P05-Recherche-liste.dc.html": {
+   "x": 1990,
+   "y": 0,
+   "w": 1440,
+   "h": 7140,
+   "title": "Recherche « harry », vue liste",
+   "page": "public-2",
+   "expand": "fill"
+  },
+  "P05-Recherche-liste-mobile.dc.html": {
+   "x": 3510,
+   "y": 0,
+   "w": 390,
+   "h": 8000,
+   "title": "Recherche « harry », vue liste · 390",
+   "page": "public-2",
+   "expand": "fill"
+  },
+  "P06-Recherche-vide.dc.html": {
+   "x": 3980,
+   "y": 0,
+   "w": 1440,
+   "h": 1334,
+   "title": "Recherche sans résultat",
+   "page": "public-2",
+   "expand": "fill"
+  },
+  "P06-Recherche-vide-mobile.dc.html": {
+   "x": 5500,
+   "y": 0,
+   "w": 390,
+   "h": 1945,
+   "title": "Recherche sans résultat · 390",
+   "page": "public-2",
+   "expand": "fill"
+  },
+  "P07-Recherche-genres.dc.html": {
+   "x": 5970,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Recherche, choix des genres",
+   "page": "public-2"
+  },
+  "P07-Recherche-genres-mobile.dc.html": {
+   "x": 7490,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Recherche, choix des genres · 390",
+   "page": "public-2"
+  },
+  "P11-Fiche-disponible.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2114,
+   "title": "Fiche livre, disponible",
+   "page": "public-3",
+   "expand": "fill"
+  },
+  "P11-Fiche-disponible-mobile.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 2674,
+   "title": "Fiche livre, disponible · 390",
+   "page": "public-3",
+   "expand": "fill"
+  },
+  "P12-Fiche-annonce.dc.html": {
+   "x": 1990,
+   "y": 0,
+   "w": 1440,
+   "h": 2376,
+   "title": "Fiche livre, annoncé pour la prochaine bourse",
+   "page": "public-3",
+   "expand": "fill"
+  },
+  "P12-Fiche-annonce-mobile.dc.html": {
+   "x": 3510,
+   "y": 0,
+   "w": 390,
+   "h": 2867,
+   "title": "Fiche livre, annoncé pour la prochaine bourse · 390",
+   "page": "public-3",
+   "expand": "fill"
+  },
+  "P13-Fiche-epuise.dc.html": {
+   "x": 3980,
+   "y": 0,
+   "w": 1440,
+   "h": 2238,
+   "title": "Fiche livre, épuisé",
+   "page": "public-3",
+   "expand": "fill"
+  },
+  "P13-Fiche-epuise-mobile.dc.html": {
+   "x": 5500,
+   "y": 0,
+   "w": 390,
+   "h": 2826,
+   "title": "Fiche livre, épuisé · 390",
+   "page": "public-3",
+   "expand": "fill"
+  },
+  "P14-Fiche-sans-ISBN.dc.html": {
+   "x": 5970,
+   "y": 0,
+   "w": 1440,
+   "h": 1152,
+   "title": "Fiche livre sans ISBN",
+   "page": "public-3",
+   "expand": "fill"
+  },
+  "P14-Fiche-sans-ISBN-mobile.dc.html": {
+   "x": 7490,
+   "y": 0,
+   "w": 390,
+   "h": 1856,
+   "title": "Fiche livre sans ISBN · 390",
+   "page": "public-3",
+   "expand": "fill"
+  },
+  "P15-Oeuvre.dc.html": {
+   "x": 7960,
+   "y": 0,
+   "w": 1440,
+   "h": 1776,
+   "title": "Éditions d’une œuvre",
+   "page": "public-3",
+   "expand": "fill"
+  },
+  "P15-Oeuvre-mobile.dc.html": {
+   "x": 9480,
+   "y": 0,
+   "w": 390,
+   "h": 2097,
+   "title": "Éditions d’une œuvre · 390",
+   "page": "public-3",
+   "expand": "fill"
+  },
+  "P08-Livres-rares.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1813,
+   "title": "Livres rares, avec fiches",
+   "page": "public-4",
+   "expand": "fill"
+  },
+  "P08-Livres-rares-mobile.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 3548,
+   "title": "Livres rares, avec fiches · 390",
+   "page": "public-4",
+   "expand": "fill"
+  },
+  "P09-Livres-rares-vide.dc.html": {
+   "x": 1990,
+   "y": 0,
+   "w": 1440,
+   "h": 1470,
+   "title": "Livres rares, vitrine vide (état du 28/12/2026)",
+   "page": "public-4",
+   "expand": "fill"
+  },
+  "P09-Livres-rares-vide-mobile.dc.html": {
+   "x": 3510,
+   "y": 0,
+   "w": 390,
+   "h": 1840,
+   "title": "Livres rares, vitrine vide (état du 28/12/2026) · 390",
+   "page": "public-4",
+   "expand": "fill"
+  },
+  "P10-Livre-rare.dc.html": {
+   "x": 3980,
+   "y": 0,
+   "w": 1440,
+   "h": 2105,
+   "title": "Fiche d’un livre rare",
+   "page": "public-4",
+   "expand": "fill"
+  },
+  "P10-Livre-rare-mobile.dc.html": {
+   "x": 5500,
+   "y": 0,
+   "w": 390,
+   "h": 3309,
+   "title": "Fiche d’un livre rare · 390",
+   "page": "public-4",
+   "expand": "fill"
+  },
+  "P03-Prochaines-dates.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2059,
+   "title": "Les prochaines dates",
+   "page": "public-5",
+   "expand": "fill"
+  },
+  "P03-Prochaines-dates-mobile.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 3608,
+   "title": "Les prochaines dates · 390",
+   "page": "public-5",
+   "expand": "fill"
+  },
+  "P16-Coups-de-coeur-vide.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1114,
+   "title": "Trouver mon prochain livre, sans coup de cœur",
+   "page": "public-6",
+   "expand": "fill"
+  },
+  "P16-Coups-de-coeur-vide-mobile.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 1427,
+   "title": "Trouver mon prochain livre, sans coup de cœur · 390",
+   "page": "public-6",
+   "expand": "fill"
+  },
+  "P17-Coups-de-coeur-visiteur.dc.html": {
+   "x": 1990,
+   "y": 0,
+   "w": 1440,
+   "h": 2324,
+   "title": "Trouver mon prochain livre, visiteur",
+   "page": "public-6",
+   "expand": "fill"
+  },
+  "P17-Coups-de-coeur-visiteur-mobile.dc.html": {
+   "x": 3510,
+   "y": 0,
+   "w": 390,
+   "h": 3730,
+   "title": "Trouver mon prochain livre, visiteur · 390",
+   "page": "public-6",
+   "expand": "fill"
+  },
+  "P18-Connexion.dc.html": {
+   "x": 3980,
+   "y": 0,
+   "w": 1440,
+   "h": 1931,
+   "title": "Mon compte, non connecté",
+   "page": "public-6",
+   "expand": "fill"
+  },
+  "P18-Connexion-mobile.dc.html": {
+   "x": 5500,
+   "y": 0,
+   "w": 390,
+   "h": 2902,
+   "title": "Mon compte, non connecté · 390",
+   "page": "public-6",
+   "expand": "fill"
+  },
+  "P19-Mentions-legales.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2759,
+   "title": "Mentions légales",
+   "page": "public-7",
+   "expand": "fill"
+  },
+  "P19-Mentions-legales-mobile.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 4568,
+   "title": "Mentions légales · 390",
+   "page": "public-7",
+   "expand": "fill"
+  },
+  "P20-Confidentialite.dc.html": {
+   "x": 1990,
+   "y": 0,
+   "w": 1440,
+   "h": 4356,
+   "title": "Confidentialité",
+   "page": "public-7",
+   "expand": "fill"
+  },
+  "P20-Confidentialite-mobile.dc.html": {
+   "x": 3510,
+   "y": 0,
+   "w": 390,
+   "h": 8000,
+   "title": "Confidentialité · 390",
+   "page": "public-7",
+   "expand": "fill"
+  },
+  "P21-Donnees-personnelles.dc.html": {
+   "x": 3980,
+   "y": 0,
+   "w": 1440,
+   "h": 4080,
+   "title": "Vos données et le RGPD",
+   "page": "public-7",
+   "expand": "fill"
+  },
+  "P21-Donnees-personnelles-mobile.dc.html": {
+   "x": 5500,
+   "y": 0,
+   "w": 390,
+   "h": 8000,
+   "title": "Vos données et le RGPD · 390",
+   "page": "public-7",
+   "expand": "fill"
+  },
+  "P22-Cookies.dc.html": {
+   "x": 5970,
+   "y": 0,
+   "w": 1440,
+   "h": 2326,
+   "title": "Politique de cookies",
+   "page": "public-7",
+   "expand": "fill"
+  },
+  "P22-Cookies-mobile.dc.html": {
+   "x": 7490,
+   "y": 0,
+   "w": 390,
+   "h": 4433,
+   "title": "Politique de cookies · 390",
+   "page": "public-7",
+   "expand": "fill"
+  },
+  "P23-Accessibilite.dc.html": {
+   "x": 7960,
+   "y": 0,
+   "w": 1440,
+   "h": 1830,
+   "title": "Accessibilité",
+   "page": "public-7",
+   "expand": "fill"
+  },
+  "P23-Accessibilite-mobile.dc.html": {
+   "x": 9480,
+   "y": 0,
+   "w": 390,
+   "h": 3191,
+   "title": "Accessibilité · 390",
+   "page": "public-7",
+   "expand": "fill"
+  },
+  "P24-Desinscription.dc.html": {
+   "x": 9950,
+   "y": 0,
+   "w": 1440,
+   "h": 1075,
+   "title": "Désinscription des e-mails, non connecté",
+   "page": "public-7",
+   "expand": "fill"
+  },
+  "P24-Desinscription-mobile.dc.html": {
+   "x": 11470,
+   "y": 0,
+   "w": 390,
+   "h": 1341,
+   "title": "Désinscription des e-mails, non connecté · 390",
+   "page": "public-7",
+   "expand": "fill"
+  },
+  "P25-Introuvable.dc.html": {
+   "x": 11940,
+   "y": 0,
+   "w": 1440,
+   "h": 948,
+   "title": "Page introuvable (404)",
+   "page": "public-7",
+   "expand": "fill"
+  },
+  "P25-Introuvable-mobile.dc.html": {
+   "x": 13460,
+   "y": 0,
+   "w": 390,
+   "h": 1265,
+   "title": "Page introuvable (404) · 390",
+   "page": "public-7",
+   "expand": "fill"
+  },
+  "C01-Accueil-membre.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 4369,
+   "title": "Accueil, membre avec suggestions",
+   "page": "connecte-1",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "C01-Accueil-membre-mobile.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 7285,
+   "title": "Accueil, membre avec suggestions · 390",
+   "page": "connecte-1",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "C12-Coups-de-coeur.dc.html": {
+   "x": 1990,
+   "y": 0,
+   "w": 1440,
+   "h": 2120,
+   "title": "Trouver mon prochain livre, membre",
+   "page": "connecte-1",
+   "expand": "fill"
+  },
+  "C12-Coups-de-coeur-mobile.dc.html": {
+   "x": 3510,
+   "y": 0,
+   "w": 390,
+   "h": 3632,
+   "title": "Trouver mon prochain livre, membre · 390",
+   "page": "connecte-1",
+   "expand": "fill"
+  },
+  "C13-Ajouter-coup-de-coeur.dc.html": {
+   "x": 3980,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Ajouter un coup de cœur",
+   "page": "connecte-1"
+  },
+  "C13-Ajouter-coup-de-coeur-mobile.dc.html": {
+   "x": 5500,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Ajouter un coup de cœur · 390",
+   "page": "connecte-1"
+  },
+  "C02-Livres-recherches.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1428,
+   "title": "Livres recherchés",
+   "page": "connecte-2",
+   "expand": "fill"
+  },
+  "C02-Livres-recherches-mobile.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 2149,
+   "title": "Livres recherchés · 390",
+   "page": "connecte-2",
+   "expand": "fill"
+  },
+  "C03-Livres-recherches-vide.dc.html": {
+   "x": 1990,
+   "y": 0,
+   "w": 1440,
+   "h": 1207,
+   "title": "Livres recherchés, liste vide",
+   "page": "connecte-2",
+   "expand": "fill"
+  },
+  "C03-Livres-recherches-vide-mobile.dc.html": {
+   "x": 3510,
+   "y": 0,
+   "w": 390,
+   "h": 1595,
+   "title": "Livres recherchés, liste vide · 390",
+   "page": "connecte-2",
+   "expand": "fill"
+  },
+  "C04-Ma-selection.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1964,
+   "title": "Ma sélection",
+   "page": "connecte-3",
+   "expand": "fill"
+  },
+  "C04-Ma-selection-mobile.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 2929,
+   "title": "Ma sélection · 390",
+   "page": "connecte-3",
+   "expand": "fill"
+  },
+  "C05-Ma-selection-vide.dc.html": {
+   "x": 1990,
+   "y": 0,
+   "w": 1440,
+   "h": 1209,
+   "title": "Ma sélection, vide",
+   "page": "connecte-3",
+   "expand": "fill"
+  },
+  "C05-Ma-selection-vide-mobile.dc.html": {
+   "x": 3510,
+   "y": 0,
+   "w": 390,
+   "h": 1543,
+   "title": "Ma sélection, vide · 390",
+   "page": "connecte-3",
+   "expand": "fill"
+  },
+  "C06-Signaler-introuvable.dc.html": {
+   "x": 3980,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Ma sélection, signaler un livre introuvable",
+   "page": "connecte-3"
+  },
+  "C06-Signaler-introuvable-mobile.dc.html": {
+   "x": 5500,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Ma sélection, signaler un livre introuvable · 390",
+   "page": "connecte-3"
+  },
+  "C07-Mes-achats.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1872,
+   "title": "Mes achats",
+   "page": "connecte-4",
+   "expand": "fill"
+  },
+  "C07-Mes-achats-mobile.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 2303,
+   "title": "Mes achats · 390",
+   "page": "connecte-4",
+   "expand": "fill"
+  },
+  "C08-Mes-achats-vide.dc.html": {
+   "x": 1990,
+   "y": 0,
+   "w": 1440,
+   "h": 994,
+   "title": "Mes achats, vide",
+   "page": "connecte-4",
+   "expand": "fill"
+  },
+  "C08-Mes-achats-vide-mobile.dc.html": {
+   "x": 3510,
+   "y": 0,
+   "w": 390,
+   "h": 1272,
+   "title": "Mes achats, vide · 390",
+   "page": "connecte-4",
+   "expand": "fill"
+  },
+  "C09-Ma-carte.dc.html": {
+   "x": 3980,
+   "y": 0,
+   "w": 1440,
+   "h": 1419,
+   "title": "Ma carte",
+   "page": "connecte-4",
+   "expand": "fill"
+  },
+  "C09-Ma-carte-mobile.dc.html": {
+   "x": 5500,
+   "y": 0,
+   "w": 390,
+   "h": 1906,
+   "title": "Ma carte · 390",
+   "page": "connecte-4",
+   "expand": "fill"
+  },
+  "C10-Compte-et-donnees.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1845,
+   "title": "Compte et données",
+   "page": "connecte-5",
+   "expand": "fill"
+  },
+  "C10-Compte-et-donnees-mobile.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 2832,
+   "title": "Compte et données · 390",
+   "page": "connecte-5",
+   "expand": "fill"
+  },
+  "C11-Ma-contribution.dc.html": {
+   "x": 1990,
+   "y": 0,
+   "w": 1440,
+   "h": 2646,
+   "title": "Ma contribution (bénévole)",
+   "page": "connecte-5",
+   "expand": "fill"
+  },
+  "C11-Ma-contribution-mobile.dc.html": {
+   "x": 3510,
+   "y": 0,
+   "w": 390,
+   "h": 4182,
+   "title": "Ma contribution (bénévole) · 390",
+   "page": "connecte-5",
+   "expand": "fill"
+  },
+  "A01-Tableau-de-bord.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1570,
+   "title": "Tableau de bord",
+   "page": "admin-1",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "A01-Tableau-de-bord-mobile.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 3152,
+   "title": "Tableau de bord · 390",
+   "page": "admin-1",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "A35-Connexion-admin.dc.html": {
+   "x": 1990,
+   "y": 0,
+   "w": 1440,
+   "h": 986,
+   "title": "Administration, non connecté",
+   "page": "admin-1",
+   "expand": "fill"
+  },
+  "A35-Connexion-admin-mobile.dc.html": {
+   "x": 3510,
+   "y": 0,
+   "w": 390,
+   "h": 945,
+   "title": "Administration, non connecté · 390",
+   "page": "admin-1",
+   "expand": "fill"
+  },
+  "A34-Acces-refuse.dc.html": {
+   "x": 3980,
+   "y": 0,
+   "w": 1440,
+   "h": 986,
+   "title": "Administration, espace réservé",
+   "page": "admin-1",
+   "expand": "fill"
+  },
+  "A34-Acces-refuse-mobile.dc.html": {
+   "x": 5500,
+   "y": 0,
+   "w": 390,
+   "h": 945,
+   "title": "Administration, espace réservé · 390",
+   "page": "admin-1",
+   "expand": "fill"
+  },
+  "A33-Alertes.dc.html": {
+   "x": 5970,
+   "y": 0,
+   "w": 1440,
+   "h": 1184,
+   "title": "Alertes (page hors menu)",
+   "page": "admin-1",
+   "expand": "fill"
+  },
+  "A33-Alertes-mobile.dc.html": {
+   "x": 7490,
+   "y": 0,
+   "w": 390,
+   "h": 945,
+   "title": "Alertes (page hors menu) · 390",
+   "page": "admin-1",
+   "expand": "fill"
+  },
+  "A02-Sessions.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1184,
+   "title": "Sessions de scan",
+   "page": "admin-2",
+   "expand": "fill"
+  },
+  "A02-Sessions-mobile.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 2199,
+   "title": "Sessions de scan · 390",
+   "page": "admin-2",
+   "expand": "fill"
+  },
+  "A03-Corriger-session.dc.html": {
+   "x": 1990,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Corriger une session",
+   "page": "admin-2"
+  },
+  "A03-Corriger-session-mobile.dc.html": {
+   "x": 3510,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Corriger une session · 390",
+   "page": "admin-2"
+  },
+  "A04-Desengorgement.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1184,
+   "title": "Désengorgement",
+   "page": "admin-3",
+   "expand": "fill"
+  },
+  "A04-Desengorgement-mobile.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 1711,
+   "title": "Désengorgement · 390",
+   "page": "admin-3",
+   "expand": "fill"
+  },
+  "A05-Introuvables.dc.html": {
+   "x": 1990,
+   "y": 0,
+   "w": 1440,
+   "h": 1241,
+   "title": "Livres introuvables, à vérifier",
+   "page": "admin-3",
+   "expand": "fill"
+  },
+  "A05-Introuvables-mobile.dc.html": {
+   "x": 3510,
+   "y": 0,
+   "w": 390,
+   "h": 2084,
+   "title": "Livres introuvables, à vérifier · 390",
+   "page": "admin-3",
+   "expand": "fill"
+  },
+  "A06-Introuvables-traites.dc.html": {
+   "x": 3980,
+   "y": 0,
+   "w": 1440,
+   "h": 1184,
+   "title": "Livres introuvables, traités",
+   "page": "admin-3",
+   "expand": "fill"
+  },
+  "A06-Introuvables-traites-mobile.dc.html": {
+   "x": 5500,
+   "y": 0,
+   "w": 390,
+   "h": 1132,
+   "title": "Livres introuvables, traités · 390",
+   "page": "admin-3",
+   "expand": "fill"
+  },
+  "A07-Introuvables-retrait.dc.html": {
+   "x": 5970,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Livres introuvables, retirer un exemplaire",
+   "page": "admin-3"
+  },
+  "A07-Introuvables-retrait-mobile.dc.html": {
+   "x": 7490,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Livres introuvables, retirer un exemplaire · 390",
+   "page": "admin-3"
+  },
+  "A08-Demandes-trouvees.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1184,
+   "title": "Demandes manuelles, à remettre",
+   "page": "admin-4",
+   "expand": "fill"
+  },
+  "A08-Demandes-trouvees-mobile.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 1531,
+   "title": "Demandes manuelles, à remettre · 390",
+   "page": "admin-4",
+   "expand": "fill"
+  },
+  "A09-Demandes-en-cours.dc.html": {
+   "x": 1990,
+   "y": 0,
+   "w": 1440,
+   "h": 1184,
+   "title": "Demandes manuelles, en recherche",
+   "page": "admin-4",
+   "expand": "fill"
+  },
+  "A09-Demandes-en-cours-mobile.dc.html": {
+   "x": 3510,
+   "y": 0,
+   "w": 390,
+   "h": 1664,
+   "title": "Demandes manuelles, en recherche · 390",
+   "page": "admin-4",
+   "expand": "fill"
+  },
+  "A10-Demandes-closes.dc.html": {
+   "x": 3980,
+   "y": 0,
+   "w": 1440,
+   "h": 1184,
+   "title": "Demandes manuelles, closes",
+   "page": "admin-4",
+   "expand": "fill"
+  },
+  "A10-Demandes-closes-mobile.dc.html": {
+   "x": 5500,
+   "y": 0,
+   "w": 390,
+   "h": 1154,
+   "title": "Demandes manuelles, closes · 390",
+   "page": "admin-4",
+   "expand": "fill"
+  },
+  "A11-Demandes-personnes.dc.html": {
+   "x": 5970,
+   "y": 0,
+   "w": 1440,
+   "h": 1184,
+   "title": "Demandes manuelles, personnes",
+   "page": "admin-4",
+   "expand": "fill"
+  },
+  "A11-Demandes-personnes-mobile.dc.html": {
+   "x": 7490,
+   "y": 0,
+   "w": 390,
+   "h": 1405,
+   "title": "Demandes manuelles, personnes · 390",
+   "page": "admin-4",
+   "expand": "fill"
+  },
+  "A12-Demandes-fiche-personne.dc.html": {
+   "x": 7960,
+   "y": 0,
+   "w": 1440,
+   "h": 1303,
+   "title": "Demandes manuelles, fiche d’une personne",
+   "page": "admin-4",
+   "expand": "fill"
+  },
+  "A12-Demandes-fiche-personne-mobile.dc.html": {
+   "x": 9480,
+   "y": 0,
+   "w": 390,
+   "h": 1812,
+   "title": "Demandes manuelles, fiche d’une personne · 390",
+   "page": "admin-4",
+   "expand": "fill"
+  },
+  "A13-Catalogue.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2297,
+   "title": "Catalogue",
+   "page": "admin-5",
+   "expand": "fill"
+  },
+  "A13-Catalogue-mobile.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 4080,
+   "title": "Catalogue · 390",
+   "page": "admin-5",
+   "expand": "fill"
+  },
+  "A14-Fiche-livre.dc.html": {
+   "x": 1990,
+   "y": 0,
+   "w": 1440,
+   "h": 2170,
+   "title": "Fiche livre en édition",
+   "page": "admin-5",
+   "expand": "fill"
+  },
+  "A14-Fiche-livre-mobile.dc.html": {
+   "x": 3510,
+   "y": 0,
+   "w": 390,
+   "h": 5010,
+   "title": "Fiche livre en édition · 390",
+   "page": "admin-5",
+   "expand": "fill"
+  },
+  "A15-Analyse-ISBN.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1184,
+   "title": "Analyse des ISBNs",
+   "page": "admin-6",
+   "expand": "fill"
+  },
+  "A15-Analyse-ISBN-mobile.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 1456,
+   "title": "Analyse des ISBNs · 390",
+   "page": "admin-6",
+   "expand": "fill"
+  },
+  "A16-ISBN-non-trouves.dc.html": {
+   "x": 1990,
+   "y": 0,
+   "w": 1440,
+   "h": 1184,
+   "title": "ISBN non trouvés",
+   "page": "admin-6",
+   "expand": "fill"
+  },
+  "A16-ISBN-non-trouves-mobile.dc.html": {
+   "x": 3510,
+   "y": 0,
+   "w": 390,
+   "h": 1658,
+   "title": "ISBN non trouvés · 390",
+   "page": "admin-6",
+   "expand": "fill"
+  },
+  "A17-ISBN-import.dc.html": {
+   "x": 3980,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "ISBN non trouvés, importer un CSV",
+   "page": "admin-6"
+  },
+  "A17-ISBN-import-mobile.dc.html": {
+   "x": 5500,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "ISBN non trouvés, importer un CSV · 390",
+   "page": "admin-6"
+  },
+  "A18-Hors-ISBNdb.dc.html": {
+   "x": 5970,
+   "y": 0,
+   "w": 1440,
+   "h": 1184,
+   "title": "Livres hors ISBNdb",
+   "page": "admin-6",
+   "expand": "fill"
+  },
+  "A18-Hors-ISBNdb-mobile.dc.html": {
+   "x": 7490,
+   "y": 0,
+   "w": 390,
+   "h": 1709,
+   "title": "Livres hors ISBNdb · 390",
+   "page": "admin-6",
+   "expand": "fill"
+  },
+  "A19-Livres-rares.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1427,
+   "title": "Livres rares",
+   "page": "admin-7",
+   "expand": "fill"
+  },
+  "A19-Livres-rares-mobile.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 2897,
+   "title": "Livres rares · 390",
+   "page": "admin-7",
+   "expand": "fill"
+  },
+  "A20-Livre-rare-edition.dc.html": {
+   "x": 1990,
+   "y": 0,
+   "w": 1440,
+   "h": 1758,
+   "title": "Fiche rare en édition",
+   "page": "admin-7",
+   "expand": "fill"
+  },
+  "A20-Livre-rare-edition-mobile.dc.html": {
+   "x": 3510,
+   "y": 0,
+   "w": 390,
+   "h": 3657,
+   "title": "Fiche rare en édition · 390",
+   "page": "admin-7",
+   "expand": "fill"
+  },
+  "A21-Sans-ISBN.dc.html": {
+   "x": 3980,
+   "y": 0,
+   "w": 1440,
+   "h": 1234,
+   "title": "Livres sans ISBN",
+   "page": "admin-7",
+   "expand": "fill"
+  },
+  "A21-Sans-ISBN-mobile.dc.html": {
+   "x": 5500,
+   "y": 0,
+   "w": 390,
+   "h": 1733,
+   "title": "Livres sans ISBN · 390",
+   "page": "admin-7",
+   "expand": "fill"
+  },
+  "A22-Sans-ISBN-ajout.dc.html": {
+   "x": 5970,
+   "y": 0,
+   "w": 1440,
+   "h": 2614,
+   "title": "Livres sans ISBN, ajouter un livre",
+   "page": "admin-7",
+   "expand": "fill"
+  },
+  "A22-Sans-ISBN-ajout-mobile.dc.html": {
+   "x": 7490,
+   "y": 0,
+   "w": 390,
+   "h": 3590,
+   "title": "Livres sans ISBN, ajouter un livre · 390",
+   "page": "admin-7",
+   "expand": "fill"
+  },
+  "A23-Stats-bourse.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1529,
+   "title": "Statistiques par bourse",
+   "page": "admin-8",
+   "expand": "fill"
+  },
+  "A23-Stats-bourse-mobile.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 2840,
+   "title": "Statistiques par bourse · 390",
+   "page": "admin-8",
+   "expand": "fill"
+  },
+  "A24-Stats-evolution.dc.html": {
+   "x": 1990,
+   "y": 0,
+   "w": 1440,
+   "h": 1436,
+   "title": "Statistiques, évolution",
+   "page": "admin-8",
+   "expand": "fill"
+  },
+  "A24-Stats-evolution-mobile.dc.html": {
+   "x": 3510,
+   "y": 0,
+   "w": 390,
+   "h": 2356,
+   "title": "Statistiques, évolution · 390",
+   "page": "admin-8",
+   "expand": "fill"
+  },
+  "A25-Stats-livres.dc.html": {
+   "x": 3980,
+   "y": 0,
+   "w": 1440,
+   "h": 1184,
+   "title": "Statistiques, les livres",
+   "page": "admin-8",
+   "expand": "fill"
+  },
+  "A25-Stats-livres-mobile.dc.html": {
+   "x": 5500,
+   "y": 0,
+   "w": 390,
+   "h": 1865,
+   "title": "Statistiques, les livres · 390",
+   "page": "admin-8",
+   "expand": "fill"
+  },
+  "A26-Stats-benevoles.dc.html": {
+   "x": 5970,
+   "y": 0,
+   "w": 1440,
+   "h": 2107,
+   "title": "Statistiques des bénévoles",
+   "page": "admin-8",
+   "expand": "fill"
+  },
+  "A26-Stats-benevoles-mobile.dc.html": {
+   "x": 7490,
+   "y": 0,
+   "w": 390,
+   "h": 3675,
+   "title": "Statistiques des bénévoles · 390",
+   "page": "admin-8",
+   "expand": "fill"
+  },
+  "A27-Comptes.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1362,
+   "title": "Comptes et rôles, bénévoles",
+   "page": "admin-9",
+   "expand": "fill"
+  },
+  "A27-Comptes-mobile.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 2891,
+   "title": "Comptes et rôles, bénévoles · 390",
+   "page": "admin-9",
+   "expand": "fill"
+  },
+  "A28-Creer-compte.dc.html": {
+   "x": 1990,
+   "y": 0,
+   "w": 1440,
+   "h": 1711,
+   "title": "Comptes et rôles, créer un compte",
+   "page": "admin-9",
+   "expand": "fill"
+  },
+  "A28-Creer-compte-mobile.dc.html": {
+   "x": 3510,
+   "y": 0,
+   "w": 390,
+   "h": 3557,
+   "title": "Comptes et rôles, créer un compte · 390",
+   "page": "admin-9",
+   "expand": "fill"
+  },
+  "A29-Membres.dc.html": {
+   "x": 3980,
+   "y": 0,
+   "w": 1440,
+   "h": 1184,
+   "title": "Comptes et rôles, membres du site",
+   "page": "admin-9",
+   "expand": "fill"
+  },
+  "A29-Membres-mobile.dc.html": {
+   "x": 5500,
+   "y": 0,
+   "w": 390,
+   "h": 1930,
+   "title": "Comptes et rôles, membres du site · 390",
+   "page": "admin-9",
+   "expand": "fill"
+  },
+  "A30-Fiche-membre.dc.html": {
+   "x": 5970,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Fiche d’un membre",
+   "page": "admin-9"
+  },
+  "A30-Fiche-membre-mobile.dc.html": {
+   "x": 7490,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Fiche d’un membre · 390",
+   "page": "admin-9"
+  },
+  "A31-Email-avant-bourse.dc.html": {
+   "x": 7960,
+   "y": 0,
+   "w": 1440,
+   "h": 1721,
+   "title": "E-mail avant la bourse",
+   "page": "admin-9",
+   "expand": "fill"
+  },
+  "A31-Email-avant-bourse-mobile.dc.html": {
+   "x": 9480,
+   "y": 0,
+   "w": 390,
+   "h": 2397,
+   "title": "E-mail avant la bourse · 390",
+   "page": "admin-9",
+   "expand": "fill"
+  },
+  "A32-Parametres.dc.html": {
+   "x": 9950,
+   "y": 0,
+   "w": 1440,
+   "h": 1356,
+   "title": "Paramètres",
+   "page": "admin-9",
+   "expand": "fill"
+  },
+  "A32-Parametres-mobile.dc.html": {
+   "x": 11470,
+   "y": 0,
+   "w": 390,
+   "h": 2531,
+   "title": "Paramètres · 390",
+   "page": "admin-9",
+   "expand": "fill"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Main-mobile.dc.html",
+  "P02-Accueil-genres.dc.html",
+  "P02-Accueil-genres-mobile.dc.html",
+  "P26-Bandeau-cookies.dc.html",
+  "P26-Bandeau-cookies-mobile.dc.html",
+  "P27-Menu-mobile.dc.html",
+  "P04-Recherche.dc.html",
+  "P04-Recherche-mobile.dc.html",
+  "P05-Recherche-liste.dc.html",
+  "P05-Recherche-liste-mobile.dc.html",
+  "P06-Recherche-vide.dc.html",
+  "P06-Recherche-vide-mobile.dc.html",
+  "P07-Recherche-genres.dc.html",
+  "P07-Recherche-genres-mobile.dc.html",
+  "P11-Fiche-disponible.dc.html",
+  "P11-Fiche-disponible-mobile.dc.html",
+  "P12-Fiche-annonce.dc.html",
+  "P12-Fiche-annonce-mobile.dc.html",
+  "P13-Fiche-epuise.dc.html",
+  "P13-Fiche-epuise-mobile.dc.html",
+  "P14-Fiche-sans-ISBN.dc.html",
+  "P14-Fiche-sans-ISBN-mobile.dc.html",
+  "P15-Oeuvre.dc.html",
+  "P15-Oeuvre-mobile.dc.html",
+  "P08-Livres-rares.dc.html",
+  "P08-Livres-rares-mobile.dc.html",
+  "P09-Livres-rares-vide.dc.html",
+  "P09-Livres-rares-vide-mobile.dc.html",
+  "P10-Livre-rare.dc.html",
+  "P10-Livre-rare-mobile.dc.html",
+  "P03-Prochaines-dates.dc.html",
+  "P03-Prochaines-dates-mobile.dc.html",
+  "P16-Coups-de-coeur-vide.dc.html",
+  "P16-Coups-de-coeur-vide-mobile.dc.html",
+  "P17-Coups-de-coeur-visiteur.dc.html",
+  "P17-Coups-de-coeur-visiteur-mobile.dc.html",
+  "P18-Connexion.dc.html",
+  "P18-Connexion-mobile.dc.html",
+  "P19-Mentions-legales.dc.html",
+  "P19-Mentions-legales-mobile.dc.html",
+  "P20-Confidentialite.dc.html",
+  "P20-Confidentialite-mobile.dc.html",
+  "P21-Donnees-personnelles.dc.html",
+  "P21-Donnees-personnelles-mobile.dc.html",
+  "P22-Cookies.dc.html",
+  "P22-Cookies-mobile.dc.html",
+  "P23-Accessibilite.dc.html",
+  "P23-Accessibilite-mobile.dc.html",
+  "P24-Desinscription.dc.html",
+  "P24-Desinscription-mobile.dc.html",
+  "P25-Introuvable.dc.html",
+  "P25-Introuvable-mobile.dc.html",
+  "C01-Accueil-membre.dc.html",
+  "C01-Accueil-membre-mobile.dc.html",
+  "C12-Coups-de-coeur.dc.html",
+  "C12-Coups-de-coeur-mobile.dc.html",
+  "C13-Ajouter-coup-de-coeur.dc.html",
+  "C13-Ajouter-coup-de-coeur-mobile.dc.html",
+  "C02-Livres-recherches.dc.html",
+  "C02-Livres-recherches-mobile.dc.html",
+  "C03-Livres-recherches-vide.dc.html",
+  "C03-Livres-recherches-vide-mobile.dc.html",
+  "C04-Ma-selection.dc.html",
+  "C04-Ma-selection-mobile.dc.html",
+  "C05-Ma-selection-vide.dc.html",
+  "C05-Ma-selection-vide-mobile.dc.html",
+  "C06-Signaler-introuvable.dc.html",
+  "C06-Signaler-introuvable-mobile.dc.html",
+  "C07-Mes-achats.dc.html",
+  "C07-Mes-achats-mobile.dc.html",
+  "C08-Mes-achats-vide.dc.html",
+  "C08-Mes-achats-vide-mobile.dc.html",
+  "C09-Ma-carte.dc.html",
+  "C09-Ma-carte-mobile.dc.html",
+  "C10-Compte-et-donnees.dc.html",
+  "C10-Compte-et-donnees-mobile.dc.html",
+  "C11-Ma-contribution.dc.html",
+  "C11-Ma-contribution-mobile.dc.html",
+  "A01-Tableau-de-bord.dc.html",
+  "A01-Tableau-de-bord-mobile.dc.html",
+  "A35-Connexion-admin.dc.html",
+  "A35-Connexion-admin-mobile.dc.html",
+  "A34-Acces-refuse.dc.html",
+  "A34-Acces-refuse-mobile.dc.html",
+  "A33-Alertes.dc.html",
+  "A33-Alertes-mobile.dc.html",
+  "A02-Sessions.dc.html",
+  "A02-Sessions-mobile.dc.html",
+  "A03-Corriger-session.dc.html",
+  "A03-Corriger-session-mobile.dc.html",
+  "A04-Desengorgement.dc.html",
+  "A04-Desengorgement-mobile.dc.html",
+  "A05-Introuvables.dc.html",
+  "A05-Introuvables-mobile.dc.html",
+  "A06-Introuvables-traites.dc.html",
+  "A06-Introuvables-traites-mobile.dc.html",
+  "A07-Introuvables-retrait.dc.html",
+  "A07-Introuvables-retrait-mobile.dc.html",
+  "A08-Demandes-trouvees.dc.html",
+  "A08-Demandes-trouvees-mobile.dc.html",
+  "A09-Demandes-en-cours.dc.html",
+  "A09-Demandes-en-cours-mobile.dc.html",
+  "A10-Demandes-closes.dc.html",
+  "A10-Demandes-closes-mobile.dc.html",
+  "A11-Demandes-personnes.dc.html",
+  "A11-Demandes-personnes-mobile.dc.html",
+  "A12-Demandes-fiche-personne.dc.html",
+  "A12-Demandes-fiche-personne-mobile.dc.html",
+  "A13-Catalogue.dc.html",
+  "A13-Catalogue-mobile.dc.html",
+  "A14-Fiche-livre.dc.html",
+  "A14-Fiche-livre-mobile.dc.html",
+  "A15-Analyse-ISBN.dc.html",
+  "A15-Analyse-ISBN-mobile.dc.html",
+  "A16-ISBN-non-trouves.dc.html",
+  "A16-ISBN-non-trouves-mobile.dc.html",
+  "A17-ISBN-import.dc.html",
+  "A17-ISBN-import-mobile.dc.html",
+  "A18-Hors-ISBNdb.dc.html",
+  "A18-Hors-ISBNdb-mobile.dc.html",
+  "A19-Livres-rares.dc.html",
+  "A19-Livres-rares-mobile.dc.html",
+  "A20-Livre-rare-edition.dc.html",
+  "A20-Livre-rare-edition-mobile.dc.html",
+  "A21-Sans-ISBN.dc.html",
+  "A21-Sans-ISBN-mobile.dc.html",
+  "A22-Sans-ISBN-ajout.dc.html",
+  "A22-Sans-ISBN-ajout-mobile.dc.html",
+  "A23-Stats-bourse.dc.html",
+  "A23-Stats-bourse-mobile.dc.html",
+  "A24-Stats-evolution.dc.html",
+  "A24-Stats-evolution-mobile.dc.html",
+  "A25-Stats-livres.dc.html",
+  "A25-Stats-livres-mobile.dc.html",
+  "A26-Stats-benevoles.dc.html",
+  "A26-Stats-benevoles-mobile.dc.html",
+  "A27-Comptes.dc.html",
+  "A27-Comptes-mobile.dc.html",
+  "A28-Creer-compte.dc.html",
+  "A28-Creer-compte-mobile.dc.html",
+  "A29-Membres.dc.html",
+  "A29-Membres-mobile.dc.html",
+  "A30-Fiche-membre.dc.html",
+  "A30-Fiche-membre-mobile.dc.html",
+  "A31-Email-avant-bourse.dc.html",
+  "A31-Email-avant-bourse-mobile.dc.html",
+  "A32-Parametres.dc.html",
+  "A32-Parametres-mobile.dc.html"
+ ],
+ "notes": {
+  "info-public": {
+   "x": -560,
+   "y": 0,
+   "w": 440,
+   "text": "Référence : site déployé le 28/12/2026. Titres et auteurs réels. Couvertures, résumés et livres rares sont des exemples. La planche « · 390 » reprend la planche ordinateur : une seule à modifier.",
+   "page": "public-1",
+   "fill": "blue"
+  },
+  "info-connecte": {
+   "x": -560,
+   "y": 0,
+   "w": 440,
+   "text": "Référence : site déployé le 28/12/2026. Personnes, achats et chiffres sont des exemples.",
+   "page": "connecte-1",
+   "fill": "blue"
+  },
+  "info-admin": {
+   "x": -560,
+   "y": 0,
+   "w": 440,
+   "text": "Référence : site déployé le 28/12/2026. Personnes, coordonnées et chiffres sont des exemples.",
+   "page": "admin-1",
+   "fill": "blue"
+  }
+ },
+ "designSystems": []
+}

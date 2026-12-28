@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Recherche, choix des genres (mobile)</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="base.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div class="ecran ecran-fixe">
+<div class="racine">
+<data data-el="app-root" data-h="root"><data data-el="app-catalog-navigation" data-c="root" data-h="catalog-navigation" data-zone="app-catalog-navigation"><header data-c="catalog-navigation" class="catalog-header" data-zone="catalog-header"><div data-c="catalog-navigation" class="desktop-header"><div data-c="catalog-navigation" class="header-inner"><a data-c="catalog-navigation" aria-label="Vole Papillon d'Amour, accueil du catalogue" class="brand" href="Main.dc.html"><img data-c="catalog-navigation" src="images/papillon_without_back.png" alt="Vole Papillon d'Amour" width="42" height="42" class="brand-logo"/><span data-c="catalog-navigation" class="brand-copy"><span data-c="catalog-navigation" class="brand-name">Vole Papillon d'Amour</span><span data-c="catalog-navigation" class="brand-subtitle">Bourse aux livres · catalogue</span></span></a><nav data-c="catalog-navigation" aria-label="Navigation principale" class="main-navigation" data-zone="main-navigation"><a data-c="catalog-navigation" class="nav-link" href="Main.dc.html"> Accueil </a><a data-c="catalog-navigation" class="nav-link active" href="P04-Recherche.dc.html" aria-current="page"> Rechercher </a><a data-c="catalog-navigation" class="nav-link" href="P17-Coups-de-coeur-visiteur.dc.html"> Trouver mon prochain livre </a><a data-c="catalog-navigation" class="nav-link" href="P08-Livres-rares.dc.html"> Livres rares </a><a data-c="catalog-navigation" class="nav-link" href="P03-Prochaines-dates.dc.html"> Les prochaines dates </a><a data-c="catalog-navigation" href="https://volepapillondamour.fr" target="_blank" rel="noopener noreferrer" class="association-link"> Le site de l’association <span data-c="catalog-navigation" aria-hidden="true">↗</span></a></nav>
+<div data-c="catalog-navigation" class="account-menu"><a data-c="catalog-navigation" aria-haspopup="true" title="Votre espace personnel" class="account-teaser signed-out" aria-expanded="false" href="P18-Connexion.dc.html"><svg data-c="catalog-navigation" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" class="account-icon"><circle data-c="catalog-navigation" cx="12" cy="7.5" r="3.25" fill="none" stroke="currentColor" stroke-width="1.7"></circle><path data-c="catalog-navigation" d="M4.75 20c.72-3.1 3.1-5.1 7.25-5.1s6.53 2 7.25 5.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></svg><span data-c="catalog-navigation">Mon compte</span></a></div>
+</div>
+</div>
+<div data-c="catalog-navigation" class="mobile-header"><div data-c="catalog-navigation" class="mobile-header-row"><a data-c="catalog-navigation" aria-label="Retour à l'accueil du catalogue" class="brand" href="Main.dc.html"><img data-c="catalog-navigation" src="images/papillon_without_back.png" alt="" width="34" height="34" class="brand-logo"/><span data-c="catalog-navigation" class="brand-copy"><span data-c="catalog-navigation" class="brand-name">Vole Papillon d'Amour</span><span data-c="catalog-navigation" class="brand-subtitle">Bourse aux livres · catalogue</span></span></a><span data-c="catalog-navigation" class="mobile-actions"><a data-c="catalog-navigation" href="https://volepapillondamour.fr/association/comment-aider" target="_blank" rel="noopener noreferrer" class="mobile-help">Nous aider</a><button data-c="catalog-navigation" type="button" class="menu-toggle" aria-expanded="false" aria-label="Ouvrir le menu"><span data-c="catalog-navigation"></span><span data-c="catalog-navigation"></span><span data-c="catalog-navigation"></span></button></span></div>
+<div data-c="catalog-navigation" class="mobile-crumb"><span data-c="catalog-navigation" aria-hidden="true"></span>Catalogue</div>
+</div>
+</header>
+</data>
+<main data-c="root" data-zone="main"><data data-el="router-outlet" data-c="root"></data>
+<data data-el="app-catalog-search-page" data-h="catalog-search-page"><section data-c="catalog-search-page" aria-label="Recherche dans le catalogue" class="search-toolbar search-toolbar--desktop" data-zone="search-toolbar"><div data-c="catalog-search-page" class="page-width"><form data-c="catalog-search-page" novalidate="" class="search-form"><span data-c="catalog-search-page" aria-hidden="true" class="search-icon"></span><label data-c="catalog-search-page" class="visually-hidden" for="catalog-search-desktop">Votre recherche</label><input data-c="catalog-search-page" name="query" placeholder="Titre, auteur ou ISBN" autocomplete="off" id="catalog-search-desktop" value=""/><button data-c="catalog-search-page" type="submit" class="search-submit"> Rechercher </button></form>
+</div>
+</section>
+<section data-c="catalog-search-page" class="results-section" data-zone="results-section"><div data-c="catalog-search-page" class="page-width"><div data-c="catalog-search-page" class="results-toolbar"><h1 data-c="catalog-search-page">Tous les livres du catalogue</h1>
+<div data-c="catalog-search-page" class="results-toolbar-actions"><div data-c="catalog-search-page" role="group" aria-label="Affichage des livres" class="view-switch"><button data-c="catalog-search-page" type="button" data-view="list" class="view-option" aria-pressed="false"><svg data-c="catalog-search-page" viewBox="0 0 16 16" aria-hidden="true"><path data-c="catalog-search-page" d="M5.5 3.5h8M5.5 8h8m-8 4.5h8M2.5 3.5h.01M2.5 8h.01m-.01 4.5h.01"></path></svg><span data-c="catalog-search-page">Liste</span></button><button data-c="catalog-search-page" type="button" data-view="grid" class="view-option view-option--active" aria-pressed="true"><svg data-c="catalog-search-page" viewBox="0 0 16 16" aria-hidden="true"><rect data-c="catalog-search-page" x="2" y="2" width="5" height="5" rx=".7"></rect><rect data-c="catalog-search-page" x="9" y="2" width="5" height="5" rx=".7"></rect><rect data-c="catalog-search-page" x="2" y="9" width="5" height="5" rx=".7"></rect><rect data-c="catalog-search-page" x="9" y="9" width="5" height="5" rx=".7"></rect></svg><span data-c="catalog-search-page">Grille</span></button></div>
+<div data-c="catalog-search-page" class="grid-columns-control"><span data-c="catalog-search-page" class="grid-columns-label">Cartes par rangée</span><div data-c="catalog-search-page" role="group" aria-label="Nombre de cartes par rangée" class="view-switch grid-columns-switch"><button data-c="catalog-search-page" type="button" class="view-option grid-columns-option" aria-label="3 cartes par rangée" aria-pressed="false" data-columns="3"> 3 </button><button data-c="catalog-search-page" type="button" class="view-option grid-columns-option view-option--active" aria-label="4 cartes par rangée" aria-pressed="true" data-columns="4"> 4 </button><button data-c="catalog-search-page" type="button" class="view-option grid-columns-option" aria-label="5 cartes par rangée" aria-pressed="false" data-columns="5"> 5 </button></div>
+</div>
+<div data-c="catalog-search-page" class="sort-control"><span data-c="catalog-search-page">Trier par :</span><span data-c="catalog-search-page" class="sort-select"><button data-c="catalog-search-page" type="button" aria-label="Trier les résultats" aria-haspopup="menu" aria-controls="catalog-sort-menu" class="sort-select-trigger" aria-expanded="false"><span data-c="catalog-search-page">Arrivée récente</span><svg data-c="catalog-search-page" aria-hidden="true" viewBox="0 0 12 8" class="sort-select-chevron"><path data-c="catalog-search-page" d="m1 1 5 5 5-5"></path></svg></button></span></div>
+</div>
+</div>
+<div data-c="catalog-search-page" class="search-layout"><aside data-c="catalog-search-page" aria-label="Filtres du catalogue" class="filters-panel filters-panel--mobile-open" data-zone="filters-panel"><button data-c="catalog-search-page" type="button" aria-controls="catalog-mobile-filters" class="mobile-filter-trigger" aria-expanded="true"><span data-c="catalog-search-page" class="mobile-filter-trigger-main"><svg data-c="catalog-search-page" viewBox="0 0 20 20" aria-hidden="true"><path data-c="catalog-search-page" d="M3 5h14M6 10h8m-5 5h2"></path></svg><span data-c="catalog-search-page">Filtres</span></span><span data-c="catalog-search-page" class="mobile-filter-trigger-summary">Disponible maintenant</span><svg data-c="catalog-search-page" viewBox="0 0 12 8" aria-hidden="true" class="mobile-filter-chevron"><path data-c="catalog-search-page" d="m1 1 5 5 5-5"></path></svg></button><div data-c="catalog-search-page" id="catalog-mobile-filters" class="filters-content"><div data-c="catalog-search-page" class="mobile-filter-heading"><span data-c="catalog-search-page">Affiner la recherche</span><button data-c="catalog-search-page" type="button">Fermer</button></div>
+<p data-c="catalog-search-page" class="filter-kicker">Affiner</p>
+<fieldset data-c="catalog-search-page" class="filter-group filter-group--availability"><legend data-c="catalog-search-page">Disponibilité</legend><label data-c="catalog-search-page" class="filter-option filter-option--availability"><input data-c="catalog-search-page" type="radio" name="availability" value="available" checked="checked"/><span data-c="catalog-search-page" aria-hidden="true" class="filter-control radio-control"></span><span data-c="catalog-search-page" class="availability-option-label availability-option-label--desktop">Disponible maintenant</span><span data-c="catalog-search-page" class="availability-option-label availability-option-label--mobile">Maintenant</span></label><label data-c="catalog-search-page" class="filter-option filter-option--availability"><input data-c="catalog-search-page" type="radio" name="availability" value="next"/><span data-c="catalog-search-page" aria-hidden="true" class="filter-control radio-control"></span><span data-c="catalog-search-page" class="availability-option-label availability-option-label--desktop">À la prochaine bourse</span><span data-c="catalog-search-page" class="availability-option-label availability-option-label--mobile">Prochaine bourse</span></label><label data-c="catalog-search-page" class="filter-option filter-option--availability"><input data-c="catalog-search-page" type="radio" name="availability" value="all"/><span data-c="catalog-search-page" aria-hidden="true" class="filter-control radio-control"></span><span data-c="catalog-search-page" class="availability-option-label availability-option-label--desktop">Toutes les disponibilités</span><span data-c="catalog-search-page" class="availability-option-label availability-option-label--mobile">Toutes</span></label></fieldset>
+<div data-c="catalog-search-page" aria-hidden="true" class="filter-divider"></div>
+<fieldset data-c="catalog-search-page" class="filter-group filter-group--genre"><legend data-c="catalog-search-page">Genre</legend><button data-c="catalog-search-page" type="button" class="mobile-genre-trigger" aria-label="Choisir un genre, sélection actuelle : Tous les genres"><span data-c="catalog-search-page">Tous les genres</span><svg data-c="catalog-search-page" viewBox="0 0 12 8" aria-hidden="true"><path data-c="catalog-search-page" d="m1 1 5 5 5-5"></path></svg></button><div data-c="catalog-search-page" class="genre-filter-options"><label data-c="catalog-search-page" class="filter-option filter-option--checkbox"><input data-c="catalog-search-page" type="radio" name="genre" value="" checked="checked"/><span data-c="catalog-search-page" aria-hidden="true" class="filter-control checkbox-control"></span><span data-c="catalog-search-page">Tous les genres</span></label><div data-c="catalog-search-page" class="genre-filter-row"><label data-c="catalog-search-page" class="filter-option filter-option--checkbox"><input data-c="catalog-search-page" type="radio" name="genre" value="Roman"/><span data-c="catalog-search-page" aria-hidden="true" class="filter-control checkbox-control"></span><span data-c="catalog-search-page">Roman</span></label><button data-c="catalog-search-page" type="button" class="genre-pin-trigger" aria-label="Épingler Roman dans mes genres favoris" aria-pressed="false"><span data-c="catalog-search-page" aria-hidden="true">☆</span></button></div>
+<div data-c="catalog-search-page" class="genre-filter-row"><label data-c="catalog-search-page" class="filter-option filter-option--checkbox"><input data-c="catalog-search-page" type="radio" name="genre" value="Jeunesse"/><span data-c="catalog-search-page" aria-hidden="true" class="filter-control checkbox-control"></span><span data-c="catalog-search-page">Jeunesse</span></label><button data-c="catalog-search-page" type="button" class="genre-pin-trigger" aria-label="Épingler Jeunesse dans mes genres favoris" aria-pressed="false"><span data-c="catalog-search-page" aria-hidden="true">☆</span></button></div>
+<div data-c="catalog-search-page" class="genre-filter-row"><label data-c="catalog-search-page" class="filter-option filter-option--checkbox"><input data-c="catalog-search-page" type="radio" name="genre" value="Bande dessinée"/><span data-c="catalog-search-page" aria-hidden="true" class="filter-control checkbox-control"></span><span data-c="catalog-search-page">Bande dessinée</span></label><button data-c="catalog-search-page" type="button" class="genre-pin-trigger" aria-label="Épingler Bande dessinée dans mes genres favoris" aria-pressed="false"><span data-c="catalog-search-page" aria-hidden="true">☆</span></button></div>
+<div data-c="catalog-search-page" class="genre-filter-row"><label data-c="catalog-search-page" class="filter-option filter-option--checkbox"><input data-c="catalog-search-page" type="radio" name="genre" value="Manga"/><span data-c="catalog-search-page" aria-hidden="true" class="filter-control checkbox-control"></span><span data-c="catalog-search-page">Manga</span></label><button data-c="catalog-search-page" type="button" class="genre-pin-trigger" aria-label="Épingler Manga dans mes genres favoris" aria-pressed="false"><span data-c="catalog-search-page" aria-hidden="true">☆</span></button></div>
+<div data-c="catalog-search-page" class="genre-filter-row"><label data-c="catalog-search-page" class="filter-option filter-option--checkbox"><input data-c="catalog-search-page" type="radio" name="genre" value="Policier"/><span data-c="catalog-search-page" aria-hidden="true" class="filter-control checkbox-control"></span><span data-c="catalog-search-page">Policier</span></label><button data-c="catalog-search-page" type="button" class="genre-pin-trigger" aria-label="Épingler Policier dans mes genres favoris" aria-pressed="false"><span data-c="catalog-search-page" aria-hidden="true">☆</span></button></div>
+<div data-c="catalog-search-page" class="genre-filter-row"><label data-c="catalog-search-page" class="filter-option filter-option--checkbox"><input data-c="catalog-search-page" type="radio" name="genre" value="Thriller"/><span data-c="catalog-search-page" aria-hidden="true" class="filter-control checkbox-control"></span><span data-c="catalog-search-page">Thriller</span></label><button data-c="catalog-search-page" type="button" class="genre-pin-trigger" aria-label="Épingler Thriller dans mes genres favoris" aria-pressed="false"><span data-c="catalog-search-page" aria-hidden="true">☆</span></button></div>
+<div data-c="catalog-search-page" class="genre-filter-row"><label data-c="catalog-search-page" class="filter-option filter-option--checkbox"><input data-c="catalog-search-page" type="radio" name="genre" value="Science-fiction"/><span data-c="catalog-search-page" aria-hidden="true" class="filter-control checkbox-control"></span><span data-c="catalog-search-page">Science-fiction</span></label><button data-c="catalog-search-page" type="button" class="genre-pin-trigger" aria-label="Épingler Science-fiction dans mes genres favoris" aria-pressed="false"><span data-c="catalog-search-page" aria-hidden="true">☆</span></button></div>
+<div data-c="catalog-search-page" class="genre-filter-row"><label data-c="catalog-search-page" class="filter-option filter-option--checkbox"><input data-c="catalog-search-page" type="radio" name="genre" value="Fantasy"/><span data-c="catalog-search-page" aria-hidden="true" class="filter-control checkbox-control"></span><span data-c="catalog-search-page">Fantasy</span></label><button data-c="catalog-search-page" type="button" class="genre-pin-trigger" aria-label="Épingler Fantasy dans mes genres favoris" aria-pressed="false"><span data-c="catalog-search-page" aria-hidden="true">☆</span></button></div>
+<div data-c="catalog-search-page" class="genre-filter-row"><label data-c="catalog-search-page" class="filter-option filter-option--checkbox"><input data-c="catalog-search-page" type="radio" name="genre" value="Romance"/><span data-c="catalog-search-page" aria-hidden="true" class="filter-control checkbox-control"></span><span data-c="catalog-search-page">Romance</span></label><button data-c="catalog-search-page" type="button" class="genre-pin-trigger" aria-label="Épingler Romance dans mes genres favoris" aria-pressed="false"><span data-c="catalog-search-page" aria-hidden="true">☆</span></button></div>
+<div data-c="catalog-search-page" class="genre-filter-row"><label data-c="catalog-search-page" class="filter-option filter-option--checkbox"><input data-c="catalog-search-page" type="radio" name="genre" value="Histoire"/><span data-c="catalog-search-page" aria-hidden="true" class="filter-control checkbox-control"></span><span data-c="catalog-search-page">Histoire</span></label><button data-c="catalog-search-page" type="button" class="genre-pin-trigger" aria-label="Épingler Histoire dans mes genres favoris" aria-pressed="false"><span data-c="catalog-search-page" aria-hidden="true">☆</span></button></div>
+<div data-c="catalog-search-page" class="genre-filter-row"><label data-c="catalog-search-page" class="filter-option filter-option--checkbox"><input data-c="catalog-search-page" type="radio" name="genre" value="Biographie"/><span data-c="catalog-search-page" aria-hidden="true" class="filter-control checkbox-control"></span><span data-c="catalog-search-page">Biographie</span></label><button data-c="catalog-search-page" type="button" class="genre-pin-trigger" aria-label="Épingler Biographie dans mes genres favoris" aria-pressed="false"><span data-c="catalog-search-page" aria-hidden="true">☆</span></button></div>
+<div data-c="catalog-search-page" class="genre-filter-row"><label data-c="catalog-search-page" class="filter-option filter-option--checkbox"><input data-c="catalog-search-page" type="radio" name="genre" value="Documentaire"/><span data-c="catalog-search-page" aria-hidden="true" class="filter-control checkbox-control"></span><span data-c="catalog-search-page">Documentaire</span></label><button data-c="catalog-search-page" type="button" class="genre-pin-trigger" aria-label="Épingler Documentaire dans mes genres favoris" aria-pressed="false"><span data-c="catalog-search-page" aria-hidden="true">☆</span></button></div>
+<div data-c="catalog-search-page" class="genre-filter-row"><label data-c="catalog-search-page" class="filter-option filter-option--checkbox"><input data-c="catalog-search-page" type="radio" name="genre" value="Essai"/><span data-c="catalog-search-page" aria-hidden="true" class="filter-control checkbox-control"></span><span data-c="catalog-search-page">Essai</span></label><button data-c="catalog-search-page" type="button" class="genre-pin-trigger" aria-label="Épingler Essai dans mes genres favoris" aria-pressed="false"><span data-c="catalog-search-page" aria-hidden="true">☆</span></button></div>
+<div data-c="catalog-search-page" class="genre-filter-row"><label data-c="catalog-search-page" class="filter-option filter-option--checkbox"><input data-c="catalog-search-page" type="radio" name="genre" value="Théâtre"/><span data-c="catalog-search-page" aria-hidden="true" class="filter-control checkbox-control"></span><span data-c="catalog-search-page">Théâtre</span></label><button data-c="catalog-search-page" type="button" class="genre-pin-trigger" aria-label="Épingler Théâtre dans mes genres favoris" aria-pressed="false"><span data-c="catalog-search-page" aria-hidden="true">☆</span></button></div>
+<div data-c="catalog-search-page" class="genre-filter-row"><label data-c="catalog-search-page" class="filter-option filter-option--checkbox"><input data-c="catalog-search-page" type="radio" name="genre" value="Poésie"/><span data-c="catalog-search-page" aria-hidden="true" class="filter-control checkbox-control"></span><span data-c="catalog-search-page">Poésie</span></label><button data-c="catalog-search-page" type="button" class="genre-pin-trigger" aria-label="Épingler Poésie dans mes genres favoris" aria-pressed="false"><span data-c="catalog-search-page" aria-hidden="true">☆</span></button></div>
+<div data-c="catalog-search-page" class="genre-filter-row"><label data-c="catalog-search-page" class="filter-option filter-option--checkbox"><input data-c="catalog-search-page" type="radio" name="genre" value="Cuisine"/><span data-c="catalog-search-page" aria-hidden="true" class="filter-control checkbox-control"></span><span data-c="catalog-search-page">Cuisine</span></label><button data-c="catalog-search-page" type="button" class="genre-pin-trigger" aria-label="Épingler Cuisine dans mes genres favoris" aria-pressed="false"><span data-c="catalog-search-page" aria-hidden="true">☆</span></button></div>
+<button data-c="catalog-search-page" type="button" class="all-genres-link"> Parcourir tous les genres <span data-c="catalog-search-page" aria-hidden="true">→</span></button></div>
+</fieldset>
+<div data-c="catalog-search-page" aria-hidden="true" class="filter-divider"></div>
+<label data-c="catalog-search-page" class="filter-option filter-option--checkbox rare-option"><input data-c="catalog-search-page" type="checkbox" name="rare"/><span data-c="catalog-search-page" aria-hidden="true" class="filter-control checkbox-control"></span><span data-c="catalog-search-page">Uniquement les livres rares</span></label><div data-c="catalog-search-page" class="filter-note"><span data-c="catalog-search-page" aria-hidden="true">i</span><p data-c="catalog-search-page">Les disponibilités sont indicatives : elles peuvent évoluer entre deux mises à jour.</p>
+</div>
+</div>
+</aside>
+<section data-c="catalog-search-page" aria-label="Recherche dans le catalogue" class="search-toolbar search-toolbar--mobile" data-zone="search-toolbar-2"><form data-c="catalog-search-page" novalidate="" class="search-form"><span data-c="catalog-search-page" aria-hidden="true" class="search-icon"></span><label data-c="catalog-search-page" class="visually-hidden" for="catalog-search-mobile">Votre recherche</label><input data-c="catalog-search-page" name="query" placeholder="Titre, auteur ou ISBN" autocomplete="off" id="catalog-search-mobile" value=""/><button data-c="catalog-search-page" type="submit" class="search-submit"> Rechercher </button></form>
+</section>
+<div data-c="catalog-search-page" class="results-column"><section data-c="catalog-search-page" aria-labelledby="catalog-results-title" class="catalog-block" data-zone="catalog-block"><div data-c="catalog-search-page" class="block-heading"><div data-c="catalog-search-page"><span data-c="catalog-search-page" aria-hidden="true" class="block-rule available-rule"></span><div data-c="catalog-search-page" class="section-heading-line"><h2 data-c="catalog-search-page" id="catalog-results-title">Dans la bourse aux livres</h2>
+<span data-c="catalog-search-page" class="section-count">Plus de 24 éditions</span></div>
+</div>
+<p data-c="catalog-search-page" class="block-help">Disponibilités enregistrées par l'association</p>
+</div>
+<div data-c="catalog-search-page" class="book-list book-grid" style="--catalog-grid-columns: 4;"><article data-c="catalog-search-page" class="book-search-result book-search-result--grid"><data data-el="app-book-card" data-c="catalog-search-page" data-h="book-card"><a data-c="book-card" class="book-card book-card--square" aria-label="Encore une dansr" href="P11-Fiche-disponible.dc.html"><div data-c="book-card" class="cover-frame"><img data-c="book-card" alt="Couverture de Encore une dansr" src="images/couverture-1.svg"/></div>
+<div data-c="book-card" class="book-card-content"><div data-c="book-card" class="book-card-meta"><span data-c="book-card">Roman</span></div>
+<h3 data-c="book-card">Encore une dansr</h3>
+<p data-c="book-card" class="authors">Katherine Pancol</p>
+<p data-c="book-card" class="edition"> Le livre de poche <span data-c="book-card">·</span> 1998 </p>
+<div data-c="book-card" class="availability-list"><p data-c="book-card" class="availability available"><span data-c="book-card" aria-hidden="true" class="status-dot"></span> 1 disponible </p>
+</div>
+</div>
+</a></data>
+<div data-c="catalog-search-page" class="book-follow-actions"><button data-c="catalog-search-page" type="button" class="reference-follow book-follow-button" aria-label="Ajouter Encore une dansr à mes livres suivis"><span data-c="catalog-search-page">Suivre</span></button></div>
+</article>
+<article data-c="catalog-search-page" class="book-search-result book-search-result--grid"><data data-el="app-book-card" data-c="catalog-search-page" data-h="book-card"><a data-c="book-card" class="book-card book-card--square" aria-label="Ils n'ont rien vu" href="P11-Fiche-disponible.dc.html"><div data-c="book-card" class="cover-frame"><img data-c="book-card" alt="Couverture de Ils n'ont rien vu" src="images/couverture-2.svg"/></div>
+<div data-c="book-card" class="book-card-content"><div data-c="book-card" class="book-card-meta"><span data-c="book-card">Policier</span></div>
+<h3 data-c="book-card">Ils n'ont rien vu</h3>
+<p data-c="book-card" class="authors">Andrea Mara</p>
+<p data-c="book-card" class="edition"> Seuil / Olivier / Points / Nouvel Attila / Verso <span data-c="book-card">·</span> 2026 </p>
+<div data-c="book-card" class="availability-list"><p data-c="book-card" class="availability available"><span data-c="book-card" aria-hidden="true" class="status-dot"></span> 1 disponible </p>
+</div>
+</div>
+</a></data>
+<div data-c="catalog-search-page" class="book-follow-actions"><button data-c="catalog-search-page" type="button" class="reference-follow book-follow-button" aria-label="Ajouter Ils n'ont rien vu à mes livres suivis"><span data-c="catalog-search-page">Suivre</span></button></div>
+</article>
+<article data-c="catalog-search-page" class="book-search-result book-search-result--grid"><data data-el="app-book-card" data-c="catalog-search-page" data-h="book-card"><a data-c="book-card" class="book-card book-card--square" aria-label="Cuisine de plein air" href="P11-Fiche-disponible.dc.html"><div data-c="book-card" class="cover-frame"><img data-c="book-card" alt="Couverture de Cuisine de plein air" src="images/couverture-3.svg"/></div>
+<div data-c="book-card" class="book-card-content"><div data-c="book-card" class="book-card-meta"><span data-c="book-card">Catalogue</span></div>
+<h3 data-c="book-card">Cuisine de plein air</h3>
+<p data-c="book-card" class="authors">Sylvie Girard-Lagorce</p>
+<p data-c="book-card" class="edition"> Éd. France loisirs <span data-c="book-card">·</span> 2006 </p>
+<div data-c="book-card" class="availability-list"><p data-c="book-card" class="availability available"><span data-c="book-card" aria-hidden="true" class="status-dot"></span> 1 disponible </p>
+</div>
+</div>
+</a></data>
+<div data-c="catalog-search-page" class="book-follow-actions"><button data-c="catalog-search-page" type="button" class="reference-follow book-follow-button" aria-label="Ajouter toutes les éditions de Cuisine de plein air à mes livres suivis"><span data-c="catalog-search-page">Suivre</span></button></div>
+</article>
+<article data-c="catalog-search-page" class="book-search-result book-search-result--grid"><data data-el="app-book-card" data-c="catalog-search-page" data-h="book-card"><a data-c="book-card" class="book-card book-card--square" aria-label="Le fils du cordonnier" href="P11-Fiche-disponible.dc.html"><div data-c="book-card" class="cover-frame"><img data-c="book-card" alt="Couverture de Le fils du cordonnier" src="images/couverture-4.svg"/></div>
+<div data-c="book-card" class="book-card-content"><div data-c="book-card" class="book-card-meta"><span data-c="book-card">Catalogue</span></div>
+<h3 data-c="book-card">Le fils du cordonnier</h3>
+<p data-c="book-card" class="authors">Hervé Baslé</p>
+<p data-c="book-card" class="edition"> France loisirs <span data-c="book-card">·</span> 1996 </p>
+<div data-c="book-card" class="availability-list"><p data-c="book-card" class="availability available"><span data-c="book-card" aria-hidden="true" class="status-dot"></span> 1 disponible </p>
+</div>
+</div>
+</a></data>
+<div data-c="catalog-search-page" class="book-follow-actions"><button data-c="catalog-search-page" type="button" class="reference-follow book-follow-button" aria-label="Ajouter Le fils du cordonnier à mes livres suivis"><span data-c="catalog-search-page">Suivre</span></button></div>
+</article>
+<article data-c="catalog-search-page" class="book-search-result book-search-result--grid"><data data-el="app-book-card" data-c="catalog-search-page" data-h="book-card"><a data-c="book-card" class="book-card book-card--square" aria-label="Cahier de calcul" href="P11-Fiche-disponible.dc.html"><div data-c="book-card" class="cover-frame"><img data-c="book-card" alt="Couverture de Cahier de calcul" src="images/couverture-5.svg"/></div>
+<div data-c="book-card" class="book-card-content"><div data-c="book-card" class="book-card-meta"><span data-c="book-card">Enfants</span></div>
+<h3 data-c="book-card">Cahier de calcul</h3>
+<p data-c="book-card" class="authors">Auteur non renseigné</p>
+<p data-c="book-card" class="edition"> Rue des écoles <span data-c="book-card">·</span> 2019 </p>
+<div data-c="book-card" class="availability-list"><p data-c="book-card" class="availability available"><span data-c="book-card" aria-hidden="true" class="status-dot"></span> 1 disponible </p>
+</div>
+</div>
+</a></data>
+<div data-c="catalog-search-page" class="book-follow-actions"><button data-c="catalog-search-page" type="button" class="reference-follow book-follow-button" aria-label="Ajouter Cahier de calcul à mes livres suivis"><span data-c="catalog-search-page">Suivre</span></button></div>
+</article>
+<article data-c="catalog-search-page" class="book-search-result book-search-result--grid"><data data-el="app-book-card" data-c="catalog-search-page" data-h="book-card"><a data-c="book-card" class="book-card book-card--square" aria-label="Au cabaret des oiseaux" href="P11-Fiche-disponible.dc.html"><div data-c="book-card" class="cover-frame"><img data-c="book-card" alt="Couverture de Au cabaret des oiseaux" src="images/couverture-6.svg"/></div>
+<div data-c="book-card" class="book-card-content"><div data-c="book-card" class="book-card-meta"><span data-c="book-card">Catalogue</span></div>
+<h3 data-c="book-card">Au cabaret des oiseaux</h3>
+<p data-c="book-card" class="authors">Michel Jeury</p>
+<p data-c="book-card" class="edition"> France loisirs <span data-c="book-card">·</span> 1994 </p>
+<div data-c="book-card" class="availability-list"><p data-c="book-card" class="availability available"><span data-c="book-card" aria-hidden="true" class="status-dot"></span> 1 disponible </p>
+</div>
+</div>
+</a></data>
+<div data-c="catalog-search-page" class="book-follow-actions"><button data-c="catalog-search-page" type="button" class="reference-follow book-follow-button" aria-label="Ajouter toutes les éditions de Au cabaret des oiseaux à mes livres suivis"><span data-c="catalog-search-page">Suivre</span></button></div>
+</article>
+<article data-c="catalog-search-page" class="book-search-result book-search-result--grid"><data data-el="app-book-card" data-c="catalog-search-page" data-h="book-card"><a data-c="book-card" class="book-card book-card--square" aria-label="La Malvialle: roman" href="P11-Fiche-disponible.dc.html"><div data-c="book-card" class="cover-frame"><img data-c="book-card" alt="Couverture de La Malvialle: roman" src="images/couverture-1.svg"/></div>
+<div data-c="book-card" class="book-card-content"><div data-c="book-card" class="book-card-meta"><span data-c="book-card">Catalogue</span></div>
+<h3 data-c="book-card">La Malvialle: roman</h3>
+<p data-c="book-card" class="authors">Denis Humbert</p>
+<p data-c="book-card" class="edition"> France loisirs <span data-c="book-card">·</span> 1992 </p>
+<div data-c="book-card" class="availability-list"><p data-c="book-card" class="availability available"><span data-c="book-card" aria-hidden="true" class="status-dot"></span> 1 disponible </p>
+</div>
+</div>
+</a></data>
+<div data-c="catalog-search-page" class="book-follow-actions"><button data-c="catalog-search-page" type="button" class="reference-follow book-follow-button" aria-label="Ajouter La Malvialle: roman à mes livres suivis"><span data-c="catalog-search-page">Suivre</span></button></div>
+</article>
+<article data-c="catalog-search-page" class="book-search-result book-search-result--grid"><data data-el="app-book-card" data-c="catalog-search-page" data-h="book-card"><a data-c="book-card" class="book-card book-card--square" aria-label="Le roi en son moulin: roman" href="P11-Fiche-disponible.dc.html"><div data-c="book-card" class="cover-frame"><img data-c="book-card" alt="Couverture de Le roi en son moulin: roman" src="images/couverture-2.svg"/></div>
+<div data-c="book-card" class="book-card-content"><div data-c="book-card" class="book-card-meta"><span data-c="book-card">Catalogue</span></div>
+<h3 data-c="book-card">Le roi en son moulin: roman</h3>
+<p data-c="book-card" class="authors">Gilbert Bordes</p>
+<p data-c="book-card" class="edition"> France Loisirs <span data-c="book-card">·</span> 1991 </p>
+<div data-c="book-card" class="availability-list"><p data-c="book-card" class="availability available"><span data-c="book-card" aria-hidden="true" class="status-dot"></span> 1 disponible </p>
+</div>
+</div>
+</a></data>
+<div data-c="catalog-search-page" class="book-follow-actions"><button data-c="catalog-search-page" type="button" class="reference-follow book-follow-button" aria-label="Ajouter toutes les éditions de Le roi en son moulin: roman à mes livres suivis"><span data-c="catalog-search-page">Suivre</span></button></div>
+</article>
+<article data-c="catalog-search-page" class="book-search-result book-search-result--grid"><data data-el="app-book-card" data-c="catalog-search-page" data-h="book-card"><a data-c="book-card" class="book-card book-card--square" aria-label="Nikita Khrouchtchev l'artisan de la destalinisation" href="P11-Fiche-disponible.dc.html"><div data-c="book-card" class="cover-frame"><img data-c="book-card" alt="Couverture de Nikita Khrouchtchev l'artisan de la destalinisation" src="images/couverture-3.svg"/></div>
+<div data-c="book-card" class="book-card-content"><div data-c="book-card" class="book-card-meta"><span data-c="book-card">Politique</span></div>
+<h3 data-c="book-card">Nikita Khrouchtchev l'artisan de la destalinisation</h3>
+<p data-c="book-card" class="authors">Auteur non renseigné</p>
+<p data-c="book-card" class="edition"> Ha <span data-c="book-card">·</span> 2019 </p>
+<div data-c="book-card" class="availability-list"><p data-c="book-card" class="availability available"><span data-c="book-card" aria-hidden="true" class="status-dot"></span> 1 disponible </p>
+</div>
+</div>
+</a></data>
+<div data-c="catalog-search-page" class="book-follow-actions"><button data-c="catalog-search-page" type="button" class="reference-follow book-follow-button" aria-label="Ajouter Nikita Khrouchtchev l'artisan de la destalinisation à mes livres suivis"><span data-c="catalog-search-page">Suivre</span></button></div>
+</article>
+<article data-c="catalog-search-page" class="book-search-result book-search-result--grid"><data data-el="app-book-card" data-c="catalog-search-page" data-h="book-card"><a data-c="book-card" class="book-card book-card--square" aria-label="Dwight David Eisenhower un général à la maison Blanche" href="P11-Fiche-disponible.dc.html"><div data-c="book-card" class="cover-frame"><img data-c="book-card" alt="Couverture de Dwight David Eisenhower un général à la maison Blanche" src="images/couverture-4.svg"/></div>
+<div data-c="book-card" class="book-card-content"><div data-c="book-card" class="book-card-meta"><span data-c="book-card">Politique</span></div>
+<h3 data-c="book-card">Dwight David Eisenhower un général à la maison Blanche</h3>
+<p data-c="book-card" class="authors">Auteur non renseigné</p>
+<p data-c="book-card" class="edition"> Hachette <span data-c="book-card">·</span> 2019 </p>
+<div data-c="book-card" class="availability-list"><p data-c="book-card" class="availability available"><span data-c="book-card" aria-hidden="true" class="status-dot"></span> 1 disponible </p>
+</div>
+</div>
+</a></data>
+<div data-c="catalog-search-page" class="book-follow-actions"><button data-c="catalog-search-page" type="button" class="reference-follow book-follow-button" aria-label="Ajouter Dwight David Eisenhower un général à la maison Blanche à mes livres suivis"><span data-c="catalog-search-page">Suivre</span></button></div>
+</article>
+<article data-c="catalog-search-page" class="book-search-result book-search-result--grid"><data data-el="app-book-card" data-c="catalog-search-page" data-h="book-card"><a data-c="book-card" class="book-card book-card--square" aria-label="Richard Nixon le Président demissionnaire" href="P11-Fiche-disponible.dc.html"><div data-c="book-card" class="cover-frame"><img data-c="book-card" alt="Couverture de Richard Nixon le Président demissionnaire" src="images/couverture-5.svg"/></div>
+<div data-c="book-card" class="book-card-content"><div data-c="book-card" class="book-card-meta"><span data-c="book-card">Politique</span></div>
+<h3 data-c="book-card">Richard Nixon le Président demissionnaire</h3>
+<p data-c="book-card" class="authors">Auteur non renseigné</p>
+<p data-c="book-card" class="edition"> Hachette <span data-c="book-card">·</span> 2019 </p>
+<div data-c="book-card" class="availability-list"><p data-c="book-card" class="availability available"><span data-c="book-card" aria-hidden="true" class="status-dot"></span> 1 disponible </p>
+</div>
+</div>
+</a></data>
+<div data-c="catalog-search-page" class="book-follow-actions"><button data-c="catalog-search-page" type="button" class="reference-follow book-follow-button" aria-label="Ajouter Richard Nixon le Président demissionnaire à mes livres suivis"><span data-c="catalog-search-page">Suivre</span></button></div>
+</article>
+<article data-c="catalog-search-page" class="book-search-result book-search-result--grid"><data data-el="app-book-card" data-c="catalog-search-page" data-h="book-card"><a data-c="book-card" class="book-card book-card--square" aria-label="Papa va revenir: récit" href="P11-Fiche-disponible.dc.html"><div data-c="book-card" class="cover-frame"><img data-c="book-card" alt="Couverture de Papa va revenir: récit" src="images/couverture-6.svg"/></div>
+<div data-c="book-card" class="book-card-content"><div data-c="book-card" class="book-card-meta"><span data-c="book-card">Catalogue</span></div>
+<h3 data-c="book-card">Papa va revenir: récit</h3>
+<p data-c="book-card" class="authors">Nadine Bitner</p>
+<p data-c="book-card" class="edition"> France loisirs <span data-c="book-card">·</span> 1995 </p>
+<div data-c="book-card" class="availability-list"><p data-c="book-card" class="availability available"><span data-c="book-card" aria-hidden="true" class="status-dot"></span> 1 disponible </p>
+</div>
+</div>
+</a></data>
+<div data-c="catalog-search-page" class="book-follow-actions"><button data-c="catalog-search-page" type="button" class="reference-follow book-follow-button" aria-label="Ajouter Papa va revenir: récit à mes livres suivis"><span data-c="catalog-search-page">Suivre</span></button></div>
+</article>
+<article data-c="catalog-search-page" class="book-search-result book-search-result--grid"><data data-el="app-book-card" data-c="catalog-search-page" data-h="book-card"><a data-c="book-card" class="book-card book-card--square" aria-label="Caveaux funestes" href="P11-Fiche-disponible.dc.html"><div data-c="book-card" class="cover-frame"><img data-c="book-card" alt="Couverture de Caveaux funestes" src="images/couverture-1.svg"/></div>
+<div data-c="book-card" class="book-card-content"><div data-c="book-card" class="book-card-meta"><span data-c="book-card">Catalogue</span></div>
+<h3 data-c="book-card">Caveaux funestes</h3>
+<p data-c="book-card" class="authors">Linda Fairstein</p>
+<p data-c="book-card" class="edition"> Éd. France loisirs <span data-c="book-card">·</span> 2005 </p>
+<div data-c="book-card" class="availability-list"><p data-c="book-card" class="availability available"><span data-c="book-card" aria-hidden="true" class="status-dot"></span> 1 disponible </p>
+</div>
+</div>
+</a></data>
+<div data-c="catalog-search-page" class="book-follow-actions"><button data-c="catalog-search-page" type="button" class="reference-follow book-follow-button" aria-label="Ajouter Caveaux funestes à mes livres suivis"><span data-c="catalog-search-page">Suivre</span></button></div>
+</article>
+<article data-c="catalog-search-page" class="book-search-result book-search-result--grid"><data data-el="app-book-card" data-c="catalog-search-page" data-h="book-card"><a data-c="book-card" class="book-card book-card--square" aria-label="Les lumières du Nord" href="P11-Fiche-disponible.dc.html"><div data-c="book-card" class="cover-frame"><img data-c="book-card" alt="Couverture de Les lumières du Nord" src="images/couverture-2.svg"/></div>
+<div data-c="book-card" class="book-card-content"><div data-c="book-card" class="book-card-meta"><span data-c="book-card">Catalogue</span></div>
+<h3 data-c="book-card">Les lumières du Nord</h3>
+<p data-c="book-card" class="authors">Nora Roberts</p>
+<p data-c="book-card" class="edition"> Éd. France loisirs <span data-c="book-card">·</span> 2005 </p>
+<div data-c="book-card" class="availability-list"><p data-c="book-card" class="availability available"><span data-c="book-card" aria-hidden="true" class="status-dot"></span> 1 disponible </p>
+</div>
+</div>
+</a></data>
+<div data-c="catalog-search-page" class="book-follow-actions"><button data-c="catalog-search-page" type="button" class="reference-follow book-follow-button" aria-label="Ajouter toutes les éditions de Les lumières du Nord à mes livres suivis"><span data-c="catalog-search-page">Suivre</span></button></div>
+</article>
+<article data-c="catalog-search-page" class="book-search-result book-search-result--grid"><data data-el="app-book-card" data-c="catalog-search-page" data-h="book-card"><a data-c="book-card" class="book-card book-card--square" aria-label="L'Église défie les temps: les grandes étapes de l'histoire du christianisme" href="P11-Fiche-disponible.dc.html"><div data-c="book-card" class="cover-frame"><img data-c="book-card" alt="Couverture de L'Église défie les temps: les grandes étapes de l'histoire du christianisme" src="images/couverture-3.svg"/></div>
+<div data-c="book-card" class="book-card-content"><div data-c="book-card" class="book-card-meta"><span data-c="book-card">Catalogue</span></div>
+<h3 data-c="book-card">L'Église défie les temps: les grandes étapes de l'histoire du christianisme</h3>
+<p data-c="book-card" class="authors">Tim Dowley</p>
+<p data-c="book-card" class="edition"> Sator <span data-c="book-card">·</span> 1982 </p>
+<div data-c="book-card" class="availability-list"><p data-c="book-card" class="availability available"><span data-c="book-card" aria-hidden="true" class="status-dot"></span> 1 disponible </p>
+</div>
+</div>
+</a></data>
+<div data-c="catalog-search-page" class="book-follow-actions"><button data-c="catalog-search-page" type="button" class="reference-follow book-follow-button" aria-label="Ajouter L'Église défie les temps: les grandes étapes de l'histoire du christianisme à mes livres suivis"><span data-c="catalog-search-page">Suivre</span></button></div>
+</article>
+<article data-c="catalog-search-page" class="book-search-result book-search-result--grid"><data data-el="app-book-card" data-c="catalog-search-page" data-h="book-card"><a data-c="book-card" class="book-card book-card--square" aria-label="Fables" href="P11-Fiche-disponible.dc.html"><div data-c="book-card" class="cover-frame"><img data-c="book-card" alt="Couverture de Fables" src="images/couverture-4.svg"/></div>
+<div data-c="book-card" class="book-card-content"><div data-c="book-card" class="book-card-meta"><span data-c="book-card">Catalogue</span></div>
+<h3 data-c="book-card">Fables</h3>
+<p data-c="book-card" class="authors">Jean de La Fontaine</p>
+<p data-c="book-card" class="edition"> Editions de la Réunion des musées nationaux - Grand Palais <span data-c="book-card">·</span> 2021 </p>
+<div data-c="book-card" class="availability-list"><p data-c="book-card" class="availability available"><span data-c="book-card" aria-hidden="true" class="status-dot"></span> 1 disponible </p>
+</div>
+</div>
+</a></data>
+<div data-c="catalog-search-page" class="book-follow-actions"><button data-c="catalog-search-page" type="button" class="reference-follow book-follow-button" aria-label="Ajouter Fables à mes livres suivis"><span data-c="catalog-search-page">Suivre</span></button></div>
+</article>
+<article data-c="catalog-search-page" class="book-search-result book-search-result--grid"><data data-el="app-book-card" data-c="catalog-search-page" data-h="book-card"><a data-c="book-card" class="book-card book-card--square" aria-label="Tu me plais" href="P11-Fiche-disponible.dc.html"><div data-c="book-card" class="cover-frame"><img data-c="book-card" alt="Couverture de Tu me plais" src="images/couverture-5.svg"/></div>
+<div data-c="book-card" class="book-card-content"><div data-c="book-card" class="book-card-meta"><span data-c="book-card">Thriller</span></div>
+<h3 data-c="book-card">Tu me plais</h3>
+<p data-c="book-card" class="authors">Jacques Expert</p>
+<p data-c="book-card" class="edition"> Livre de poche <span data-c="book-card">·</span> 2015 </p>
+<div data-c="book-card" class="availability-list"><p data-c="book-card" class="availability available"><span data-c="book-card" aria-hidden="true" class="status-dot"></span> 1 disponible </p>
+</div>
+</div>
+</a></data>
+<div data-c="catalog-search-page" class="book-follow-actions"><button data-c="catalog-search-page" type="button" class="reference-follow book-follow-button" aria-label="Ajouter Tu me plais à mes livres suivis"><span data-c="catalog-search-page">Suivre</span></button></div>
+</article>
+<article data-c="catalog-search-page" class="book-search-result book-search-result--grid"><data data-el="app-book-card" data-c="catalog-search-page" data-h="book-card"><a data-c="book-card" class="book-card book-card--square" aria-label="Prime Charleston - Agnès Grey" href="P11-Fiche-disponible.dc.html"><div data-c="book-card" class="cover-frame"><img data-c="book-card" alt="Couverture de Prime Charleston - Agnès Grey" src="images/couverture-6.svg"/></div>
+<div data-c="book-card" class="book-card-content"><div data-c="book-card" class="book-card-meta"><span data-c="book-card">Catalogue</span></div>
+<h3 data-c="book-card">Prime Charleston - Agnès Grey</h3>
+<p data-c="book-card" class="authors">Anne Brontë</p>
+<p data-c="book-card" class="edition"> CHARLESTON <span data-c="book-card">·</span> 2023 </p>
+<div data-c="book-card" class="availability-list"><p data-c="book-card" class="availability available"><span data-c="book-card" aria-hidden="true" class="status-dot"></span> 1 disponible </p>
+</div>
+</div>
+</a></data>
+<div data-c="catalog-search-page" class="book-follow-actions"><button data-c="catalog-search-page" type="button" class="reference-follow book-follow-button" aria-label="Ajouter Prime Charleston - Agnès Grey à mes livres suivis"><span data-c="catalog-search-page">Suivre</span></button></div>
+</article>
+<article data-c="catalog-search-page" class="book-search-result book-search-result--grid"><data data-el="app-book-card" data-c="catalog-search-page" data-h="book-card"><a data-c="book-card" class="book-card book-card--square" aria-label="Les noces interdites" href="P11-Fiche-disponible.dc.html"><div data-c="book-card" class="cover-frame"><img data-c="book-card" alt="Couverture de Les noces interdites" src="images/couverture-1.svg"/></div>
+<div data-c="book-card" class="book-card-content"><div data-c="book-card" class="book-card-meta"><span data-c="book-card">Catalogue</span></div>
+<h3 data-c="book-card">Les noces interdites</h3>
+<p data-c="book-card" class="authors">Paul Peyssonnerie</p>
+<p data-c="book-card" class="edition"> L. Souny <span data-c="book-card">·</span> 2009 </p>
+<div data-c="book-card" class="availability-list"><p data-c="book-card" class="availability available"><span data-c="book-card" aria-hidden="true" class="status-dot"></span> 1 disponible </p>
+</div>
+</div>
+</a></data>
+<div data-c="catalog-search-page" class="book-follow-actions"><button data-c="catalog-search-page" type="button" class="reference-follow book-follow-button" aria-label="Ajouter Les noces interdites à mes livres suivis"><span data-c="catalog-search-page">Suivre</span></button></div>
+</article>
+<article data-c="catalog-search-page" class="book-search-result book-search-result--grid"><data data-el="app-book-card" data-c="catalog-search-page" data-h="book-card"><a data-c="book-card" class="book-card book-card--square" aria-label="Le refuge aux roses: roman" href="P11-Fiche-disponible.dc.html"><div data-c="book-card" class="cover-frame"><img data-c="book-card" alt="Couverture de Le refuge aux roses: roman" src="images/couverture-2.svg"/></div>
+<div data-c="book-card" class="book-card-content"><div data-c="book-card" class="book-card-meta"><span data-c="book-card">Roman</span></div>
+<h3 data-c="book-card">Le refuge aux roses: roman</h3>
+<p data-c="book-card" class="authors">Marie-Bernadette Dupuy</p>
+<p data-c="book-card" class="edition"> le Livre de poche <span data-c="book-card">·</span> 2021 </p>
+<div data-c="book-card" class="availability-list"><p data-c="book-card" class="availability available"><span data-c="book-card" aria-hidden="true" class="status-dot"></span> 1 disponible </p>
+</div>
+</div>
+</a></data>
+<div data-c="catalog-search-page" class="book-follow-actions"><button data-c="catalog-search-page" type="button" class="reference-follow book-follow-button" aria-label="Ajouter toutes les éditions de Le refuge aux roses: roman à mes livres suivis"><span data-c="catalog-search-page">Suivre</span></button></div>
+</article>
+<article data-c="catalog-search-page" class="book-search-result book-search-result--grid"><data data-el="app-book-card" data-c="catalog-search-page" data-h="book-card"><a data-c="book-card" class="book-card book-card--square" aria-label="Le chant de l'océan" href="P11-Fiche-disponible.dc.html"><div data-c="book-card" class="cover-frame"><img data-c="book-card" alt="Couverture de Le chant de l'océan" src="images/couverture-3.svg"/></div>
+<div data-c="book-card" class="book-card-content"><div data-c="book-card" class="book-card-meta"><span data-c="book-card">Roman</span></div>
+<h3 data-c="book-card">Le chant de l'océan</h3>
+<p data-c="book-card" class="authors">Marie-Bernadette Dupuy</p>
+<p data-c="book-card" class="edition"> Pocket <span data-c="book-card">·</span> 2015 </p>
+<div data-c="book-card" class="availability-list"><p data-c="book-card" class="availability available"><span data-c="book-card" aria-hidden="true" class="status-dot"></span> 1 disponible </p>
+</div>
+</div>
+</a></data>
+<div data-c="catalog-search-page" class="book-follow-actions"><button data-c="catalog-search-page" type="button" class="reference-follow book-follow-button" aria-label="Ajouter Le chant de l'océan à mes livres suivis"><span data-c="catalog-search-page">Suivre</span></button></div>
+</article>
+<article data-c="catalog-search-page" class="book-search-result book-search-result--grid"><data data-el="app-book-card" data-c="catalog-search-page" data-h="book-card"><a data-c="book-card" class="book-card book-card--square" aria-label="Misery: roman" href="P11-Fiche-disponible.dc.html"><div data-c="book-card" class="cover-frame"><img data-c="book-card" alt="Couverture de Misery: roman" src="images/couverture-4.svg"/></div>
+<div data-c="book-card" class="book-card-content"><div data-c="book-card" class="book-card-meta"><span data-c="book-card">Roman</span></div>
+<h3 data-c="book-card">Misery: roman</h3>
+<p data-c="book-card" class="authors">Stephen King</p>
+<p data-c="book-card" class="edition"> Librairie générale française <span data-c="book-card">·</span> 2002 </p>
+<div data-c="book-card" class="availability-list"><p data-c="book-card" class="availability available"><span data-c="book-card" aria-hidden="true" class="status-dot"></span> 1 disponible </p>
+</div>
+</div>
+</a></data>
+<div data-c="catalog-search-page" class="book-follow-actions"><button data-c="catalog-search-page" type="button" class="reference-follow book-follow-button" aria-label="Ajouter toutes les éditions de Misery: roman à mes livres suivis"><span data-c="catalog-search-page">Suivre</span></button></div>
+</article>
+<article data-c="catalog-search-page" class="book-search-result book-search-result--grid"><data data-el="app-book-card" data-c="catalog-search-page" data-h="book-card"><a data-c="book-card" class="book-card book-card--square" aria-label="Le Robert &amp; Van Dale: dictionnaire français-néerlandais et néerlandais-français" href="P11-Fiche-disponible.dc.html"><div data-c="book-card" class="cover-frame"><img data-c="book-card" alt="Couverture de Le Robert &amp; Van Dale: dictionnaire français-néerlandais et néerlandais-français" src="images/couverture-5.svg"/></div>
+<div data-c="book-card" class="book-card-content"><div data-c="book-card" class="book-card-meta"><span data-c="book-card">Catalogue</span></div>
+<h3 data-c="book-card">Le Robert &amp; Van Dale: dictionnaire français-néerlandais et néerlandais-français</h3>
+<p data-c="book-card" class="authors">Le Robert, Van Dale lexicografie</p>
+<p data-c="book-card" class="edition"> Dictionnaires Le Robert <span data-c="book-card">·</span> 2007 </p>
+<div data-c="book-card" class="availability-list"><p data-c="book-card" class="availability available"><span data-c="book-card" aria-hidden="true" class="status-dot"></span> 1 disponible </p>
+</div>
+</div>
+</a></data>
+<div data-c="catalog-search-page" class="book-follow-actions"><button data-c="catalog-search-page" type="button" class="reference-follow book-follow-button" aria-label="Ajouter Le Robert &amp; Van Dale: dictionnaire français-néerlandais et néerlandais-français à mes livres suivis"><span data-c="catalog-search-page">Suivre</span></button></div>
+</article>
+<article data-c="catalog-search-page" class="book-search-result book-search-result--grid"><data data-el="app-book-card" data-c="catalog-search-page" data-h="book-card"><a data-c="book-card" class="book-card book-card--square" aria-label="Noël à la charmante librairie" href="P11-Fiche-disponible.dc.html"><div data-c="book-card" class="cover-frame"><img data-c="book-card" alt="Couverture de Noël à la charmante librairie" src="images/couverture-6.svg"/></div>
+<div data-c="book-card" class="book-card-content"><div data-c="book-card" class="book-card-meta"><span data-c="book-card">Romance</span></div>
+<h3 data-c="book-card">Noël à la charmante librairie</h3>
+<p data-c="book-card" class="authors">Jenny Colgan</p>
+<p data-c="book-card" class="edition"> EDITIONS PRISMA <span data-c="book-card">·</span> 2022 </p>
+<div data-c="book-card" class="availability-list"><p data-c="book-card" class="availability available"><span data-c="book-card" aria-hidden="true" class="status-dot"></span> 1 disponible </p>
+</div>
+</div>
+</a></data>
+<div data-c="catalog-search-page" class="book-follow-actions"><button data-c="catalog-search-page" type="button" class="reference-follow book-follow-button" aria-label="Ajouter Noël à la charmante librairie à mes livres suivis"><span data-c="catalog-search-page">Suivre</span></button></div>
+</article>
+</div>
+<nav data-c="catalog-search-page" aria-label="Pages du catalogue" class="pagination" data-zone="pagination"><button data-c="catalog-search-page" type="button" disabled="disabled">← Précédente</button><span data-c="catalog-search-page" aria-current="page">Page 1</span><button data-c="catalog-search-page" type="button">Suivante →</button></nav>
+</section>
+<section data-c="catalog-search-page" aria-labelledby="external-heading" class="external-block" data-zone="external-block"><div data-c="catalog-search-page" class="block-heading"><div data-c="catalog-search-page"><span data-c="catalog-search-page" aria-hidden="true" class="block-rule external-rule"></span><div data-c="catalog-search-page" class="section-heading-line"><h2 data-c="catalog-search-page" id="external-heading">Pas encore dans la bourse aux livres</h2>
+</div>
+</div>
+<span data-c="catalog-search-page" class="coming-soon">Pour être prévenu si le titre arrive</span></div>
+<p data-c="catalog-search-page" class="external-empty">Saisissez au moins deux caractères pour chercher un titre qui n’est pas encore dans la bourse aux livres. Vous pourrez le suivre pour recevoir une alerte s’il arrive.</p>
+</section>
+</div>
+</div>
+</div>
+</section>
+<data data-el="app-catalog-auth-prompt" data-c="catalog-search-page" data-h="catalog-auth-prompt"></data>
+</data>
+</main>
+<data data-el="app-catalog-footer" data-c="root" data-h="catalog-footer"><footer data-c="catalog-footer" class="site-footer" data-zone="site-footer"><div data-c="catalog-footer" class="footer-grid page-width"><div data-c="catalog-footer" class="footer-brand"><span data-c="catalog-footer" class="footer-brand-line"><img data-c="catalog-footer" src="images/papillon_without_back.png" alt="" width="38" height="38"/><span data-c="catalog-footer">Vole Papillon d'Amour</span></span><p data-c="catalog-footer">Le catalogue de la bourse aux livres est un service de l'association. Les livres ne sont ni réservés, ni vendus en ligne : tout se passe sur place.</p>
+</div>
+<nav data-c="catalog-footer" data-testid="catalogue-links" aria-label="Liens du catalogue" class="footer-column" data-zone="footer-column"><span data-c="catalog-footer" class="footer-label">Le catalogue</span><a data-c="catalog-footer" href="P04-Recherche.dc.html">Rechercher un livre</a><a data-c="catalog-footer" href="P08-Livres-rares.dc.html">Livres rares</a><a data-c="catalog-footer" href="P03-Prochaines-dates.dc.html">Les prochaines dates</a><a data-c="catalog-footer" href="P18-Connexion.dc.html">Mes livres suivis</a></nav>
+<nav data-c="catalog-footer" data-testid="association-links" aria-label="Liens de l'association" class="footer-column" data-zone="footer-column-2"><span data-c="catalog-footer" class="footer-label">L'association</span><a data-c="catalog-footer" href="https://volepapillondamour.fr" target="_blank" rel="noopener noreferrer">Le site de l'association</a><a data-c="catalog-footer" href="P19-Mentions-legales.dc.html">Mentions légales</a><a data-c="catalog-footer" href="P20-Confidentialite.dc.html">Confidentialité</a><a data-c="catalog-footer" href="P21-Donnees-personnelles.dc.html">Vos données &amp; RGPD</a><a data-c="catalog-footer" href="P22-Cookies.dc.html">Politique de cookies</a><a data-c="catalog-footer" href="P23-Accessibilite.dc.html">Accessibilité</a><a data-c="catalog-footer" href="P22-Cookies.dc.html" data-testid="manage-cookies">Gérer les cookies</a></nav>
+</div>
+<div data-c="catalog-footer" class="footer-bottom page-width"><span data-c="catalog-footer" class="footer-note">Aucune donnée n'est nécessaire pour consulter le catalogue</span><span data-c="catalog-footer" class="footer-copyright">© 2026 Vole Papillon d'Amour. Tous droits réservés.</span></div>
+</footer>
+</data>
+<div data-c="root" app-catalog-cookie-banner="" data-h="div"></div>
+</data>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
