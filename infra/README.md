@@ -61,6 +61,34 @@ Management ; les économies d'ingestion passent donc par la réduction du volume
 LAW. Après une réduction de rétention totale, Azure attend 30 jours avant de purger les
 données plus anciennes.
 
+La DCR `vpd-law-dev-fc-transforms` (`kind: WorkspaceTransforms`) filtre à l'ingestion les
+métriques hors `vpd.*`, les compteurs de performance, les sondes `/health` et `/health/live`
+réussies de moins d'une seconde, les appels SQL API réussis de moins de 500 ms (échantillonnés
+à environ 25 % par trace) et les journaux Durable de niveau 5. Les dépendances non SQL, les
+échecs, les appels SQL d'au moins 500 ms, les requêtes applicatives hors sondes et les
+journaux Durable en échec restent conservés.
+Le lien est `defaultDataCollectionRuleResourceId` sur le workspace ; son effet peut prendre
+jusqu'à 60 minutes. Pour compter les appels SQL échantillonnés dans le classeur, utiliser
+`sum(ItemCount)`.
+
+Pour revenir en arrière, mettre `logAnalyticsIngestionFiltersEnabled = false` dans
+`parameters/main.dev.bicepparam`, puis lancer `Infra - deploy` : les cinq filtres laissent
+alors tout passer, avec le même délai. Vider `defaultDataCollectionRuleResourceId` à la main
+ne suffit pas, car le template repose le lien à chaque déploiement. Les données déjà écartées
+ne peuvent pas être récupérées.
+
+Le template écrit le workspace sans le lien, puis avec. Si un déploiement échoue entre les
+deux, l'ingestion complète peut reprendre : corriger et relancer `Infra - deploy`.
+
+Après déploiement, vérifier les volumes avec :
+
+```kusto
+Usage
+| where TimeGenerated > ago(3d) and IsBillable == true
+| summarize Mo = sum(Quantity) by DataType, bin(TimeGenerated, 1d)
+| order by TimeGenerated desc, Mo desc
+```
+
 ## Inventaire historique des ressources West Europe
 
 Le tableau conserve les noms de l'ancienne pile pour référence. Les apps,
@@ -152,16 +180,15 @@ Google Books continuent d'utiliser directement leurs URLs HTTPS vérifiées. Les
 choisies dans le catalogue administratif sont stockées dans le conteneur public
 `book-covers`, déclaré par le template Bicep.
 
-Le scaling DEV est à `minReplicas: 1` pour l'API, le Website et le Catalog. Le BackOffice
-et le Scan sont à `minReplicas: 0`, `maxReplicas: 2`, avec un `cooldownPeriod` de
-`10 800` secondes (trois heures) avant le retour à zéro après la dernière requête HTTP.
+Le scaling DEV est à `minReplicas: 1` pour l'API, le Website, le BackOffice, le Scan et le
+Catalog. Le BackOffice et le Scan gardent `maxReplicas: 2` sans cooldown. Une réplique
+minimum leur donne le tarif inactif ACA et supprime le démarrage à froid ; avec zéro réplique
+et le cooldown de trois heures, ils étaient au tarif actif environ 20 jours sur 27.
 Les six Container Apps utilisent la [combinaison minimale documentée pour Consumption](https://learn.microsoft.com/en-us/azure/container-apps/containers)
 par réplique : `0.25` vCPU et `0.5Gi` de mémoire.
 Le module utilise `Microsoft.App/containerApps@2025-07-01`, qui déclare cette propriété
 dans le contrat ARM.
-Le premier appel HTTP réveille une réplique ; les usages rapprochés réinitialisent le délai
-et évitent des démarrages à froid répétés pendant une session. Le worker reste à
-`minReplicas: 0`, `maxReplicas: 1` pendant la mesure `P1-1`. Le réglage est dans
+Le worker reste à `minReplicas: 0`, `maxReplicas: 1` pendant la mesure `P1-1`. Le réglage est dans
 `parameters/main.dev.bicepparam`.
 
 ## Configuration Azure à faire une seule fois

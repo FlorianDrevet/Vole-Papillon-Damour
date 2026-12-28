@@ -152,6 +152,13 @@
         "groupType": "editable",
         "items": [
           {
+            "type": 1,
+            "content": {
+              "json": "Les sondes `/health` réussies en moins d’une seconde ne sont pas stockées : elles ne comptent ni dans les volumes ni dans les percentiles."
+            },
+            "name": "text-2"
+          },
+          {
             "type": 3,
             "content": {
               "version": "KqlItem/1.0",
@@ -167,7 +174,7 @@
               "visualization": "timechart"
             },
             "customWidth": "50",
-            "name": "query-2"
+            "name": "query-3"
           },
           {
             "type": 3,
@@ -185,7 +192,7 @@
               "visualization": "timechart"
             },
             "customWidth": "50",
-            "name": "query-3"
+            "name": "query-4"
           },
           {
             "type": 3,
@@ -202,7 +209,7 @@
               ],
               "visualization": "table"
             },
-            "name": "query-4"
+            "name": "query-5"
           },
           {
             "type": 3,
@@ -220,7 +227,7 @@
               "visualization": "table"
             },
             "customWidth": "50",
-            "name": "query-5"
+            "name": "query-6"
           },
           {
             "type": 3,
@@ -238,7 +245,7 @@
               "visualization": "barchart"
             },
             "customWidth": "50",
-            "name": "query-6"
+            "name": "query-7"
           }
         ]
       },
@@ -258,15 +265,15 @@
           {
             "type": 1,
             "content": {
-              "json": "Temps passé dans chaque type de dépendance par opération. Une opération dont le temps SQL ou HTTP est proche de sa durée totale attend sa dépendance ; sinon le temps est dans le code API."
+              "json": "Temps passé dans chaque type de dépendance par opération. Une opération dont le temps SQL ou HTTP est proche de sa durée totale attend sa dépendance ; sinon le temps est dans le code API. Les tableaux de décomposition et de requêtes SQL par opération portent sur 25 % des requêtes."
             },
-            "name": "text-7"
+            "name": "text-8"
           },
           {
             "type": 3,
             "content": {
               "version": "KqlItem/1.0",
-              "query": "let requests = AppRequests | where AppRoleName contains \"vpd-api\"\n    | project OperationId, Operation = Name, RequestMs = DurationMs;\nAppDependencies\n| where AppRoleName contains \"vpd-api\"\n| summarize DependencyMs = sum(DurationMs), Calls = count() by OperationId, DependencyType\n| join kind=inner requests on OperationId\n| summarize Requetes = dcount(OperationId), DureeMoyenneMs = round(avg(RequestMs)), DependanceMoyenneMs = round(avg(DependencyMs)), AppelsMoyens = round(avg(Calls), 1) by Operation, DependencyType\n| extend PartDependance = round(100.0 * DependanceMoyenneMs / DureeMoyenneMs, 1)\n| order by DependanceMoyenneMs desc",
+              "query": "let requests = AppRequests | where AppRoleName contains \"vpd-api\"\n    | where substring(OperationId, 0, 1) in (\"0\", \"1\", \"2\", \"3\")\n    | project OperationId, Operation = Name, RequestMs = DurationMs;\nAppDependencies\n| where AppRoleName contains \"vpd-api\" and substring(OperationId, 0, 1) in (\"0\", \"1\", \"2\", \"3\")\n| summarize DependencyMs = sum(DurationMs), Calls = count() by OperationId, DependencyType\n| join kind=inner requests on OperationId\n| summarize Requetes = dcount(OperationId), DureeMoyenneMs = round(avg(RequestMs)), DependanceMoyenneMs = round(avg(DependencyMs)), AppelsMoyens = round(avg(Calls), 1) by Operation, DependencyType\n| extend PartDependance = round(100.0 * DependanceMoyenneMs / DureeMoyenneMs, 1)\n| order by DependanceMoyenneMs desc",
               "size": 0,
               "title": "Décomposition moyenne par opération",
               "timeContextFromParameter": "TimeRange",
@@ -277,33 +284,15 @@
               ],
               "visualization": "table"
             },
-            "name": "query-8"
-          },
-          {
-            "type": 3,
-            "content": {
-              "version": "KqlItem/1.0",
-              "query": "AppDependencies\n| where AppRoleName contains \"vpd-api\" and DependencyType =~ \"SQL\"\n| summarize SqlCalls = count() by OperationId\n| join kind=inner (AppRequests | where AppRoleName contains \"vpd-api\" | project OperationId, Name) on OperationId\n| summarize AppelsSqlMoyens = round(avg(SqlCalls), 1), AppelsSqlMax = max(SqlCalls), Requetes = count() by Name\n| order by AppelsSqlMax desc\n| take 20",
-              "size": 0,
-              "title": "Requêtes SQL par opération (détection N+1)",
-              "timeContextFromParameter": "TimeRange",
-              "queryType": 0,
-              "resourceType": "microsoft.operationalinsights/workspaces",
-              "crossComponentResources": [
-                "__WORKSPACE_ID__"
-              ],
-              "visualization": "table"
-            },
-            "customWidth": "50",
             "name": "query-9"
           },
           {
             "type": 3,
             "content": {
               "version": "KqlItem/1.0",
-              "query": "AppDependencies\n| where DependencyType =~ \"SQL\"\n| summarize Appels = count(), P95 = round(percentile(DurationMs, 95)), Max = round(max(DurationMs)) by AppRoleName, Instruction = substring(Data, 0, 300)\n| order by P95 desc\n| take 30",
+              "query": "AppDependencies\n| where AppRoleName contains \"vpd-api\" and DependencyType =~ \"SQL\" and substring(OperationId, 0, 1) in (\"0\", \"1\", \"2\", \"3\")\n| summarize SqlCalls = count() by OperationId\n| join kind=inner (AppRequests | where AppRoleName contains \"vpd-api\" | where substring(OperationId, 0, 1) in (\"0\", \"1\", \"2\", \"3\") | project OperationId, Name) on OperationId\n| summarize AppelsSqlMoyens = round(avg(SqlCalls), 1), AppelsSqlMax = max(SqlCalls), Requetes = count() by Name\n| order by AppelsSqlMax desc\n| take 20",
               "size": 0,
-              "title": "Instructions SQL les plus lentes",
+              "title": "Requêtes SQL par opération (détection N+1)",
               "timeContextFromParameter": "TimeRange",
               "queryType": 0,
               "resourceType": "microsoft.operationalinsights/workspaces",
@@ -319,7 +308,25 @@
             "type": 3,
             "content": {
               "version": "KqlItem/1.0",
-              "query": "AppDependencies\n| where (AppRoleName contains \"vpd-api\" or AppRoleName contains \"vpd-worker\" or AppRoleName contains \"vpd-catalog\")\n| summarize Appels = count(), Echecs = countif(Success == false), P50 = round(percentile(DurationMs, 50)), P95 = round(percentile(DurationMs, 95)) by AppRoleName, DependencyType, Target\n| order by P95 desc",
+              "query": "AppDependencies\n| where DependencyType =~ \"SQL\"\n| summarize Appels = sum(ItemCount), P95 = round(percentilew(DurationMs, ItemCount, 95)), Max = round(max(DurationMs)) by AppRoleName, Instruction = substring(Data, 0, 300)\n| order by P95 desc\n| take 30",
+              "size": 0,
+              "title": "Instructions SQL les plus lentes",
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "__WORKSPACE_ID__"
+              ],
+              "visualization": "table"
+            },
+            "customWidth": "50",
+            "name": "query-11"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "AppDependencies\n| where (AppRoleName contains \"vpd-api\" or AppRoleName contains \"vpd-worker\" or AppRoleName contains \"vpd-catalog\")\n| summarize Appels = sum(ItemCount), Echecs = sumif(ItemCount, Success == false), P50 = round(percentilew(DurationMs, ItemCount, 50)), P95 = round(percentilew(DurationMs, ItemCount, 95)) by AppRoleName, DependencyType, Target\n| order by P95 desc",
               "size": 0,
               "title": "Dépendances par cible",
               "timeContextFromParameter": "TimeRange",
@@ -330,7 +337,7 @@
               ],
               "visualization": "table"
             },
-            "name": "query-11"
+            "name": "query-12"
           },
           {
             "type": 3,
@@ -347,7 +354,7 @@
               ],
               "visualization": "table"
             },
-            "name": "query-12"
+            "name": "query-13"
           }
         ]
       },
@@ -380,7 +387,7 @@
               "visualization": "timechart"
             },
             "customWidth": "50",
-            "name": "query-13"
+            "name": "query-14"
           },
           {
             "type": 3,
@@ -398,7 +405,7 @@
               "visualization": "table"
             },
             "customWidth": "50",
-            "name": "query-14"
+            "name": "query-15"
           },
           {
             "type": 3,
@@ -415,7 +422,7 @@
               ],
               "visualization": "table"
             },
-            "name": "query-15"
+            "name": "query-16"
           },
           {
             "type": 3,
@@ -432,7 +439,7 @@
               ],
               "visualization": "table"
             },
-            "name": "query-16"
+            "name": "query-17"
           }
         ]
       },
@@ -464,7 +471,7 @@
               ],
               "visualization": "table"
             },
-            "name": "query-17"
+            "name": "query-18"
           },
           {
             "type": 3,
@@ -482,7 +489,7 @@
               "visualization": "timechart"
             },
             "customWidth": "50",
-            "name": "query-18"
+            "name": "query-19"
           },
           {
             "type": 3,
@@ -500,7 +507,7 @@
               "visualization": "timechart"
             },
             "customWidth": "50",
-            "name": "query-19"
+            "name": "query-20"
           }
         ]
       },
@@ -533,7 +540,7 @@
               "visualization": "timechart"
             },
             "customWidth": "50",
-            "name": "query-20"
+            "name": "query-21"
           },
           {
             "type": 3,
@@ -551,7 +558,7 @@
               "visualization": "timechart"
             },
             "customWidth": "50",
-            "name": "query-21"
+            "name": "query-22"
           },
           {
             "type": 3,
@@ -568,7 +575,7 @@
               ],
               "visualization": "table"
             },
-            "name": "query-22"
+            "name": "query-23"
           },
           {
             "type": 3,
@@ -586,7 +593,7 @@
               "visualization": "table"
             },
             "customWidth": "50",
-            "name": "query-23"
+            "name": "query-24"
           },
           {
             "type": 3,
@@ -604,7 +611,7 @@
               "visualization": "table"
             },
             "customWidth": "50",
-            "name": "query-24"
+            "name": "query-25"
           }
         ]
       },
@@ -626,7 +633,7 @@
             "content": {
               "json": "Les spans couvrent un lot envoyé au service d’embeddings. Le texte, les ISBN et les identifiants de livre ne sont pas enregistrés. Le coût est estimé à partir des tokens d’entrée renvoyés par Azure OpenAI et du tarif unitaire ci-dessus ; il ne remplace pas la facture Azure."
             },
-            "name": "text-25"
+            "name": "text-26"
           },
           {
             "type": 3,
@@ -643,7 +650,7 @@
               ],
               "visualization": "table"
             },
-            "name": "query-26"
+            "name": "query-27"
           },
           {
             "type": 3,
@@ -661,7 +668,7 @@
               "visualization": "timechart"
             },
             "customWidth": "50",
-            "name": "query-27"
+            "name": "query-28"
           },
           {
             "type": 3,
@@ -679,7 +686,7 @@
               "visualization": "timechart"
             },
             "customWidth": "50",
-            "name": "query-28"
+            "name": "query-29"
           },
           {
             "type": 3,
@@ -697,7 +704,7 @@
               "visualization": "timechart"
             },
             "customWidth": "50",
-            "name": "query-29"
+            "name": "query-30"
           },
           {
             "type": 3,
@@ -715,7 +722,7 @@
               "visualization": "timechart"
             },
             "customWidth": "50",
-            "name": "query-30"
+            "name": "query-31"
           },
           {
             "type": 3,
@@ -732,7 +739,7 @@
               ],
               "visualization": "table"
             },
-            "name": "query-31"
+            "name": "query-32"
           }
         ]
       },
@@ -754,7 +761,7 @@
             "content": {
               "json": "Métriques de plateforme Azure par application conteneur et base SQL. CPU et mémoire indiquent les pics par replica ; une application à zéro replica ne produit pas de mesures CPU/mémoire."
             },
-            "name": "text-32"
+            "name": "text-33"
           },
           {
             "type": 10,
@@ -785,7 +792,7 @@
                 "rowLimit": 10000
               }
             },
-            "name": "metric-33"
+            "name": "metric-34"
           },
           {
             "type": 10,
@@ -816,7 +823,7 @@
                 "rowLimit": 10000
               }
             },
-            "name": "metric-34"
+            "name": "metric-35"
           },
           {
             "type": 10,
@@ -853,7 +860,7 @@
                 "rowLimit": 10000
               }
             },
-            "name": "metric-35"
+            "name": "metric-36"
           },
           {
             "type": 10,
@@ -884,7 +891,7 @@
                 "rowLimit": 10000
               }
             },
-            "name": "metric-36"
+            "name": "metric-37"
           },
           {
             "type": 3,
@@ -901,7 +908,7 @@
               ],
               "visualization": "timechart"
             },
-            "name": "query-37"
+            "name": "query-38"
           }
         ]
       },

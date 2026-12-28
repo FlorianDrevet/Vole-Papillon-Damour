@@ -155,6 +155,25 @@ avant ce filtrage. Cela ne réduit pas les journaux plateforme Container Apps ou
 événements système du workspace ; le plafond journalier et la fréquence des alertes restent
 donc nécessaires.
 
+Une DCR `WorkspaceTransforms`, liée au workspace `vpd-law-dev-fc`, applique aussi cinq
+filtres à l'ingestion. Elle ne modifie ni le code des applications ni leurs alertes :
+
+- `AppMetrics` conserve les mesures `vpd.*` ; `AppPerformanceCounters` ne conserve aucune ligne.
+- `AppRequests` conserve tous les échecs, les durées d'au moins 1 000 ms et les requêtes
+  hors des sondes `/health` et `/health/live`. Les sondes réussies de moins d'une seconde
+  sont écartées.
+- `AppDependencies` conserve les dépendances non SQL, les dépendances d'autres services,
+  ainsi que les appels SQL API en échec ou d'au moins 500 ms. Les appels SQL API réussis
+  sous 500 ms sont échantillonnés par trace : les traces dont le premier caractère
+  d'`OperationId` est `0` à `3` sont conservées (environ 25 %). Leur `ItemCount` est
+  multiplié par quatre. Pour compter ces appels dans un classeur, utiliser
+  `sum(ItemCount)` ; pour leurs percentiles, utiliser `percentilew`.
+- `ContainerAppConsoleLogs` écarte les événements Durable de niveau 5, sauf les événements
+  en échec. Les autres niveaux restent.
+
+La liaison est `defaultDataCollectionRuleResourceId` sur le workspace. Les transformations
+peuvent mettre jusqu'à 60 minutes à agir.
+
 Les réglages runtime restent explicites et sans limiteur caché :
 
 | Hôte | Réglage source |
@@ -174,7 +193,9 @@ les requêtes d'alerte continuent de cibler des signaux backend non échantillon
 
 **Les leviers de coût sont désormais combinés** : sampling public limité en DEV, alertes
 planifiées espacées à quatre évaluations par jour en DEV, rétention incluse et plafond
-journalier (§8). Les signaux backend opérationnels restent complets.
+journalier (§8). Les signaux backend d'échec et de lenteur restent conservés ; les traces
+API ne montrent pas toutes les requêtes SQL rapides réussies, qui sont échantillonnées
+comme décrit ci-dessus.
 
 ## 6. La journalisation
 
@@ -382,6 +403,10 @@ AppMetrics
     "vpd.books.scan.persistence.duration")
 | project TimeGenerated, Name, Sum, Count, Min, Max, Properties
 ```
+
+Une trace rapide peut ne pas montrer ses requêtes SQL : trois cas sur quatre n'ont pas
+leurs appels SQL réussis de moins de 500 ms stockés. Les appels SQL en échec ou d'au moins
+500 ms restent visibles.
 
 Les tags de métriques restent volontairement limités au fournisseur et à l'issue ; l'ISBN
 et le `ClientGestureId` sont réservés aux traces pour éviter une cardinalité coûteuse.
