@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mes achats</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="base.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div class="ecran">
+<div class="racine">
+<data data-el="app-root" data-h="root"><data data-el="app-catalog-navigation" data-c="root" data-h="catalog-navigation" data-zone="app-catalog-navigation"><header data-c="catalog-navigation" class="catalog-header" data-zone="catalog-header"><div data-c="catalog-navigation" class="desktop-header"><div data-c="catalog-navigation" class="header-inner"><a data-c="catalog-navigation" aria-label="Vole Papillon d'Amour, accueil du catalogue" class="brand" href="C01-Accueil-membre.dc.html"><img data-c="catalog-navigation" src="images/papillon_without_back.png" alt="Vole Papillon d'Amour" width="42" height="42" class="brand-logo"/><span data-c="catalog-navigation" class="brand-copy"><span data-c="catalog-navigation" class="brand-name">Vole Papillon d'Amour</span><span data-c="catalog-navigation" class="brand-subtitle">Bourse aux livres · catalogue</span></span></a><nav data-c="catalog-navigation" aria-label="Navigation principale" class="main-navigation" data-zone="main-navigation"><a data-c="catalog-navigation" class="nav-link" href="C01-Accueil-membre.dc.html"> Accueil </a><a data-c="catalog-navigation" class="nav-link" href="P04-Recherche.dc.html"> Rechercher </a><a data-c="catalog-navigation" class="nav-link" href="C12-Coups-de-coeur.dc.html"> Trouver mon prochain livre </a><a data-c="catalog-navigation" class="nav-link" href="P08-Livres-rares.dc.html"> Livres rares </a><a data-c="catalog-navigation" class="nav-link" href="P03-Prochaines-dates.dc.html"> Les prochaines dates </a><a data-c="catalog-navigation" href="https://volepapillondamour.fr" target="_blank" rel="noopener noreferrer" class="association-link"> Le site de l’association <span data-c="catalog-navigation" aria-hidden="true">↗</span></a></nav>
+<div data-c="catalog-navigation" class="account-menu"><a data-c="catalog-navigation" aria-haspopup="true" title="Votre espace personnel" class="account-teaser connected" aria-expanded="false" href="C02-Livres-recherches.dc.html"><svg data-c="catalog-navigation" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" class="account-icon"><circle data-c="catalog-navigation" cx="12" cy="7.5" r="3.25" fill="none" stroke="currentColor" stroke-width="1.7"></circle><path data-c="catalog-navigation" d="M4.75 20c.72-3.1 3.1-5.1 7.25-5.1s6.53 2 7.25 5.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></svg><span data-c="catalog-navigation">Camille Martin</span></a></div>
+</div>
+</div>
+<div data-c="catalog-navigation" class="mobile-header"><div data-c="catalog-navigation" class="mobile-header-row"><a data-c="catalog-navigation" aria-label="Retour à l'accueil du catalogue" class="brand" href="C01-Accueil-membre.dc.html"><img data-c="catalog-navigation" src="images/papillon_without_back.png" alt="" width="34" height="34" class="brand-logo"/><span data-c="catalog-navigation" class="brand-copy"><span data-c="catalog-navigation" class="brand-name">Vole Papillon d'Amour</span><span data-c="catalog-navigation" class="brand-subtitle">Bourse aux livres · catalogue</span></span></a><span data-c="catalog-navigation" class="mobile-actions"><a data-c="catalog-navigation" href="https://volepapillondamour.fr/association/comment-aider" target="_blank" rel="noopener noreferrer" class="mobile-help">Nous aider</a><button data-c="catalog-navigation" type="button" class="menu-toggle" aria-expanded="false" aria-label="Ouvrir le menu"><span data-c="catalog-navigation"></span><span data-c="catalog-navigation"></span><span data-c="catalog-navigation"></span></button></span></div>
+<div data-c="catalog-navigation" class="mobile-crumb"><span data-c="catalog-navigation" aria-hidden="true"></span>Catalogue</div>
+</div>
+</header>
+</data>
+<main data-c="root" data-zone="main"><data data-el="router-outlet" data-c="root"></data>
+<data data-el="app-catalog-account-page" data-h="catalog-account-page"><section data-c="catalog-account-page" aria-labelledby="account-title" class="account-page page-width" data-zone="account-page"><div data-c="catalog-account-page" class="account-heading"><p data-c="catalog-account-page" class="eyebrow">Mon compte</p>
+<h1 data-c="catalog-account-page" id="account-title" class="account-heading-title">Mes achats.</h1>
+<p data-c="catalog-account-page" class="account-lead"></p>
+</div>
+<div data-c="catalog-account-page" role="tablist" aria-label="Navigation du compte" class="account-tabs"><button data-c="catalog-account-page" type="button" role="tab" id="account-watchlist-tab" aria-controls="account-watchlist-panel" class="account-tab" aria-selected="false"> Livres recherchés </button><button data-c="catalog-account-page" type="button" role="tab" id="account-selection-tab" aria-controls="account-selection-panel" class="account-tab" aria-selected="false"> Ma sélection </button><button data-c="catalog-account-page" type="button" role="tab" id="account-purchases-tab" aria-controls="account-purchases-panel" class="account-tab active" aria-selected="true"> Mes achats </button><button data-c="catalog-account-page" type="button" role="tab" id="account-card-tab" aria-controls="account-card-panel" class="account-tab" aria-selected="false"> Ma carte </button><button data-c="catalog-account-page" type="button" role="tab" id="account-preferences-tab" aria-controls="account-preferences-panel" class="account-tab" aria-selected="false"> Compte et données </button></div>
+<data data-el="app-account-purchases" data-c="catalog-account-page" id="account-purchases-panel" data-testid="account-purchases-panel" role="tabpanel" aria-labelledby="account-purchases-tab" data-h="account-purchases"><section data-c="account-purchases" aria-label="Mes achats associés à ce compte" class="account-purchases" data-zone="account-purchases"><div data-c="account-purchases" class="purchases-favorite-intro"><p data-c="account-purchases"> Vous avez aimé un de ces livres&nbsp;? Dites-le d'un clic&nbsp;: il rejoint vos coups de cœur et sert à vous proposer des livres qui lui ressemblent. <a data-c="account-purchases" href="C12-Coups-de-coeur.dc.html">Voir mes suggestions</a></p>
+</div>
+<div data-c="account-purchases" class="purchase-passages"><article data-c="account-purchases" class="purchase-passage" data-passage-id="pa1"><header data-c="account-purchases" class="purchase-passage-heading" data-zone="purchase-passage-heading"><div data-c="account-purchases"><p data-c="account-purchases" class="purchase-reference">Passage · EX-0001</p>
+<h2 data-c="account-purchases">5 décembre 2026 · Bourse aux livres</h2>
+</div>
+<span data-c="account-purchases" class="purchase-count">3 livres</span></header>
+<ul data-c="account-purchases" aria-label="Livres du passage" class="purchase-lines"><li data-c="account-purchases" class="purchase-line"><img data-c="account-purchases" alt="" class="purchase-cover" src="images/couverture-4.svg"/><div data-c="account-purchases" class="purchase-line-copy"><h3 data-c="account-purchases">Misery: roman · Librairie générale française · 2002</h3>
+<p data-c="account-purchases" class="purchase-authors">Stephen King</p>
+<p data-c="account-purchases" class="purchase-details"><span data-c="account-purchases">Poche</span><span data-c="account-purchases">ISBN 9782253151371</span></p>
+</div>
+<button data-c="account-purchases" type="button" class="purchase-favorite-button purchase-favorite-button--active" aria-pressed="true" aria-label="Retirer Misery: roman de mes coups de cœur"><svg data-c="account-purchases" viewBox="0 0 24 24" aria-hidden="true"><path data-c="account-purchases" d="M12 20.5s-7.6-4.7-7.6-10.3A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.6 2.8c0 5.6-7.6 10.3-7.6 10.3z"></path></svg><span data-c="account-purchases">J'ai aimé</span></button></li>
+<li data-c="account-purchases" class="purchase-line"><img data-c="account-purchases" alt="" class="purchase-cover" src="images/couverture-2.svg"/><div data-c="account-purchases" class="purchase-line-copy"><h3 data-c="account-purchases">Le refuge aux roses: roman · le Livre de poche · 2021</h3>
+<p data-c="account-purchases" class="purchase-authors">Marie-Bernadette Dupuy</p>
+<p data-c="account-purchases" class="purchase-details"><span data-c="account-purchases">Poche</span><span data-c="account-purchases">ISBN 9782253262145</span></p>
+</div>
+<button data-c="account-purchases" type="button" class="purchase-favorite-button purchase-favorite-button--active" aria-pressed="true" aria-label="Retirer Le refuge aux roses: roman de mes coups de cœur"><svg data-c="account-purchases" viewBox="0 0 24 24" aria-hidden="true"><path data-c="account-purchases" d="M12 20.5s-7.6-4.7-7.6-10.3A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.6 2.8c0 5.6-7.6 10.3-7.6 10.3z"></path></svg><span data-c="account-purchases">J'ai aimé</span></button></li>
+<li data-c="account-purchases" class="purchase-line"><img data-c="account-purchases" alt="" class="purchase-cover" src="images/couverture-3.svg"/><div data-c="account-purchases" class="purchase-line-copy"><h3 data-c="account-purchases">L'Église défie les temps: les grandes étapes de l'histoire du christianisme · Sator · 1982</h3>
+<p data-c="account-purchases" class="purchase-authors">Tim Dowley</p>
+<p data-c="account-purchases" class="purchase-details"><span data-c="account-purchases">ISBN 9782735000005</span></p>
+</div>
+<button data-c="account-purchases" type="button" class="purchase-favorite-button" aria-pressed="false" aria-label="J'ai aimé L'Église défie les temps: les grandes étapes de l'histoire du christianisme"><svg data-c="account-purchases" viewBox="0 0 24 24" aria-hidden="true"><path data-c="account-purchases" d="M12 20.5s-7.6-4.7-7.6-10.3A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.6 2.8c0 5.6-7.6 10.3-7.6 10.3z"></path></svg><span data-c="account-purchases">J'ai aimé</span></button></li>
+</ul>
+<div data-c="account-purchases" class="purchase-report"><button data-c="account-purchases" type="button" data-testid="report-passage" class="purchase-report-link" aria-expanded="false" aria-controls="purchase-report-pa1"> Signaler une erreur </button></div>
+</article>
+<article data-c="account-purchases" class="purchase-passage" data-passage-id="pa2"><header data-c="account-purchases" class="purchase-passage-heading" data-zone="purchase-passage-heading-2"><div data-c="account-purchases"><p data-c="account-purchases" class="purchase-reference">Passage · EX-0002</p>
+<h2 data-c="account-purchases">10 octobre 2026 · Bourse aux livres</h2>
+</div>
+<span data-c="account-purchases" class="purchase-count">1 livre</span></header>
+<ul data-c="account-purchases" aria-label="Livres du passage" class="purchase-lines"><li data-c="account-purchases" class="purchase-line"><img data-c="account-purchases" alt="" class="purchase-cover" src="images/couverture-2.svg"/><div data-c="account-purchases" class="purchase-line-copy"><h3 data-c="account-purchases">Les lumières du Nord · Éd. France loisirs · 2005</h3>
+<p data-c="account-purchases" class="purchase-authors">Nora Roberts</p>
+<p data-c="account-purchases" class="purchase-details"><span data-c="account-purchases">Relié</span><span data-c="account-purchases">ISBN 9782744179440</span></p>
+</div>
+<button data-c="account-purchases" type="button" class="purchase-favorite-button" aria-pressed="false" aria-label="J'ai aimé Les lumières du Nord"><svg data-c="account-purchases" viewBox="0 0 24 24" aria-hidden="true"><path data-c="account-purchases" d="M12 20.5s-7.6-4.7-7.6-10.3A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.6 2.8c0 5.6-7.6 10.3-7.6 10.3z"></path></svg><span data-c="account-purchases">J'ai aimé</span></button></li>
+<li data-c="account-purchases" class="purchase-line cancelled"><img data-c="account-purchases" alt="" class="purchase-cover" src="images/couverture-5.svg"/><div data-c="account-purchases" class="purchase-line-copy"><h3 data-c="account-purchases">Richard Nixon le Président demissionnaire · Hachette · 2019</h3>
+<p data-c="account-purchases" class="purchase-details"><span data-c="account-purchases">Code 2000000001159</span></p>
+</div>
+<span data-c="account-purchases" class="purchase-cancelled-badge">Annulée</span></li>
+</ul>
+<div data-c="account-purchases" class="purchase-report"><button data-c="account-purchases" type="button" data-testid="report-passage" class="purchase-report-link" aria-expanded="false" aria-controls="purchase-report-pa2"> Signaler une erreur </button></div>
+</article>
+</div>
+<button data-c="account-purchases" type="button" data-testid="older-purchases" class="purchase-older-button"> Afficher des achats plus anciens </button><aside data-c="account-purchases" class="purchases-notice" data-zone="purchases-notice"> Seuls les passages associés à ce compte sont visibles ici. Les ventes anonymes ne peuvent pas être retrouvées automatiquement. </aside>
+</section>
+</data>
+</section>
+</data>
+</main>
+<data data-el="app-catalog-footer" data-c="root" data-h="catalog-footer"><footer data-c="catalog-footer" class="site-footer" data-zone="site-footer"><div data-c="catalog-footer" class="footer-grid page-width"><div data-c="catalog-footer" class="footer-brand"><span data-c="catalog-footer" class="footer-brand-line"><img data-c="catalog-footer" src="images/papillon_without_back.png" alt="" width="38" height="38"/><span data-c="catalog-footer">Vole Papillon d'Amour</span></span><p data-c="catalog-footer">Le catalogue de la bourse aux livres est un service de l'association. Les livres ne sont ni réservés, ni vendus en ligne : tout se passe sur place.</p>
+</div>
+<nav data-c="catalog-footer" data-testid="catalogue-links" aria-label="Liens du catalogue" class="footer-column" data-zone="footer-column"><span data-c="catalog-footer" class="footer-label">Le catalogue</span><a data-c="catalog-footer" href="P04-Recherche.dc.html">Rechercher un livre</a><a data-c="catalog-footer" href="P08-Livres-rares.dc.html">Livres rares</a><a data-c="catalog-footer" href="P03-Prochaines-dates.dc.html">Les prochaines dates</a><a data-c="catalog-footer" href="C02-Livres-recherches.dc.html">Mes livres suivis</a></nav>
+<nav data-c="catalog-footer" data-testid="association-links" aria-label="Liens de l'association" class="footer-column" data-zone="footer-column-2"><span data-c="catalog-footer" class="footer-label">L'association</span><a data-c="catalog-footer" href="https://volepapillondamour.fr" target="_blank" rel="noopener noreferrer">Le site de l'association</a><a data-c="catalog-footer" href="P19-Mentions-legales.dc.html">Mentions légales</a><a data-c="catalog-footer" href="P20-Confidentialite.dc.html">Confidentialité</a><a data-c="catalog-footer" href="P21-Donnees-personnelles.dc.html">Vos données &amp; RGPD</a><a data-c="catalog-footer" href="P22-Cookies.dc.html">Politique de cookies</a><a data-c="catalog-footer" href="P23-Accessibilite.dc.html">Accessibilité</a><a data-c="catalog-footer" href="P22-Cookies.dc.html" data-testid="manage-cookies">Gérer les cookies</a></nav>
+</div>
+<div data-c="catalog-footer" class="footer-bottom page-width"><span data-c="catalog-footer" class="footer-note">Aucune donnée n'est nécessaire pour consulter le catalogue</span><span data-c="catalog-footer" class="footer-copyright">© 2026 Vole Papillon d'Amour. Tous droits réservés.</span></div>
+</footer>
+</data>
+<div data-c="root" app-catalog-cookie-banner="" data-h="div"></div>
+</data>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1872}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

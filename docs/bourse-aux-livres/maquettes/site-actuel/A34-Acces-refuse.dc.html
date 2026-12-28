@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Administration, espace réservé</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="base.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div class="ecran">
+<div class="racine">
+<data data-el="app-root" data-h="root"><data data-el="app-catalog-navigation" data-c="root" data-h="catalog-navigation" data-zone="app-catalog-navigation"><header data-c="catalog-navigation" class="catalog-header" data-zone="catalog-header"><div data-c="catalog-navigation" class="desktop-header"><div data-c="catalog-navigation" class="header-inner"><a data-c="catalog-navigation" aria-label="Vole Papillon d'Amour, accueil du catalogue" class="brand" href="C01-Accueil-membre.dc.html"><img data-c="catalog-navigation" src="images/papillon_without_back.png" alt="Vole Papillon d'Amour" width="42" height="42" class="brand-logo"/><span data-c="catalog-navigation" class="brand-copy"><span data-c="catalog-navigation" class="brand-name">Vole Papillon d'Amour</span><span data-c="catalog-navigation" class="brand-subtitle">Bourse aux livres · catalogue</span></span></a><nav data-c="catalog-navigation" aria-label="Navigation principale" class="main-navigation" data-zone="main-navigation"><a data-c="catalog-navigation" class="nav-link" href="C01-Accueil-membre.dc.html"> Accueil </a><a data-c="catalog-navigation" class="nav-link" href="P04-Recherche.dc.html"> Rechercher </a><a data-c="catalog-navigation" class="nav-link" href="C12-Coups-de-coeur.dc.html"> Trouver mon prochain livre </a><a data-c="catalog-navigation" class="nav-link" href="P08-Livres-rares.dc.html"> Livres rares </a><a data-c="catalog-navigation" class="nav-link" href="P03-Prochaines-dates.dc.html"> Les prochaines dates </a><a data-c="catalog-navigation" href="https://volepapillondamour.fr" target="_blank" rel="noopener noreferrer" class="association-link"> Le site de l’association <span data-c="catalog-navigation" aria-hidden="true">↗</span></a></nav>
+<div data-c="catalog-navigation" class="account-menu"><a data-c="catalog-navigation" aria-haspopup="true" title="Votre espace personnel" class="account-teaser connected" aria-expanded="false" href="C02-Livres-recherches.dc.html"><svg data-c="catalog-navigation" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" class="account-icon"><circle data-c="catalog-navigation" cx="12" cy="7.5" r="3.25" fill="none" stroke="currentColor" stroke-width="1.7"></circle><path data-c="catalog-navigation" d="M4.75 20c.72-3.1 3.1-5.1 7.25-5.1s6.53 2 7.25 5.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></svg><span data-c="catalog-navigation">Camille Martin</span></a></div>
+</div>
+</div>
+<div data-c="catalog-navigation" class="mobile-header"><div data-c="catalog-navigation" class="mobile-header-row"><a data-c="catalog-navigation" aria-label="Retour à l'accueil du catalogue" class="brand" href="C01-Accueil-membre.dc.html"><img data-c="catalog-navigation" src="images/papillon_without_back.png" alt="" width="34" height="34" class="brand-logo"/><span data-c="catalog-navigation" class="brand-copy"><span data-c="catalog-navigation" class="brand-name">Vole Papillon d'Amour</span><span data-c="catalog-navigation" class="brand-subtitle">Bourse aux livres · catalogue</span></span></a><span data-c="catalog-navigation" class="mobile-actions"><a data-c="catalog-navigation" href="https://volepapillondamour.fr/association/comment-aider" target="_blank" rel="noopener noreferrer" class="mobile-help">Nous aider</a><button data-c="catalog-navigation" type="button" class="menu-toggle" aria-expanded="false" aria-label="Ouvrir le menu"><span data-c="catalog-navigation"></span><span data-c="catalog-navigation"></span><span data-c="catalog-navigation"></span></button></span></div>
+<div data-c="catalog-navigation" class="mobile-crumb"><span data-c="catalog-navigation" aria-hidden="true"></span>Catalogue</div>
+</div>
+</header>
+</data>
+<main data-c="root" class="administration-route-main" data-zone="administration-route-main"><data data-el="router-outlet" data-c="root"></data>
+<data data-el="app-catalog-administration-page" data-h="catalog-administration-page"><section data-c="catalog-administration-page" aria-labelledby="admin-title" class="admin-shell" data-zone="admin-shell"><div data-c="catalog-administration-page" class="admin-layout"><aside data-c="catalog-administration-page" data-testid="admin-sidebar" aria-label="Navigation administration" class="admin-sidebar" data-zone="admin-sidebar"><div data-c="catalog-administration-page" class="admin-sidebar-brand"><span data-c="catalog-administration-page" aria-hidden="true" class="admin-sidebar-rule"></span><span data-c="catalog-administration-page" class="admin-sidebar-kicker">Administration</span><h2 data-c="catalog-administration-page" class="admin-sidebar-title">Bourse aux livres</h2>
+<span data-c="catalog-administration-page" class="admin-sidebar-status">Espace sécurisé</span></div>
+<div data-c="catalog-administration-page" class="admin-role-card"><span data-c="catalog-administration-page" class="admin-role-kicker">Votre rôle</span><strong data-c="catalog-administration-page">Compte sans droits</strong><p data-c="catalog-administration-page">Ce compte ne possède pas les droits d’administration.</p>
+</div>
+</aside>
+<div data-c="catalog-administration-page" class="admin-content"><div data-c="catalog-administration-page" data-testid="admin-access-denied" role="alert" class="admin-status admin-status-error"><span data-c="catalog-administration-page" class="admin-kicker">Accès refusé</span><h1 data-c="catalog-administration-page" id="admin-title">Espace réservé.</h1>
+<p data-c="catalog-administration-page">Votre compte ne possède pas les droits d’administration.</p>
+</div>
+</div>
+</div>
+</section>
+</data>
+</main>
+</data>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":986}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

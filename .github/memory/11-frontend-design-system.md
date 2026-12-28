@@ -10,6 +10,7 @@
 ## Catalog V2
 
 - Catalog has a separate editorial catalogue system, not the Website association-content shell. The canonical mockup contract is `docs/bourse-aux-livres/maquettes/catalogue/V2-CONVENTION.md`.
+- Start any Catalog evolution from the reference mockup of the deployed site, `docs/bourse-aux-livres/maquettes/site-actuel/README.md`, and update it after deployment.
 - Core palette: paper `#f7fbfe`, navy ink `#041d30`/`#072b45`, slate text, blue/cyan, and orange availability accents. Typography is Newsreader for headings, Libre Franklin for body/control text, and IBM Plex Mono for metadata and IDs.
 - The shell uses the association butterfly, 1280 px content maximum, 24 px mobile/44 px desktop gutters, a cyan-blue-orange rule, and a dedicated three-column footer. At 1040 px it changes to mobile navigation to prevent intermediate-width overflow.
 - Use shared book-card variants for home, search/list, rare, work, and detail contexts. Keep availability, future announcements, and rare-book price truthful and distinct; no fabricated stock, reservation, role, or physical-inventory state.

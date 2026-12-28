@@ -72,6 +72,10 @@ Si la spec ne liste aucun écran, note « Pas d'écran » dans le README et pass
 
 1. `Artifact` → `action: "quickstart"`, `intent: "design"`, puis suis les instructions du
    type Design. Le canvas part de **l'existant** :
+   - site des livres (`src/Catalog`) : **toujours** partir des écrans de
+     `docs/bourse-aux-livres/maquettes/site-actuel/` (lire son `README.md`) : copier les
+     `.dc.html` concernés avec `base.css`, `images/` et `fonts/`. Vérifier d'abord si le
+     site a changé depuis la date indiquée ;
    - convention visuelle : `docs/bourse-aux-livres/maquettes/catalogue/V2-CONVENTION.md` ;
    - écrans existants : `docs/bourse-aux-livres/maquettes/README.md` (liens des canvas
      publiés et sources `.dc.html`) et `docs/features/*/maquettes/sources/` ;
