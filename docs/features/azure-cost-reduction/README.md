@@ -11,6 +11,6 @@
 
 - [x] Analyse des coûts (lecture seule)
 - [x] Plan (Opus) : [`02-plan.md`](02-plan.md)
-- [ ] Implémentation (Codex) : [`HANDOFF.md`](HANDOFF.md)
-- [ ] Relecture (Sonnet)
+- [x] Implémentation (Codex) : [`HANDOFF.md`](HANDOFF.md)
+- [x] Relecture (Sonnet)
 - [ ] PR

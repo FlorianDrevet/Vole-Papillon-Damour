@@ -166,6 +166,9 @@ const workbook = {
       name: 'tabs',
     },
     tab('api', [
+      markdown(
+        'Les sondes `/health` réussies en moins d’une seconde ne sont pas stockées : elles ne comptent ni dans les volumes ni dans les percentiles.',
+      ),
       half(query(
         'Débit et échecs',
         `${api}\n| summarize Requetes = count(), Echecs = countif(Success == false) by bin(TimeGenerated, ${grain})`,

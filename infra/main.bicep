@@ -250,6 +250,9 @@ param availabilityTestsEnabled bool = true
 @maxValue(100)
 param applicationInsightsUiSamplingPercentage int = 100
 
+@description('Whether the Log Analytics ingestion filters are active. Set to false to store everything again.')
+param logAnalyticsIngestionFiltersEnabled bool = true
+
 @description('How often Azure evaluates scheduled query alerts')
 param monitoringEvaluationFrequency string = 'PT5M'
 
@@ -447,6 +450,7 @@ module logAnalyticsWorkspaceModule './modules/LogAnalyticsWorkspace/logAnalytics
   params: {
     location: targetLocation
     name: BuildResourceName('vpd', 'law', targetEnv)
+    ingestionFiltersEnabled: logAnalyticsIngestionFiltersEnabled
     tags: tags
   }
 }

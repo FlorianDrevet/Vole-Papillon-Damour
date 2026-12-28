@@ -190,8 +190,8 @@ Usage
 
 - La DCR et l'activation des tables ne peuvent pas être prouvées sans déploiement. `what-if`
   d'abord, puis contrôle de l'ingestion.
-- Retour arrière : retirer la liaison en posant `defaultDataCollectionRuleResourceId` à vide,
-  puis `Infra - deploy`. Les données déjà écartées ne reviennent pas.
+- Retour arrière : `logAnalyticsIngestionFiltersEnabled = false`, puis `Infra - deploy`
+  (paramètre ajouté après la relecture). Les données déjà écartées ne reviennent pas.
 - Constat antérieur, hors de ce lot : `apiServerErrorsAlert`, `apiLatencyAlert` et
   `slowBookMetadataAlert` filtrent `AppRoleName == "vpd-api"`, alors que les données portent
   `[vpd-cae-dev-fc]/vpd-api-ca-dev-fc`. Elles ne se déclenchent donc pas. Ne pas les corriger

@@ -44,6 +44,14 @@ BeforeAll {
         }
     }
 
+    # Compiled as [if(parameters('filtersEnabled'), '<kql>', 'source')], quotes doubled.
+    function Get-EnabledTransform {
+        param([string] $Expression)
+
+        $match = [regex]::Match($Expression, "^\[if\(parameters\('filtersEnabled'\), '(.+)', 'source'\)\]$")
+        return $match.Groups[1].Value.Replace("''", "'")
+    }
+
     $script:armResources = [System.Collections.Generic.List[object]]::new()
     Get-ArmResources -Template $script:armTemplate -Results $script:armResources
     $script:expectedTransforms = @{
@@ -86,14 +94,23 @@ Describe 'Workspace transformations ARM template' {
             @($flow.streams) | Should -HaveCount 1
             $stream = [string] $flow.streams[0]
             $script:expectedTransforms.ContainsKey($stream) | Should -BeTrue
-            $flow.transformKql | Should -Match '^source\b'
-            $flow.transformKql | Should -Not -Match '[\r\n]'
-            $actualTransforms[$stream] = $flow.transformKql
+            $kql = Get-EnabledTransform -Expression $flow.transformKql
+            $kql | Should -Match '^source\b'
+            $kql | Should -Not -Match '[\r\n]'
+            $actualTransforms[$stream] = $kql
         }
 
         @($actualTransforms.Keys | Sort-Object) | Should -Be @($script:expectedTransforms.Keys | Sort-Object)
         foreach ($stream in $script:expectedTransforms.Keys) {
             $actualTransforms[$stream] | Should -BeExactly $script:expectedTransforms[$stream]
+        }
+    }
+
+    It 'passes every table through unchanged when the filters are switched off' {
+        $rules = @($script:armResources | Where-Object { $_.type -ieq 'Microsoft.Insights/dataCollectionRules' })
+
+        foreach ($flow in @($rules[0].properties.dataFlows)) {
+            $flow.transformKql | Should -Match "^\[if\(parameters\('filtersEnabled'\), '.+', 'source'\)\]$"
         }
     }
 
@@ -109,6 +126,12 @@ Describe 'Workspace transformations ARM template' {
 
         $workspaceModule = $script:armTemplate.resources['logAnalyticsWorkspaceModule']
         $workspaceProperties = $workspaceModule.properties.template.variables.workspaceProperties
+        $workspaceModule.properties.template.resources['logAnalyticsWorkspace'].properties |
+            Should -BeExactly "[variables('workspaceProperties')]"
+        $link = $workspaceModule.properties.template.resources['workspaceTransformationLink'].properties.parameters
+        $link.name.value | Should -BeExactly "[parameters('name')]"
+        $link.workspaceProperties.value | Should -BeExactly "[variables('workspaceProperties')]"
+        $link.dataCollectionRuleResourceId.value | Should -Match "reference\('workspaceTransformations'\)\.outputs\.id\.value"
         $workspaceProperties.sku.name | Should -BeExactly "[parameters('sku')]"
         $workspaceProperties.retentionInDays | Should -BeExactly "[parameters('retentionInDays')]"
         $workspaceProperties.workspaceCapping.dailyQuotaGb | Should -BeExactly "[parameters('dailyQuotaGb')]"
@@ -129,6 +152,8 @@ Describe 'Workspace transformations ARM template' {
         @($transformTables.properties.schema.Keys) | Should -HaveCount 1
         @($transformTables.properties.schema.Keys) | Should -Contain 'name'
         $transformTables.properties.schema.name | Should -BeExactly "[variables('workspaceTransformTableNames')[copyIndex()]]"
+        $transformTables.properties.retentionInDays | Should -Be 7
+        $transformTables.properties.totalRetentionInDays | Should -Be 7
         @($otherTables.properties.Keys) | Should -Not -Contain 'schema'
     }
 
@@ -141,6 +166,7 @@ Describe 'Workspace transformations ARM template' {
         $linkDeployment | Should -HaveCount 1
         $dcrDeployment[0].dependsOn | Should -Contain 'workspaceTransformTables'
         $linkDeployment[0].dependsOn | Should -Contain 'workspaceTransformations'
+        $linkDeployment[0].dependsOn | Should -Contain 'sevenDayLogTables'
     }
 
     It 'keeps BackOffice and Scan at one minimum and two maximum replicas in compiled dev parameters' {

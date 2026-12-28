@@ -46,6 +46,9 @@ var workspaceTransformTableNames = [
 @description('Daily ingestion quota in GB (-1 for unlimited)')
 param dailyQuotaGb int = -1
 
+@description('Whether ingestion filters drop low-value telemetry. False stores everything again.')
+param ingestionFiltersEnabled bool = true
+
 @description('Resource tags')
 param tags object = {}
 
@@ -94,6 +97,7 @@ module workspaceTransformations './workspaceTransformations.module.bicep' = {
     name: '${name}-transforms'
     tags: tags
     workspaceResourceId: logAnalyticsWorkspace.id
+    filtersEnabled: ingestionFiltersEnabled
   }
   dependsOn: [
     workspaceTransformTables
@@ -111,6 +115,10 @@ module workspaceTransformationLink './workspaceTransformationLink.module.bicep' 
     workspaceProperties: workspaceProperties
     dataCollectionRuleResourceId: workspaceTransformations.outputs.id
   }
+  // Every table update must finish before the workspace is written again.
+  dependsOn: [
+    sevenDayLogTables
+  ]
 }
 
 output logAnalyticsWorkspaceId string = logAnalyticsWorkspace.id

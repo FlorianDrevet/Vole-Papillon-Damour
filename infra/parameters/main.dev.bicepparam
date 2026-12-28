@@ -267,6 +267,8 @@ param availabilityTestsEnabled = false
 // UI/public telemetry is high-volume and not used for operational alerting.
 // Keep API, worker and scan Application Insights at their module default (100%).
 param applicationInsightsUiSamplingPercentage = 25
+// Rollback switch: false makes every ingestion filter pass data through unchanged.
+param logAnalyticsIngestionFiltersEnabled = true
 // Four evaluations per day for DEV scheduled-query alerts.
 param monitoringEvaluationFrequency = 'PT6H'
 param monitoringWindowSize = 'PT6H'

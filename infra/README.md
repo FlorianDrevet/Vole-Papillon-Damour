@@ -71,9 +71,16 @@ Le lien est `defaultDataCollectionRuleResourceId` sur le workspace ; son effet p
 jusqu'à 60 minutes. Pour compter les appels SQL échantillonnés dans le classeur, utiliser
 `sum(ItemCount)`.
 
-Pour revenir en arrière, retirer la liaison en posant `defaultDataCollectionRuleResourceId`
-à vide puis lancer `Infra - deploy`. Les données déjà écartées ne peuvent pas être
-récupérées. Après déploiement, vérifier les volumes avec :
+Pour revenir en arrière, mettre `logAnalyticsIngestionFiltersEnabled = false` dans
+`parameters/main.dev.bicepparam`, puis lancer `Infra - deploy` : les cinq filtres laissent
+alors tout passer, avec le même délai. Vider `defaultDataCollectionRuleResourceId` à la main
+ne suffit pas, car le template repose le lien à chaque déploiement. Les données déjà écartées
+ne peuvent pas être récupérées.
+
+Le template écrit le workspace sans le lien, puis avec. Si un déploiement échoue entre les
+deux, l'ingestion complète peut reprendre : corriger et relancer `Infra - deploy`.
+
+Après déploiement, vérifier les volumes avec :
 
 ```kusto
 Usage
