@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Ma carte</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="base.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div class="ecran">
+<div class="racine">
+<data data-el="app-root" data-h="root"><data data-el="app-catalog-navigation" data-c="root" data-h="catalog-navigation" data-zone="app-catalog-navigation"><header data-c="catalog-navigation" class="catalog-header" data-zone="catalog-header"><div data-c="catalog-navigation" class="desktop-header"><div data-c="catalog-navigation" class="header-inner"><a data-c="catalog-navigation" aria-label="Vole Papillon d'Amour, accueil du catalogue" class="brand" href="C01-Accueil-membre.dc.html"><img data-c="catalog-navigation" src="images/papillon_without_back.png" alt="Vole Papillon d'Amour" width="42" height="42" class="brand-logo"/><span data-c="catalog-navigation" class="brand-copy"><span data-c="catalog-navigation" class="brand-name">Vole Papillon d'Amour</span><span data-c="catalog-navigation" class="brand-subtitle">Bourse aux livres · catalogue</span></span></a><nav data-c="catalog-navigation" aria-label="Navigation principale" class="main-navigation" data-zone="main-navigation"><a data-c="catalog-navigation" class="nav-link" href="C01-Accueil-membre.dc.html"> Accueil </a><a data-c="catalog-navigation" class="nav-link" href="P04-Recherche.dc.html"> Rechercher </a><a data-c="catalog-navigation" class="nav-link" href="C12-Coups-de-coeur.dc.html"> Trouver mon prochain livre </a><a data-c="catalog-navigation" class="nav-link" href="P08-Livres-rares.dc.html"> Livres rares </a><a data-c="catalog-navigation" class="nav-link" href="P03-Prochaines-dates.dc.html"> Les prochaines dates </a><a data-c="catalog-navigation" href="https://volepapillondamour.fr" target="_blank" rel="noopener noreferrer" class="association-link"> Le site de l’association <span data-c="catalog-navigation" aria-hidden="true">↗</span></a></nav>
+<div data-c="catalog-navigation" class="account-menu"><a data-c="catalog-navigation" aria-haspopup="true" title="Votre espace personnel" class="account-teaser connected" aria-expanded="false" href="C02-Livres-recherches.dc.html"><svg data-c="catalog-navigation" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" class="account-icon"><circle data-c="catalog-navigation" cx="12" cy="7.5" r="3.25" fill="none" stroke="currentColor" stroke-width="1.7"></circle><path data-c="catalog-navigation" d="M4.75 20c.72-3.1 3.1-5.1 7.25-5.1s6.53 2 7.25 5.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></svg><span data-c="catalog-navigation">Camille Martin</span></a></div>
+</div>
+</div>
+<div data-c="catalog-navigation" class="mobile-header"><div data-c="catalog-navigation" class="mobile-header-row"><a data-c="catalog-navigation" aria-label="Retour à l'accueil du catalogue" class="brand" href="C01-Accueil-membre.dc.html"><img data-c="catalog-navigation" src="images/papillon_without_back.png" alt="" width="34" height="34" class="brand-logo"/><span data-c="catalog-navigation" class="brand-copy"><span data-c="catalog-navigation" class="brand-name">Vole Papillon d'Amour</span><span data-c="catalog-navigation" class="brand-subtitle">Bourse aux livres · catalogue</span></span></a><span data-c="catalog-navigation" class="mobile-actions"><a data-c="catalog-navigation" href="https://volepapillondamour.fr/association/comment-aider" target="_blank" rel="noopener noreferrer" class="mobile-help">Nous aider</a><button data-c="catalog-navigation" type="button" class="menu-toggle" aria-expanded="false" aria-label="Ouvrir le menu"><span data-c="catalog-navigation"></span><span data-c="catalog-navigation"></span><span data-c="catalog-navigation"></span></button></span></div>
+<div data-c="catalog-navigation" class="mobile-crumb"><span data-c="catalog-navigation" aria-hidden="true"></span>Catalogue</div>
+</div>
+</header>
+</data>
+<main data-c="root" data-zone="main"><data data-el="router-outlet" data-c="root"></data>
+<data data-el="app-catalog-account-page" data-h="catalog-account-page"><section data-c="catalog-account-page" aria-labelledby="account-title" class="account-page page-width" data-zone="account-page"><div data-c="catalog-account-page" class="account-heading"><p data-c="catalog-account-page" class="eyebrow">Mon compte</p>
+<h1 data-c="catalog-account-page" id="account-title" class="account-heading-title">Ma carte.</h1>
+<p data-c="catalog-account-page" class="account-lead"></p>
+</div>
+<div data-c="catalog-account-page" role="tablist" aria-label="Navigation du compte" class="account-tabs"><button data-c="catalog-account-page" type="button" role="tab" id="account-watchlist-tab" aria-controls="account-watchlist-panel" class="account-tab" aria-selected="false"> Livres recherchés </button><button data-c="catalog-account-page" type="button" role="tab" id="account-selection-tab" aria-controls="account-selection-panel" class="account-tab" aria-selected="false"> Ma sélection </button><button data-c="catalog-account-page" type="button" role="tab" id="account-purchases-tab" aria-controls="account-purchases-panel" class="account-tab" aria-selected="false"> Mes achats </button><button data-c="catalog-account-page" type="button" role="tab" id="account-card-tab" aria-controls="account-card-panel" class="account-tab active" aria-selected="true"> Ma carte </button><button data-c="catalog-account-page" type="button" role="tab" id="account-preferences-tab" aria-controls="account-preferences-panel" class="account-tab" aria-selected="false"> Compte et données </button></div>
+<data data-el="app-account-card" data-c="catalog-account-page" id="account-card-panel" data-testid="account-card-panel" role="tabpanel" aria-labelledby="account-card-tab" data-h="account-card"><section data-c="account-card" aria-labelledby="member-card-title" class="member-card-panel" data-zone="member-card-panel"><article data-c="account-card" class="member-card"><header data-c="account-card" class="member-card-brand" data-zone="member-card-brand"><span data-c="account-card" aria-hidden="true" class="member-card-mark">VPD</span><p data-c="account-card">Vole Papillon d'Amour</p>
+</header>
+<h2 data-c="account-card" id="member-card-title">Ma carte de compte</h2>
+<div data-c="account-card" role="img" class="member-card-code member-card-qr" aria-label="QR code de votre carte de compte. Code de secours : EXEM-PLE0-0000"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 25 25" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h25v25H0z"></path><path stroke="#000000" d="M2 2.5h7m1 0h2m4 0h7M2 3.5h1m5 0h1m2 0h1m4 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m2 0h1m4 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m1 0h1m3 0h1m1 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h7M10 9.5h3M2 10.5h1m3 0h1m1 0h3m1 0h1m1 0h6m2 0h1M6 11.5h2m2 0h1m1 0h1m1 0h4m1 0h4M2 12.5h7m2 0h1m2 0h1m1 0h1m1 0h2m1 0h2M3 13.5h2m2 0h1m1 0h1m1 0h1m1 0h4m3 0h1M4 14.5h1m1 0h1m1 0h1m1 0h4m1 0h1m1 0h2m2 0h1M10 15.5h1m3 0h2m1 0h1m1 0h2m1 0h1M2 16.5h7m1 0h2m1 0h1m2 0h2m1 0h1m1 0h2M2 17.5h1m5 0h1m2 0h1m1 0h1m3 0h1m1 0h2M2 18.5h1m1 0h3m1 0h1m1 0h4m6 0h2M2 19.5h1m1 0h3m1 0h1m2 0h1m1 0h4m1 0h1m2 0h2M2 20.5h1m1 0h3m1 0h1m3 0h2m2 0h1M2 21.5h1m5 0h1m3 0h1m4 0h1m1 0h2m1 0h1M2 22.5h7m1 0h1m1 0h2m3 0h1m3 0h2"></path></svg>
+</div>
+<p data-c="account-card" class="member-card-name">Camille</p>
+<p data-c="account-card" class="member-card-recovery"><span data-c="account-card">Code de secours :</span><strong data-c="account-card">EXEM-PLE0-0000</strong></p>
+<p data-c="account-card" class="member-card-instruction">Présentez cette carte avant la validation de votre passage.</p>
+<button data-c="account-card" type="button" data-testid="rotate-card" class="member-card-button"> Renouveler ma carte </button></article>
+<aside data-c="account-card" aria-label="À savoir sur la carte de compte" class="member-card-note" data-zone="member-card-note"><p data-c="account-card">Présenter la carte est facultatif : une Vente anonyme reste toujours possible.</p>
+<p data-c="account-card">Le bénévole voit uniquement votre prénom.</p>
+</aside>
+</section>
+</data>
+</section>
+</data>
+</main>
+<data data-el="app-catalog-footer" data-c="root" data-h="catalog-footer"><footer data-c="catalog-footer" class="site-footer" data-zone="site-footer"><div data-c="catalog-footer" class="footer-grid page-width"><div data-c="catalog-footer" class="footer-brand"><span data-c="catalog-footer" class="footer-brand-line"><img data-c="catalog-footer" src="images/papillon_without_back.png" alt="" width="38" height="38"/><span data-c="catalog-footer">Vole Papillon d'Amour</span></span><p data-c="catalog-footer">Le catalogue de la bourse aux livres est un service de l'association. Les livres ne sont ni réservés, ni vendus en ligne : tout se passe sur place.</p>
+</div>
+<nav data-c="catalog-footer" data-testid="catalogue-links" aria-label="Liens du catalogue" class="footer-column" data-zone="footer-column"><span data-c="catalog-footer" class="footer-label">Le catalogue</span><a data-c="catalog-footer" href="P04-Recherche.dc.html">Rechercher un livre</a><a data-c="catalog-footer" href="P08-Livres-rares.dc.html">Livres rares</a><a data-c="catalog-footer" href="P03-Prochaines-dates.dc.html">Les prochaines dates</a><a data-c="catalog-footer" href="C02-Livres-recherches.dc.html">Mes livres suivis</a></nav>
+<nav data-c="catalog-footer" data-testid="association-links" aria-label="Liens de l'association" class="footer-column" data-zone="footer-column-2"><span data-c="catalog-footer" class="footer-label">L'association</span><a data-c="catalog-footer" href="https://volepapillondamour.fr" target="_blank" rel="noopener noreferrer">Le site de l'association</a><a data-c="catalog-footer" href="P19-Mentions-legales.dc.html">Mentions légales</a><a data-c="catalog-footer" href="P20-Confidentialite.dc.html">Confidentialité</a><a data-c="catalog-footer" href="P21-Donnees-personnelles.dc.html">Vos données &amp; RGPD</a><a data-c="catalog-footer" href="P22-Cookies.dc.html">Politique de cookies</a><a data-c="catalog-footer" href="P23-Accessibilite.dc.html">Accessibilité</a><a data-c="catalog-footer" href="P22-Cookies.dc.html" data-testid="manage-cookies">Gérer les cookies</a></nav>
+</div>
+<div data-c="catalog-footer" class="footer-bottom page-width"><span data-c="catalog-footer" class="footer-note">Aucune donnée n'est nécessaire pour consulter le catalogue</span><span data-c="catalog-footer" class="footer-copyright">© 2026 Vole Papillon d'Amour. Tous droits réservés.</span></div>
+</footer>
+</data>
+<div data-c="root" app-catalog-cookie-banner="" data-h="div"></div>
+</data>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1419}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

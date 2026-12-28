@@ -39,6 +39,16 @@ def zone_key(zone: str):
     return (re.sub(r"\d", "", head), int(number) if number else 0, zone)
 
 
+def inline_imports(src: Path, body: str) -> str:
+    """Remplace chaque <dc-import name="X"> par le contenu de X.dc.html (planches mobiles)."""
+
+    def content(match):
+        source = (src / f"{match.group(1)}.dc.html").read_text(encoding="utf-8")
+        return re.search(r"</helmet>(.*?)</x-dc>", source, re.S).group(1)
+
+    return re.sub(r'<dc-import name="([^"]+)"[^>]*></dc-import>', content, body)
+
+
 def export(src: Path, dest: Path, url: str, title: str) -> list:
     canvas = json.loads((src / "canvas.json").read_text(encoding="utf-8"))
     pages = {p["id"]: p["name"] for p in canvas.get("pages", [])} or {"main": title}
@@ -49,6 +59,11 @@ def export(src: Path, dest: Path, url: str, title: str) -> list:
         if (dest / sub).exists():
             shutil.rmtree(dest / sub)
         (dest / sub).mkdir(parents=True)
+
+    for assets in ("images", "fonts"):
+        if (src / assets).is_dir():
+            for sub in ("preview", "sources"):
+                shutil.copytree(src / assets, dest / sub / assets)
 
     # base.css (variables --admin-* et classes communes) est lié dans la tête de chaque
     # board ; il est intégré en ligne pour que chaque aperçu soit stylé sans dépendance.
@@ -64,7 +79,8 @@ def export(src: Path, dest: Path, url: str, title: str) -> list:
         body = re.search(r"</helmet>(.*?)</x-dc>", source, re.S)
         if not body:
             sys.exit(f"{name} : structure <x-dc><helmet>…</helmet>…</x-dc> attendue")
-        body = re.sub(r'href="([A-Za-z0-9_-]+)\.dc\.html"', r'href="\1.html"', body.group(1))
+        body = inline_imports(src, body.group(1))
+        body = re.sub(r'href="([A-Za-z0-9_-]+)\.dc\.html"', r'href="\1.html"', body)
         base_style = f"<style>{base_css}</style>" if base_css else ""
         (dest / "preview" / f"{stem}.html").write_text(
             "<!doctype html>\n<html lang=\"fr\">\n<head>\n<meta charset=\"utf-8\">\n"
