@@ -9,7 +9,11 @@ site déployé le 28 décembre 2026 (commit `28abd68`), à 1440 et 390 px : 75 �
 
 Les maquettes de [`../catalogue/`](../catalogue/) sont l'historique : ne plus partir d'elles.
 
-Évolution proposée pour les [DVD et vinyles](../dvd-vinyles/Main.dc.html).
+Évolution DVD et vinyles intégrée aux écrans de référence : [accueil](Main.dc.html),
+[recherche](P04-Recherche.dc.html), [fiche d’édition](P28-Fiche-support.dc.html) et
+[administration](A13-Catalogue.dc.html). Les parcours [Scanette](dvd-vinyles/Main.dc.html#tri),
+[caisse](dvd-vinyles/Main.dc.html#caisse) et [rapprochement](dvd-vinyles/Main.dc.html#admin)
+se consultent depuis ce même dossier.
 
 ## Fichiers
 

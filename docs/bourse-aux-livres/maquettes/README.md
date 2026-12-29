@@ -6,8 +6,8 @@ dossier et du design system du site (`src/Website`).
 > **Site des livres : partir de [`site-actuel/`](site-actuel/README.md)**, la maquette de référence
 > calée sur le site déployé ([en ligne](https://claude.ai/artifact/V88MGaCgm7jyuBwvy4Zad9)). `catalogue/` est conservé comme historique.
 
-**Évolution DVD et vinyles** — [ouvrir la maquette interactive](dvd-vinyles/Main.dc.html)
-ou [voir les parcours à essayer](dvd-vinyles/README.md).
+**Évolution DVD et vinyles** — [ouvrir la maquette interactive](site-actuel/P04-Recherche.dc.html)
+ou [voir les parcours à essayer](site-actuel/dvd-vinyles/README.md).
 
 | Canvas | Artboards | Spec de référence |
 |---|---|---|

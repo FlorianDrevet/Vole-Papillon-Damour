@@ -1,18 +1,18 @@
 @font-face {
   font-family: "Libre Franklin";
-  src: url("../site-actuel/fonts/libre-franklin-latin.woff2") format("woff2");
+  src: url("../fonts/libre-franklin-latin.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
   font-family: Newsreader;
-  src: url("../site-actuel/fonts/newsreader-latin-normal.woff2") format("woff2");
+  src: url("../fonts/newsreader-latin-normal.woff2") format("woff2");
   font-weight: 200 800;
   font-display: swap;
 }
 @font-face {
   font-family: "IBM Plex Mono";
-  src: url("../site-actuel/fonts/ibm-plex-mono-latin-400.woff2") format("woff2");
+  src: url("../fonts/ibm-plex-mono-latin-400.woff2") format("woff2");
   font-display: swap;
 }
 

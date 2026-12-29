@@ -2,7 +2,7 @@
 
 const screen = document.querySelector("#ecran");
 const announcement = document.querySelector("#annonce");
-const assets = "../site-actuel/images/";
+const assets = "../images/";
 const storageKey = "vpd-maquette-dvd-vinyles";
 const supports = { tous: "Tous", livre: "Livres", dvd: "DVD", disque: "Disques" };
 const singular = { livre: "Livre", dvd: "DVD", disque: "Disque" };
@@ -42,7 +42,7 @@ function restored() {
 }
 
 let state = restored();
-let current = "catalogue";
+let current = "tri";
 let returnFocus;
 let lastSale;
 let cart = [];
@@ -99,12 +99,12 @@ function art(item) {
 }
 
 function shell(content) {
-  return '<div class="site-header"><div class="wrap"><a class="brand" href="#catalogue">' +
+  return '<div class="site-header"><div class="wrap"><a class="brand" href="../Main.dc.html">' +
     '<img src="' + assets + 'papillon_without_back.png" alt="">Bourse aux livres</a></div></div>' + content;
 }
 
 function readRoute() {
-  const [route, opts] = (location.hash.slice(1) || "catalogue").split("?");
+  const [route, opts] = (location.hash.slice(1) || "tri").split("?");
   return { route, params: new URLSearchParams(opts) };
 }
 
