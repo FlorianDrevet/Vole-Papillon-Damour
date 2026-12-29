@@ -1,5 +1,5 @@
 import {Component, inject, PLATFORM_ID} from '@angular/core';
-import {ComponentFixture, fakeAsync, TestBed, tick} from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {NavigationEnd, Router} from '@angular/router';
 import {BehaviorSubject, Subject} from 'rxjs';
 
@@ -114,7 +114,7 @@ describe('BooksSiteTourComponent', () => {
     trigger.remove();
   });
 
-  it('closes on the close and later buttons and removes no-scroll', fakeAsync(() => {
+  it('closes on the close and later buttons and removes no-scroll', () => {
     service.open('manual');
     fixture.detectChanges();
     fixture.nativeElement.querySelector('[aria-label="Fermer la visite"]').click();
@@ -125,9 +125,8 @@ describe('BooksSiteTourComponent', () => {
     service.open('manual');
     fixture.detectChanges();
     fixture.nativeElement.querySelector('.books-tour-later').click();
-    tick();
     fixture.detectChanges();
     expect(service.isOpen()).toBeFalse();
     expect(document.body.classList.contains('no-scroll')).toBeFalse();
-  }));
+  });
 });

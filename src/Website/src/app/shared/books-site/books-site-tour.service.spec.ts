@@ -1,5 +1,5 @@
 import {Component, inject, PLATFORM_ID} from '@angular/core';
-import {ComponentFixture, fakeAsync, TestBed, tick} from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {NavigationEnd, Router} from '@angular/router';
 import {BehaviorSubject, Subject} from 'rxjs';
 
@@ -56,87 +56,93 @@ function createHarness(options: {
 
 describe('BooksSiteTourService', () => {
   beforeEach(() => {
+    jasmine.clock().install();
+    jasmine.clock().mockDate(new Date('2027-01-20T12:00:00Z'));
     window.localStorage.removeItem(BOOKS_TOUR_STORAGE_KEY);
   });
 
-  it('opens automatically one second after the cookie choice is complete', fakeAsync(() => {
+  afterEach(() => {
+    jasmine.clock().uninstall();
+  });
+
+  it('opens automatically one second after the cookie choice is complete', () => {
     const {service, bannerVisible, panelOpen} = createHarness({bannerVisible: true, panelOpen: true});
 
-    tick(1_000);
+    jasmine.clock().tick(1_000);
     expect(service.isOpen()).toBeFalse();
 
     bannerVisible.next(false);
     panelOpen.next(false);
-    tick(999);
+    jasmine.clock().tick(999);
     expect(service.isOpen()).toBeFalse();
-    tick(1);
+    jasmine.clock().tick(1);
 
     expect(service.isOpen()).toBeTrue();
     expect(window.localStorage.getItem(BOOKS_TOUR_STORAGE_KEY)).toBe('1');
-  }));
+  });
 
-  it('blocks automatic opening outside the home page', fakeAsync(() => {
+  it('blocks automatic opening outside the home page', () => {
     const {service} = createHarness({url: '/association'});
 
-    tick(1_000);
+    jasmine.clock().tick(1_000);
 
     expect(service.isOpen()).toBeFalse();
-  }));
+  });
 
-  it('cancels the automatic opening when navigation leaves home before the delay', fakeAsync(() => {
+  it('cancels the automatic opening when navigation leaves home before the delay', () => {
     const {service, router} = createHarness();
 
     router.url = '/association';
     (router.events as Subject<unknown>).next(new NavigationEnd(1, '/accueil', '/association'));
-    tick(1_000);
+    jasmine.clock().tick(1_000);
 
     expect(service.isOpen()).toBeFalse();
-  }));
+  });
 
-  it('blocks automatic opening while the cookie banner or panel is open', fakeAsync(() => {
+  it('blocks automatic opening while the cookie banner or panel is open', () => {
     const {service, bannerVisible, panelOpen} = createHarness();
 
     bannerVisible.next(true);
     panelOpen.next(true);
-    tick(1_000);
+    jasmine.clock().tick(1_000);
 
     expect(service.isOpen()).toBeFalse();
-  }));
+  });
 
-  it('blocks automatic opening while the mobile menu is open', fakeAsync(() => {
+  it('blocks automatic opening while the mobile menu is open', () => {
     const {service} = createHarness();
 
     service.setMobileMenuOpen(true);
-    tick(1_000);
+    jasmine.clock().tick(1_000);
 
     expect(service.isOpen()).toBeFalse();
-  }));
+  });
 
-  it('does not open automatically when the tour was already seen', fakeAsync(() => {
+  it('does not open automatically when the tour was already seen', () => {
     window.localStorage.setItem(BOOKS_TOUR_STORAGE_KEY, '1');
     const {service} = createHarness();
 
-    tick(1_000);
+    jasmine.clock().tick(1_000);
 
     expect(service.isOpen()).toBeFalse();
-  }));
+  });
 
-  it('does not open automatically when local storage is unavailable', fakeAsync(() => {
+  it('does not open automatically when local storage is unavailable', () => {
     spyOn(Storage.prototype, 'getItem').and.throwError('storage denied');
     const {service} = createHarness();
 
-    tick(1_000);
+    jasmine.clock().tick(1_000);
 
     expect(service.isOpen()).toBeFalse();
-  }));
+  });
 
-  it('does not open automatically during server rendering', fakeAsync(() => {
+  it('does not open automatically during server rendering', () => {
     const {service} = createHarness({platformId: 'server'});
 
-    tick(1_000);
+    jasmine.clock().tick(1_000);
 
     expect(service.isOpen()).toBeFalse();
-  }));
+  });
 
   it('opens manually at step one, marks the visit as seen, and resets on reopen', () => {
     window.localStorage.setItem(BOOKS_TOUR_STORAGE_KEY, '1');
