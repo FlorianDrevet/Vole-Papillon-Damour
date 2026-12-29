@@ -39,10 +39,14 @@ public sealed class MediaNoticeSearchTests
     [Fact]
     public async Task Bnf_VerifiesCodeAndPhysicalSupport_AndSharesAnActiveRequest()
     {
-        var handler = new StubHandler(async _ => { await Task.Delay(30); return Ok(Bnf); });
+        var response = new TaskCompletionSource<HttpResponseMessage>();
+        var handler = new StubHandler(_ => response.Task);
         using var search = Create(handler);
         var input = new MediaNoticeInput(MediaKind.Dvd, Code, null, null, null);
-        var results = await Task.WhenAll(search.SearchAsync(input, default), search.SearchAsync(input, default));
+        var first = search.SearchAsync(input, default);
+        var second = search.SearchAsync(input, default);
+        response.SetResult(Ok(Bnf));
+        var results = await Task.WhenAll(first, second);
         Assert.All(results, r => { Assert.Equal(MediaNoticeStatus.Found, r.Status); Assert.Equal("Film", Assert.Single(r.Candidates).Title); });
         Assert.Equal(1, handler.Calls);
     }
