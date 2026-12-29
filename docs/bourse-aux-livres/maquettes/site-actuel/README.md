@@ -9,6 +9,8 @@ site déployé le 28 décembre 2026 (commit `28abd68`), à 1440 et 390 px : 75 �
 
 Les maquettes de [`../catalogue/`](../catalogue/) sont l'historique : ne plus partir d'elles.
 
+Évolution proposée pour les [DVD et vinyles](../dvd-vinyles/Main.dc.html).
+
 ## Fichiers
 
 - `*.dc.html` : un écran, ouvrable dans un navigateur. Réduire la fenêtre montre la version mobile.
