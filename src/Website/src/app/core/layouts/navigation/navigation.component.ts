@@ -1,6 +1,7 @@
 import { Component, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { SITE_NAV_ITEMS, getActiveNavUrl, getBreadcrumb, SiteNavItem } from './nav-items';
+import {BOOKS_SITE_URL, isBooksLaunchActive} from '../../../shared/books-site/books-site';
 
 @Component({
   selector: 'app-navigation',
@@ -10,6 +11,8 @@ import { SITE_NAV_ITEMS, getActiveNavUrl, getBreadcrumb, SiteNavItem } from './n
 })
 export class NavigationComponent implements OnInit {
   readonly navItems: SiteNavItem[] = SITE_NAV_ITEMS;
+  readonly booksSiteUrl = `${BOOKS_SITE_URL}/`;
+  readonly booksLaunchActive = isBooksLaunchActive(new Date());
 
   url = signal<string>('');
   activeUrl = signal<string | null>(null);
