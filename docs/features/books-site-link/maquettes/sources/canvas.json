@@ -1,0 +1,196 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-29T16:45:00Z"
+ },
+ "title": "Lien vers le site des livres",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "E2 · Visite guidée, 1 Rechercher — ordinateur",
+   "is_interactive": true
+  },
+  "E2-Visite-2.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "E2 · Visite guidée, 2 Trouver une idée — ordinateur",
+   "is_interactive": true
+  },
+  "E2-Visite-3.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "E2 · Visite guidée, 3 Préparer ma visite — ordinateur",
+   "is_interactive": true
+  },
+  "E2-Visite-4.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "E2 · Visite guidée, 4 Suivre un livre — ordinateur",
+   "is_interactive": true
+  },
+  "E1-Accueil.dc.html": {
+   "x": 0,
+   "y": 1380,
+   "w": 1440,
+   "h": 1756,
+   "title": "E1 et E3 · Bouton permanent et encart — ordinateur",
+   "is_interactive": true
+  },
+  "E1-Indice.dc.html": {
+   "x": 1520,
+   "y": 1380,
+   "w": 1440,
+   "h": 620,
+   "title": "E1 · Après « Plus tard » — ordinateur",
+   "is_interactive": true
+  },
+  "E1-Compact.dc.html": {
+   "x": 1520,
+   "y": 2120,
+   "w": 1240,
+   "h": 420,
+   "title": "E1 · Navigation à 1240 px",
+   "is_interactive": true
+  },
+  "E2-Mobile-1.dc.html": {
+   "x": 0,
+   "y": 3620,
+   "w": 390,
+   "h": 844,
+   "title": "E2 · Visite guidée, 1 — mobile",
+   "is_interactive": true
+  },
+  "E2-Mobile-2.dc.html": {
+   "x": 470,
+   "y": 3620,
+   "w": 390,
+   "h": 844,
+   "title": "E2 · Visite guidée, 2 — mobile",
+   "is_interactive": true
+  },
+  "E2-Mobile-3.dc.html": {
+   "x": 940,
+   "y": 3620,
+   "w": 390,
+   "h": 844,
+   "title": "E2 · Visite guidée, 3 — mobile",
+   "is_interactive": true
+  },
+  "E2-Mobile-4.dc.html": {
+   "x": 1410,
+   "y": 3620,
+   "w": 390,
+   "h": 844,
+   "title": "E2 · Visite guidée, 4 — mobile",
+   "is_interactive": true
+  },
+  "E1-Indice-mobile.dc.html": {
+   "x": 1880,
+   "y": 3620,
+   "w": 390,
+   "h": 844,
+   "title": "E1 · Après « Plus tard » — mobile",
+   "is_interactive": true
+  },
+  "E1-Menu-mobile.dc.html": {
+   "x": 2350,
+   "y": 3620,
+   "w": 390,
+   "h": 844,
+   "title": "E1 · Menu ouvert — mobile",
+   "is_interactive": true
+  },
+  "E1-Accueil-mobile.dc.html": {
+   "x": 2820,
+   "y": 3620,
+   "w": 390,
+   "h": 2998,
+   "title": "E1 et E3 · Bouton permanent et encart — mobile",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "E2-Visite-2.dc.html",
+  "E2-Visite-3.dc.html",
+  "E2-Visite-4.dc.html",
+  "E1-Accueil.dc.html",
+  "E1-Indice.dc.html",
+  "E1-Compact.dc.html",
+  "E2-Mobile-1.dc.html",
+  "E2-Mobile-2.dc.html",
+  "E2-Mobile-3.dc.html",
+  "E2-Mobile-4.dc.html",
+  "E1-Indice-mobile.dc.html",
+  "E1-Menu-mobile.dc.html",
+  "E1-Accueil-mobile.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -300,
+   "text": "Visite guidée du site des livres (ordinateur)",
+   "kind": "title1",
+   "maxW": 2960
+  },
+  "t2": {
+   "x": 0,
+   "y": 1080,
+   "text": "Bouton permanent et encart d’accueil (ordinateur)",
+   "kind": "title1",
+   "maxW": 2960
+  },
+  "t3": {
+   "x": 0,
+   "y": 3320,
+   "text": "Mobile",
+   "kind": "title1",
+   "maxW": 1400
+  },
+  "n1": {
+   "x": 6080,
+   "y": 0,
+   "w": 380,
+   "text": "Ouverture de la visite : une seule fois par visiteur, sur l’accueil seulement, après son choix sur les cookies. Jamais sur le tableau du loto."
+  },
+  "n2": {
+   "x": 6080,
+   "y": 340,
+   "w": 380,
+   "text": "À corriger avant la mise en ligne : /trouver-mon-prochain-livre répond 404 en accès direct. Le bouton de l’étape 2 y mène."
+  },
+  "n3": {
+   "x": 3040,
+   "y": 1380,
+   "w": 380,
+   "text": "Permanent : le bouton « Bourse aux livres ». Temporaire, le temps du lancement : le badge « Nouveau », la visite automatique et l’encart."
+  },
+  "n4": {
+   "x": 3040,
+   "y": 1720,
+   "w": 380,
+   "text": "Sous 1360 px, le bouton devient « Livres ». Sous 1200 px, l’en-tête passe à la version mobile et le lien va dans la barre du fil d’Ariane."
+  },
+  "n5": {
+   "x": 0,
+   "y": 4550,
+   "w": 380,
+   "text": "Animations filmées sur le site en ligne le 29/12/2026. Exception : la page « Mes livres recherchés » de l’étape 4 vient de la maquette de référence, avec un exemple."
+  }
+ },
+ "designSystems": []
+}
