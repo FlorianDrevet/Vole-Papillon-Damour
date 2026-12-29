@@ -42,4 +42,11 @@ describe('HomeComponent', () => {
     expect(pageText).not.toContain('DEUX HEURES DE VOTRE TEMPS');
     expect(pageText).not.toContain('marché de Noël');
   });
+
+  it('places the books launch banner immediately after the events section', () => {
+    fixture.detectChanges();
+    const events = fixture.nativeElement.querySelector('app-vpd-events-section') as HTMLElement;
+
+    expect(events.nextElementSibling?.tagName.toLowerCase()).toBe('app-books-site-banner');
+  });
 });
