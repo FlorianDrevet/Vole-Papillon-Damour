@@ -2,9 +2,12 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Accueil, visiteur</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="supports.css">
+<script src="supports.js" defer></script>
 </head>
 <body>
 <x-dc>
@@ -27,7 +30,7 @@
 <div data-c="catalog-home-page" class="hero-inner page-width"><p data-c="catalog-home-page" class="eyebrow light"><span data-c="catalog-home-page" aria-hidden="true" class="hero-rule"></span>Catalogue de la bourse aux livres</p>
 <h1 data-c="catalog-home-page">Est-ce que ce livre sera <em data-c="catalog-home-page">à la bourse aux livres&nbsp;?</em></h1>
 <p data-c="catalog-home-page" class="hero-intro">Cherchez un titre, un auteur ou le code-barres au dos du livre. Sans compte, et en moins d'une minute.</p>
-<form data-c="catalog-home-page" novalidate="" class="hero-search"><span data-c="catalog-home-page" aria-hidden="true" class="search-icon"></span><label data-c="catalog-home-page" for="home-search" class="visually-hidden">Rechercher un titre, un auteur ou un ISBN</label><input data-c="catalog-home-page" id="home-search" name="search" placeholder="un titre, un auteur, ou le code-barres" autocomplete="off" value=""/><div data-c="catalog-home-page" class="hero-genre-field"><span data-c="catalog-home-page">Genre</span><div data-c="catalog-home-page" class="hero-genre-select"><button data-c="catalog-home-page" type="button" aria-label="Filtrer par genre" aria-haspopup="menu" aria-controls="catalog-home-genre-menu" class="hero-genre-select-trigger" aria-expanded="false"><span data-c="catalog-home-page">Tous les genres</span><svg data-c="catalog-home-page" aria-hidden="true" viewBox="0 0 12 8" class="hero-genre-select-chevron"><path data-c="catalog-home-page" d="m1 1 5 5 5-5"></path></svg></button></div>
+<form data-c="catalog-home-page" novalidate="" class="hero-search" action="P04-Recherche.dc.html"><span data-c="catalog-home-page" aria-hidden="true" class="search-icon"></span><label data-c="catalog-home-page" for="home-search" class="visually-hidden">Rechercher un titre, un auteur, un artiste ou un code-barres</label><input data-c="catalog-home-page" id="home-search" name="q" placeholder="Un titre, par exemple un film ou un vinyle" autocomplete="off" value=""/><div data-c="catalog-home-page" class="hero-genre-field"><span data-c="catalog-home-page">Genre</span><div data-c="catalog-home-page" class="hero-genre-select"><button data-c="catalog-home-page" type="button" aria-label="Filtrer par genre" aria-haspopup="menu" aria-controls="catalog-home-genre-menu" class="hero-genre-select-trigger" aria-expanded="false"><span data-c="catalog-home-page">Tous les genres</span><svg data-c="catalog-home-page" aria-hidden="true" viewBox="0 0 12 8" class="hero-genre-select-chevron"><path data-c="catalog-home-page" d="m1 1 5 5 5-5"></path></svg></button></div>
 </div>
 <button data-c="catalog-home-page" type="submit">Rechercher</button></form>
 <p data-c="catalog-home-page" class="hero-count"><strong data-c="catalog-home-page">20028</strong> titres dans le catalogue </p>

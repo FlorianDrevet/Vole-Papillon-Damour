@@ -2,9 +2,12 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Catalogue</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="supports.css">
+<script src="supports.js" defer></script>
 </head>
 <body>
 <x-dc>
@@ -38,6 +41,11 @@
 <div data-c="catalog-administration-page" class="admin-content"><section data-c="catalog-administration-page" aria-labelledby="admin-title" class="admin-view" data-zone="admin-view"><div data-c="catalog-administration-page" class="admin-heading"><span data-c="catalog-administration-page" aria-hidden="true" class="admin-accent"></span><span data-c="catalog-administration-page" class="admin-kicker">Travail</span><h1 data-c="catalog-administration-page" id="admin-title">Catalogue.</h1>
 <p data-c="catalog-administration-page" class="admin-intro">Consultez les livres disponibles, ajustez leur nombre d’exemplaires et ajoutez de nouveaux livres à partir d’un ISBN ou du référentiel bibliographique.</p>
 </div>
+<div class="support-tabs" role="group" aria-label="Supports"><button type="button" data-admin-support="all" aria-pressed="false">Tous</button><button type="button" data-admin-support="livre" aria-pressed="true">Livres</button><button type="button" data-admin-support="dvd" aria-pressed="false">DVD</button><button type="button" data-admin-support="disque" aria-pressed="false">Disques</button></div><section class="support-stock" hidden aria-labelledby="support-stock-title">
+<h2 id="support-stock-title">DVD et disques</h2>
+<p>Les fiches internes sont vérifiées avant publication.</p>
+<div class="support-rows"><article data-stock-support="dvd"><div><strong>Le Fabuleux Destin d’Amélie Poulain</strong><small>TF1 Vidéo · DVD vidéo</small></div><span>3 en stock · Publiée</span></article><article data-stock-support="disque"><div><strong>Random Access Memories</strong><small>Columbia · 2 LP</small></div><span>2 en stock · Publiée</span></article><article data-stock-support="disque"><div><strong>La Vie en rose</strong><small>Columbia · DF 3152 · gomme-laque</small></div><span>1 en stock · Publiée</span></article><article data-stock-support="disque"><div><strong>Blue Monday</strong><small>Factory · FAC 73 · 30 cm</small></div><span>1 en stock · Publiée</span></article><article data-stock-support="dvd"><div><strong>Sherlock — Saison 1</strong><small>Coffret · 2 DVD</small></div><span>0 en stock · Publiée</span></article><article data-stock-support="disque"><div><strong>Fantaisie militaire</strong><small>33⅓ tours · Barclay</small></div><span>1 en stock · Interne</span></article>
+</div><div class="support-links"><a href="dvd-vinyles/Main.dc.html#admin">Publication, corrections et écarts</a><a href="dvd-vinyles/Main.dc.html#tri">Scanner et trier</a><a href="dvd-vinyles/Main.dc.html#caisse">Caisse</a></div></section>
 <section data-c="catalog-administration-page" aria-labelledby="catalogue-books-title" class="catalogue-books-zone" data-zone="catalogue-books-zone"><div data-c="catalog-administration-page" class="section-heading section-heading-with-kicker catalogue-heading"><div data-c="catalog-administration-page"><span data-c="catalog-administration-page" class="section-kicker">Le fonds de livres</span><h2 data-c="catalog-administration-page" id="catalogue-books-title">Livres disponibles</h2>
 <p data-c="catalog-administration-page">1900 titres avec au moins un exemplaire disponible</p>
 </div>

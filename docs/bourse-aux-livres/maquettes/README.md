@@ -6,6 +6,9 @@ dossier et du design system du site (`src/Website`).
 > **Site des livres : partir de [`site-actuel/`](site-actuel/README.md)**, la maquette de référence
 > calée sur le site déployé ([en ligne](https://claude.ai/artifact/V88MGaCgm7jyuBwvy4Zad9)). `catalogue/` est conservé comme historique.
 
+**Évolution DVD et vinyles** — [ouvrir la maquette interactive](site-actuel/P04-Recherche.dc.html)
+ou [voir les parcours à essayer](site-actuel/dvd-vinyles/README.md).
+
 | Canvas | Artboards | Spec de référence |
 |---|---|---|
 | [Scanette](https://claude.ai/code/artifact/45cfe87a-9e3b-4cc0-9a13-cc6c9c8f34fb) | 12 | `03-parcours-benevole-scan.md` |
