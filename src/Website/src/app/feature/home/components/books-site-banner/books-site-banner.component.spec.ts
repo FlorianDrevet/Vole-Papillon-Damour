@@ -72,10 +72,15 @@ describe('BooksSiteBannerComponent', () => {
     expect(link.textContent).toContain('(nouvel onglet)');
   });
 
-  it('does not request a tour image before the tour opens', () => {
+  it('shows the fixed first-step screenshot as a lazy decorative preview', () => {
     const fixture = renderAt('2027-01-20T12:00:00Z');
+    const preview = fixture.nativeElement.querySelector('[data-zone="E3-encart"] img') as HTMLImageElement;
 
-    expect(fixture.nativeElement.querySelector('img')).toBeNull();
+    expect(preview.getAttribute('src')).toBe('/images/bourse-livres/visite-1-ordinateur-fixe.v1.webp');
+    expect(preview.getAttribute('width')).toBe('800');
+    expect(preview.getAttribute('height')).toBe('500');
+    expect(preview.alt).toBe('');
+    expect(preview.loading).toBe('lazy');
   });
 
   it('transfers the server-rendered Paris launch state to the browser', () => {
