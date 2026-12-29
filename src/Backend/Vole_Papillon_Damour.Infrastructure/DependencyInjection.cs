@@ -31,6 +31,8 @@ using Vole_Papillon_Damour.Infrastructure.Persistence;
 using Vole_Papillon_Damour.Infrastructure.Persistence.Repositories;
 using Vole_Papillon_Damour.Infrastructure.Services;
 using Vole_Papillon_Damour.Infrastructure.Services.Bibliographic;
+using Vole_Papillon_Damour.Infrastructure.Services.MediaNotices;
+using Vole_Papillon_Damour.Application.MediaCatalog.Queries;
 using Vole_Papillon_Damour.Infrastructure.Services.Isbndb;
 using Vole_Papillon_Damour.Infrastructure.Services.BookAlerts;
 using Vole_Papillon_Damour.Infrastructure.Services.FairDigest;
@@ -204,6 +206,9 @@ public static class DependencyInjection
         services.AddSingleton<IBookRecommendationWorkQueue, AzureBookRecommendationWorkQueue>();
         services.AddScoped<IBookNeighborWriter, SqlBookNeighborWriter>();
         AddBookEmbeddings(services, builderConfiguration);
+        services.AddSingleton<IMediaNoticeQuota, SqlMediaNoticeQuota>();
+        services.AddSingleton<IMediaNoticeSearch, MediaNoticeSearch>();
+        services.AddHttpClient("MediaNotices", client => client.Timeout = Timeout.InfiniteTimeSpan);
         services.AddHttpClient<IBnfSruClient, BnfSruClient>((serviceProvider, client) =>
         {
             var options = serviceProvider.GetRequiredService<IOptions<BibliographicOptions>>().Value;

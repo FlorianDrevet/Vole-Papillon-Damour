@@ -45,6 +45,7 @@ public sealed class ChangeMediaStockCommandHandler(IProjectDbContext db, IDateTi
         var edition = await db.MediaEditions.AsNoTracking().SingleOrDefaultAsync(e => e.Id == command.EditionId, cancellationToken);
         var stock = await db.MediaStocks.SingleOrDefaultAsync(s => s.EditionId == command.EditionId, cancellationToken);
         if (edition is null || stock is null) return MediaWrites.Missing();
+        if (command.ExpectedQuantity is { } expected && expected != stock.Quantity) return MediaWrites.Conflict();
         var delta = command.Type switch
         {
             MediaMovementType.Entry => command.Quantity,

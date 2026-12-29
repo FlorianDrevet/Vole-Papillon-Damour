@@ -12,6 +12,7 @@ import {AppComponent} from './app.component';
 import {ApplicationInsightsErrorHandler} from './application-insights-error-handler';
 import {ScanLoginComponent} from './auth/scan-login.component';
 import {ScannerComponent} from './scanner/scanner.component';
+import {MediaScanPanelComponent} from './media/media-scan-panel.component';
 import {ScanDiagnosticComponent} from './offline/scan-diagnostic.component';
 import {ScanRecoveryComponent} from './offline/scan-recovery.component';
 import {ScanStatusBarComponent} from './offline/scan-status-bar.component';
@@ -42,6 +43,7 @@ import {environment} from '../environments/environment';
     AppComponent,
     ScanLoginComponent,
     ScannerComponent,
+    MediaScanPanelComponent,
     ScanDiagnosticComponent,
     ScanRecoveryComponent,
     ScanStatusBarComponent,

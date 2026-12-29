@@ -48,6 +48,8 @@ public sealed class MediaMovement : Entity<Guid>
                 (editionId.HasValue || (quantity == 0 && normalizedNote is not null)) && relatedMovementId is null,
             MediaMovementType.Reconciliation => editionId.HasValue && quantity < 0 && relatedMovementId.HasValue &&
                 requestedQuantity is null,
+            MediaMovementType.Rejection => editionId.HasValue && quantity > 0 && sessionId is not null &&
+                requestedQuantity is null && relatedMovementId is null,
             MediaMovementType.Reversal => quantity >= 0 && (editionId.HasValue || quantity == 0) &&
                 relatedMovementId.HasValue && normalizedNote is not null && requestedQuantity is null,
             _ => false

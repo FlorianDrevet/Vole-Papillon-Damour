@@ -9,4 +9,4 @@ namespace Vole_Papillon_Damour.Application.MediaCatalog.Commands;
 
 public sealed record ChangeMediaStockCommand(
     Guid OperationId, Guid EditionId, MediaMovementType Type, int Quantity, string? Note, UserId Author,
-    ScanSessionId? SessionId = null, AssoEventsId? FairId = null) : IRequest<ErrorOr<MediaStockChangeResult>>;
+    ScanSessionId? SessionId = null, AssoEventsId? FairId = null, int? ExpectedQuantity = null) : IRequest<ErrorOr<MediaStockChangeResult>>;

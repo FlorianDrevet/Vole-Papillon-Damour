@@ -8,4 +8,4 @@ namespace Vole_Papillon_Damour.Application.MediaCatalog.Commands;
 
 public sealed record RecordMediaSaleCommand(
     Guid OperationId, MediaKind Kind, Guid? EditionId, int Quantity, bool AllowDiscrepancy,
-    string? Note, UserId Author, AssoEventsId FairId, Guid CheckoutPassageId) : IRequest<ErrorOr<MediaSaleResult>>;
+    string? Note, UserId Author, AssoEventsId FairId, Guid CheckoutPassageId, DateTime? OccurredAt = null) : IRequest<ErrorOr<MediaSaleResult>>;

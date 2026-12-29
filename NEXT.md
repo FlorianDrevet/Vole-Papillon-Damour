@@ -13,6 +13,18 @@
 
 ---
 
+### Pilote DVD et disques — 2026-12-29
+
+Les cinq lots du [plan](docs/bourse-aux-livres/plan/09-dvd-vinyles.md) sont regroupés dans la [PR #460](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/460). Les fiches, le stock, la Scanette hors ligne, l’administration, les notices à la demande et le catalogue public sont raccordés. Aucun enrichissement Worker n’est planifié. Les activations du pilote sont fermées par défaut.
+
+La recette Aspire locale avec les comptes Keycloak a vérifié les droits, la création et le tri, le rejeu, la caisse concurrente sur le dernier exemplaire, les écarts, leur rapprochement et leur annulation, la publication et les notices. La commande reproductible est `rtk proxy pwsh -NoProfile -File tools/Test-LocalMediaPilot.ps1` avec un AppHost local isolé. Elle crée une bourse de recette et conserve ses journaux. Elle ferme ses activations et masque ses fiches à la fin.
+
+Les tests .NET hors catégorie SqlServerIntegration et les tests Scan passent. Catalog conserve trois échecs de tests de compte reproduits sur `main`. Les builds Scan et Catalog passent. La consultation responsive est vérifiée à 390 et 1440 px. La recette physique sur deux appareils, l’imprimante et le p95 sur des dons réels restent à faire.
+
+Aucun déploiement n’a été effectué. Avant ouverture, appliquer les migrations additives avec Books, déployer les clients compatibles et activer une seule bourse. Valider ensuite le stock et les droits des fournisseurs avant d’ouvrir le public ou UPCitemdb.
+
+---
+
 ### Incident API Container Apps — 2026-12-11
 
 L'API de production est joignable sur son FQDN ACA : `/health` et `/actuality/latest`

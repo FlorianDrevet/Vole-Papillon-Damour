@@ -17,6 +17,7 @@ public sealed class RecordMediaSaleCommandHandler(IProjectDbContext db, IDateTim
         if (command.OperationId == Guid.Empty || command.CheckoutPassageId == Guid.Empty || command.EditionId == Guid.Empty ||
             !Enum.IsDefined(command.Kind) || !MediaWrites.ValidAuthor(command.Author) || command.FairId is null ||
             command.Quantity is <= 0 or > 100_000 || note?.Length > 500 ||
+            (command.OccurredAt is { } time && time.Kind != DateTimeKind.Utc) ||
             (command.EditionId is null && (!command.AllowDiscrepancy || note is null)))
             return MediaWrites.Invalid("La vente, la bourse ou la description sont invalides.");
 
@@ -50,7 +51,7 @@ public sealed class RecordMediaSaleCommandHandler(IProjectDbContext db, IDateTim
         var newPassage = !await db.CheckoutPassages.AnyAsync(p => p.Id == command.CheckoutPassageId, cancellationToken);
         if (newPassage) db.CheckoutPassages.Add(CheckoutPassage.OpenFromSale(command.CheckoutPassageId, clock.UtcNow, clock.UtcNow));
         var movement = MediaMovement.Create(command.OperationId, command.Kind, command.EditionId, MediaMovementType.Sale,
-            -deducted, command.Author, clock.UtcNow, note, command.Quantity, fairId: command.FairId,
+            -deducted, command.Author, command.OccurredAt is { } at && at <= clock.UtcNow ? at : clock.UtcNow, note, command.Quantity, fairId: command.FairId,
             checkoutPassageId: command.CheckoutPassageId);
         db.MediaMovements.Add(movement);
         if (MediaDiscrepancy.FromSale(movement) is { } discrepancy) db.MediaDiscrepancies.Add(discrepancy);

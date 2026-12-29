@@ -17,6 +17,12 @@ public sealed class SearchMediaCatalogQueryHandler(IProjectDbContext db)
         var size = MediaQueries.Size(query.PageSize);
         var editions = MediaQueries.Summaries(db);
         if (query.Kind is { } kind) editions = editions.Where(e => e.Kind == kind);
+        if (query.FairId == Guid.Empty) return MediaQueries.Invalid();
+        if (query.FairId is { } fair)
+        {
+            var fairId = Vole_Papillon_Damour.Domain.EventsAggregate.ValueObjects.AssoEventsId.Create(fair);
+            editions = editions.Where(e => db.MediaMovements.Any(m => m.EditionId == e.Id && m.FairId == fairId));
+        }
         if (!string.IsNullOrEmpty(search))
         {
             if (MediaReference.TryParse(search, out var id)) editions = editions.Where(e => e.Id == id);

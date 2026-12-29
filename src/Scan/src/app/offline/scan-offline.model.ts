@@ -1,5 +1,5 @@
 export const scanDatabaseName = 'vpd-scan';
-export const scanDatabaseVersion = 8;
+export const scanDatabaseVersion = 9;
 
 export const scanStoreNames = {
   catalog: 'catalog',
@@ -10,6 +10,8 @@ export const scanStoreNames = {
   rarePhotoQueue: 'rarePhotoQueue',
   rareSales: 'rareSales',
   passageAssociations: 'passageAssociations',
+  media: 'media',
+  mediaOutbox: 'mediaOutbox',
 } as const;
 
 export type ScanStoreName = typeof scanStoreNames[keyof typeof scanStoreNames];

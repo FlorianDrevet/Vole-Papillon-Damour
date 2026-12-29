@@ -17,5 +17,6 @@ public sealed record MediaEditionSummary
     public int? DiscCount { get; init; }
     public MediaPublication Publication { get; init; }
     public int Quantity { get; init; }
+    public IReadOnlyList<string> Gtins { get; init; } = [];
     public string Reference => MediaReference.Format(Id);
 }

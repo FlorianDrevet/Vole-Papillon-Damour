@@ -1,0 +1,116 @@
+<section class="media-admin">
+  <a routerLink="/administration/overview">← Administration</a>
+  <h1>DVD et disques</h1>
+  <p>Fiches, stock et activation du pilote.</p>
+  <ng-container *ngIf="ready; else loginView">
+    <nav aria-label="Gestion des supports">
+      <button *ngFor="let t of tabs" type="button" [class.active]="tab === t.id" (click)="changeTab(t.id)">{{ t.label }}</button>
+    </nav>
+    <p *ngIf="error" role="alert">{{ error }}</p><p *ngIf="message" role="status">{{ message }}</p>
+    <fieldset [disabled]="busy">
+      <ng-container *ngIf="tab === 'stock'">
+        <ng-container *ngIf="!editing; else form">
+          <form (ngSubmit)="page = 1; load()">
+            <label>Rechercher <input name="search" [(ngModel)]="search" maxlength="100"></label>
+            <label>Support <select name="kind" [(ngModel)]="kind"><option [ngValue]="null">Tous</option><option [ngValue]="1">DVD</option><option [ngValue]="2">Disque</option></select></label>
+            <button>Rechercher</button><button type="button" (click)="newEdition()">Créer une fiche</button>
+          </form>
+          <ul><li *ngFor="let e of editions"><button type="button" (click)="editEdition(e.id)">{{ e.title }} · {{ e.kind === 1 ? 'DVD' : 'Disque' }} · {{ e.quantity }} en stock</button></li></ul>
+        </ng-container>
+        <ng-template #form>
+          <form class="edition-form" (ngSubmit)="saveEdition()">
+            <h2>{{ editionId ? 'Modifier la fiche' : 'Nouvelle fiche' }}</h2>
+            <label>Support <select name="editKind" [(ngModel)]="editKind" [disabled]="!!editionId"><option [ngValue]="1">DVD</option><option [ngValue]="2">Disque</option></select></label>
+            <label>Titre <input name="title" [(ngModel)]="title" required maxlength="500"></label>
+            <label>Codes commerciaux <input name="gtins" [(ngModel)]="gtins" placeholder="Codes séparés par des virgules"></label>
+            <ng-container *ngIf="editKind === 1; else discForm">
+              <label>Année <input type="number" name="dvdYear" [(ngModel)]="dvd.releaseYear"></label>
+              <label>Nombre de disques <input type="number" name="dvdCount" [(ngModel)]="dvd.discCount"></label>
+              <label>Distributeur <input name="distributor" [(ngModel)]="dvd.distributor"></label>
+              <label>Langues <input name="languages" [(ngModel)]="dvd.languages"></label>
+              <label>Sous-titres <input name="subtitles" [(ngModel)]="dvd.subtitles"></label>
+              <label>Zone <input name="region" [(ngModel)]="dvd.region"></label>
+            </ng-container>
+            <ng-template #discForm>
+              <label>Artiste <input name="artist" [(ngModel)]="disc.artist"></label>
+              <label>Label <input name="label" [(ngModel)]="disc.label"></label>
+              <label>Référence catalogue <input name="catalogue" [(ngModel)]="disc.catalogueNumber"></label>
+              <label>Année <input type="number" name="discYear" [(ngModel)]="disc.releaseYear"></label>
+              <label>Nombre de disques <input type="number" name="discCount" [(ngModel)]="disc.discCount"></label>
+              <label>Vitesse <select name="speed" [(ngModel)]="disc.speed"><option *ngFor="let s of speeds; index as i" [ngValue]="i">{{ s }}</option></select></label>
+              <label *ngIf="disc.speed === 5">Tours/minute <input type="number" step="0.001" name="rpm" [(ngModel)]="disc.otherRpm"></label>
+              <label>Diamètre <select name="diameter" [(ngModel)]="disc.diameter"><option *ngFor="let s of diameters; index as i" [ngValue]="i">{{ s }}</option></select></label>
+              <label *ngIf="disc.diameter === 4">Diamètre en mm <input type="number" name="mm" [(ngModel)]="disc.otherDiameterMm"></label>
+              <label>Matière <select name="material" [(ngModel)]="disc.material"><option *ngFor="let s of materials; index as i" [ngValue]="i">{{ s }}</option></select></label>
+              <label *ngIf="disc.material === 3">Autre matière <input name="otherMaterial" [(ngModel)]="disc.otherMaterial"></label>
+              <label>Pays <input name="country" [(ngModel)]="disc.country"></label>
+              <label>Type d’édition <input name="editionType" [(ngModel)]="disc.editionType"></label>
+              <label>Couleur <input name="colour" [(ngModel)]="disc.colour"></label>
+              <label>Autre titre <input name="otherTitle" [(ngModel)]="disc.otherTitle"></label>
+            </ng-template>
+            <button>Enregistrer la fiche</button>
+          </form>
+          <section *ngIf="editionId">
+            <h3>Publication et stock</h3>
+            <p>État actuel · {{ publication === 1 ? 'Publié' : publication === 2 ? 'Masqué' : 'Interne' }}</p>
+            <button type="button" (click)="publish(true)">Publier</button><button type="button" (click)="publish(false)">Masquer</button>
+            <label>Quantité physique <input type="number" min="0" [(ngModel)]="stockQuantity"></label>
+            <label>Motif <input [(ngModel)]="note" maxlength="500"></label>
+            <button type="button" (click)="correctStock()">Corriger le stock</button>
+          </section>
+          <button type="button" (click)="editing = false; load()">Retour au stock</button>
+        </ng-template>
+      </ng-container>
+      <ng-container *ngIf="tab === 'count'">
+        <h2>Comptage physique</h2>
+        <p>Choisissez une bourse pour retrouver les éditions manipulées. Le stock est global. Comptez tous les exemplaires de l’édition avant de le corriger.</p>
+        <label>Bourse <select [(ngModel)]="filterFairId" (ngModelChange)="selectFair()"><option value="">Choisir</option><option *ngFor="let f of fairs" [value]="f.id">{{ f.name }}</option></select></label>
+        <button type="button" [disabled]="fairPage <= 1" (click)="moveFairPage(-1)">Bourses précédentes</button>
+        <button type="button" [disabled]="!fairHasMore" (click)="moveFairPage(1)">Bourses suivantes</button>
+        <ul><li *ngFor="let e of editions">{{ e.title }} · {{ e.kind === 1 ? 'DVD' : 'Disque' }} · stock global {{ e.quantity }}
+          <button type="button" (click)="startCount(e)">Compter</button>
+          <div *ngIf="countEdition?.id === e.id"><label>Quantité physique totale <input type="number" min="0" [(ngModel)]="physicalCount"></label>
+            <label>Motif <input [(ngModel)]="countNote" maxlength="500"></label><button type="button" (click)="saveCount()">Enregistrer le comptage</button></div>
+        </li></ul>
+      </ng-container>
+      <ng-container *ngIf="tab === 'pilot'">
+        <h2>Activation par bourse</h2>
+        <label>Bourse <select [(ngModel)]="fairId" (ngModelChange)="selectFair()"><option *ngFor="let f of fairs" [value]="f.id">{{ f.name }}</option></select></label>
+        <div *ngIf="pilot as p">
+          <label><input type="checkbox" [(ngModel)]="p.internalEnabled"> Autoriser les gestes internes de cette bourse</label>
+          <label><input type="checkbox" [(ngModel)]="p.noticesEnabled"> Autoriser les notices de cette bourse</label>
+          <label><input type="checkbox" [(ngModel)]="p.publicEnabled"> Autoriser l’exposition publique globale</label>
+          <button type="button" (click)="savePilot()">Enregistrer les réglages</button>
+        </div>
+        <button type="button" [disabled]="fairPage <= 1" (click)="moveFairPage(-1)">Précédentes</button>
+        <button type="button" [disabled]="!fairHasMore" (click)="moveFairPage(1)">Suivantes</button>
+      </ng-container>
+      <ng-container *ngIf="tab === 'journal' || tab === 'discrepancies'">
+        <form (ngSubmit)="page = 1; load()">
+          <label>Bourse <select name="fair" [(ngModel)]="filterFairId"><option value="">Toutes</option><option *ngFor="let f of fairs" [value]="f.id">{{ f.name }}</option></select></label>
+          <label>Support <select name="filterKind" [(ngModel)]="kind"><option [ngValue]="null">Tous</option><option [ngValue]="1">DVD</option><option [ngValue]="2">Disque</option></select></label>
+          <button>Filtrer</button>
+        </form>
+        <button type="button" [disabled]="fairPage <= 1" (click)="moveFairPage(-1)">Bourses précédentes</button>
+        <button type="button" [disabled]="!fairHasMore" (click)="moveFairPage(1)">Bourses suivantes</button>
+        <ul *ngIf="tab === 'journal'"><li *ngFor="let m of movements">{{ m.occurredAt | date:'short' }} · {{ m.kind === 1 ? 'DVD' : 'Disque' }} · mouvement {{ m.type }} · {{ m.quantity }} · {{ m.note }}</li></ul>
+        <ul *ngIf="tab === 'discrepancies'"><li *ngFor="let d of discrepancies">
+          {{ d.occurredAt | date:'short' }} · {{ d.kind === 1 ? 'DVD' : 'Disque' }} · reste à déduire {{ d.remainingQuantity }} · état {{ d.status }} · {{ d.note }}
+          <button type="button" *ngIf="d.status === 1" (click)="selectedDiscrepancy = d.saleMovementId; resolveEdition = d.editionId || ''; resolveSearch = ''; resolutionMatches = []; note = ''">Traiter</button>
+          <div *ngIf="selectedDiscrepancy === d.saleMovementId">
+            <label>Rechercher une fiche <input [(ngModel)]="resolveSearch"></label><button type="button" (click)="findResolution(d.kind)">Chercher</button>
+            <button type="button" *ngFor="let e of resolutionMatches" (click)="resolveEdition = e.id">{{ e.title }} · {{ e.reference }}</button>
+            <p *ngIf="resolveEdition">Fiche sélectionnée · {{ resolveEdition }}</p><label>Motif <input [(ngModel)]="note"></label>
+            <button type="button" (click)="resolve(d.saleMovementId, false)">Rapprocher</button>
+            <button type="button" (click)="resolve(d.saleMovementId, true)">Annuler la vente</button>
+          </div>
+        </li></ul>
+      </ng-container>
+      <div *ngIf="tab !== 'pilot' && !editing" class="pages">
+        <button type="button" [disabled]="page <= 1" (click)="movePage(-1)">Précédent</button>
+        <span>Page {{ page }}</span><button type="button" [disabled]="!hasMore" (click)="movePage(1)">Suivant</button>
+      </div>
+    </fieldset>
+  </ng-container>
+  <ng-template #loginView><p>Connectez-vous avec un compte administrateur pour gérer les supports.</p><button type="button" (click)="login()">Se connecter</button></ng-template>
+</section>

@@ -743,12 +743,13 @@ export class SupvanLabelPrinter implements LabelPrinter {
     }
 
     this.log(`Rouleau : ${material.widthMm}×${material.heightMm} mm, écart ${material.gapMm} mm, restantes ${material.remaining ?? '?'}.`);
-    if (barcodeModuleDots(material.widthMm) < 2) {
+    if (job.format !== 'media' && barcodeModuleDots(material.widthMm) < 2) {
       this.log('Attention : rouleau étroit, code-barres très serré (peut être illisible).');
     }
 
     const image = renderLabel({
       code: job.code,
+      format: job.format,
       price: job.price,
       widthMm: material.widthMm,
       heightMm: material.heightMm,

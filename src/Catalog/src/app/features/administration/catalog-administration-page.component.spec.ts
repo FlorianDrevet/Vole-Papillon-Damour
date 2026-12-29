@@ -1041,6 +1041,7 @@ describe('CatalogAdministrationPageComponent', () => {
     );
 
     expect(links.map(link => link.getAttribute('href'))).toEqual([
+      '/administration/medias',
       '/administration/overview',
       '/administration/sessions',
       '/administration/dead-stock',

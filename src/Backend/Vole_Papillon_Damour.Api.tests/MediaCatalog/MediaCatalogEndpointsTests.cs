@@ -12,6 +12,10 @@ namespace Vole_Papillon_Damour.Api.tests.MediaCatalog;
 public sealed class MediaCatalogEndpointsTests
 {
     [Theory]
+    [InlineData("/scan/media/operations", "ScanVolunteer")]
+    [InlineData("/scan/media/cache", "ScanVolunteer")]
+    [InlineData("/administration/media/pilots/{fairId:guid}", "Administration")]
+    [InlineData("/scan/media/pilots", "ScanVolunteer")]
     [InlineData("/scan/media/lookup", "ScanVolunteer")]
     [InlineData("/administration/media", "Administration")]
     [InlineData("/administration/media/{id:guid}", "Administration")]

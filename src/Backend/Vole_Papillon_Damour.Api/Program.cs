@@ -85,7 +85,7 @@ if (!string.IsNullOrWhiteSpace(applicationInsightsConnectionString))
         .WithTracing(tracing => tracing
             .AddSource(BookScanTelemetry.ActivitySourceName)
             .AddSource(BookRecommendationTelemetry.ActivitySourceName))
-        .WithMetrics(metrics => metrics.AddMeter(BookScanTelemetry.MeterName));
+        .WithMetrics(metrics => metrics.AddMeter(BookScanTelemetry.MeterName, MediaNoticeTelemetry.MeterName));
 }
 
 builder.Services

@@ -53,6 +53,10 @@ public interface IProjectDbContext
     DbSet<MediaStock> MediaStocks => throw new NotSupportedException();
     DbSet<MediaMovement> MediaMovements => throw new NotSupportedException();
     DbSet<MediaDiscrepancy> MediaDiscrepancies => throw new NotSupportedException();
+    DbSet<MediaPilot> MediaPilots => throw new NotSupportedException();
+    DbSet<MediaPilotWindow> MediaPilotWindows => throw new NotSupportedException();
+    DbSet<MediaScanReceipt> MediaScanReceipts => throw new NotSupportedException();
+    Task<IReadOnlyList<MediaChangePosition>> ReadMediaChangesAsync(byte[] after, int take, CancellationToken cancellationToken) => throw new NotSupportedException();
     DbSet<ScanSession> ScanSessions { get; }
     DbSet<AssociationSettings> AssociationSettings { get; }
     DbSet<Watchlist> Watchlists { get; }

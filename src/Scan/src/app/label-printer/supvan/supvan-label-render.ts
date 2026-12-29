@@ -1,3 +1,4 @@
+import {BarcodeFormat, QRCodeWriter} from '@zxing/library';
 import {ean13Modules} from '../ean13';
 import {DOTS_PER_MM, InkImage, PRINTHEAD_WIDTH_MM} from './supvan-raster';
 
@@ -5,6 +6,7 @@ import {DOTS_PER_MM, InkImage, PRINTHEAD_WIDTH_MM} from './supvan-raster';
 // `widthMm` = largeur du rouleau (sens de la tête d'impression), `heightMm` = longueur d'une étiquette (sens d'avance).
 export interface LabelRenderOptions {
   code: string;
+  format?: 'media';
   price: string | null;
   widthMm: number;
   heightMm: number;
@@ -32,6 +34,18 @@ export function renderLabel(options: LabelRenderOptions): InkImage {
   context.textBaseline = 'alphabetic';
   context.textAlign = 'center';
 
+  if (options.format === 'media') {
+    const qr = new QRCodeWriter().encode(options.code, BarcodeFormat.QR_CODE, 0, 0, new Map());
+    const dots = Math.floor(Math.min(width, height - 24) / qr.getWidth());
+    if (dots < 2) throw new Error('Rouleau trop petit pour un QR code lisible.');
+    const size = qr.getWidth() * dots;
+    const x0 = Math.floor((width - size) / 2), y0 = Math.floor((height - 24 - size) / 2);
+    for (let y = 0; y < qr.getHeight(); y++) for (let x = 0; x < qr.getWidth(); x++) {
+      if (qr.get(x, y)) context.fillRect(x0 + x * dots, y0 + y * dots, dots, dots);
+    }
+    context.font = '12px monospace';
+    context.fillText(options.code, width / 2, height - 5, width - 8);
+  } else {
   const modules = ean13Modules(options.code);
   const moduleDots = Math.max(1, Math.floor(width / (modules.length + 2 * QUIET_ZONE_MODULES)));
   const barcodeWidth = modules.length * moduleDots;
@@ -62,6 +76,8 @@ export function renderLabel(options: LabelRenderOptions): InkImage {
   if (options.price) {
     context.font = `bold ${textHeight}px sans-serif`;
     context.fillText(options.price, width / 2, digitsBaseline + priceHeight, width - 2 * margin);
+  }
+
   }
 
   if (options.border) {

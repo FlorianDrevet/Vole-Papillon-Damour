@@ -1,0 +1,35 @@
+<section class="page-width media-detail">
+  <a routerLink="/catalogue">← Retour au catalogue</a>
+  <p *ngIf="loading" role="status">Chargement de la fiche…</p>
+  <p *ngIf="!loading && !details" role="alert">Cette fiche est introuvable.</p>
+  <article *ngIf="details as d">
+    <div class="placeholder" aria-hidden="true">{{ d.item.kind === 1 ? 'DVD' : 'Disque' }}</div>
+    <div>
+      <p>{{ d.item.kind === 1 ? 'DVD' : 'Disque' }}</p>
+      <h1>{{ d.item.title }}</h1>
+      <p *ngIf="d.item.artist">{{ d.item.artist }}</p>
+      <p role="status">{{ d.item.available ? 'Disponible maintenant' : 'Épuisé' }}</p>
+      <dl>
+        <ng-container *ngIf="d.item.releaseYear"><dt>Année</dt><dd>{{ d.item.releaseYear }}</dd></ng-container>
+        <ng-container *ngIf="d.item.discCount"><dt>Nombre de disques</dt><dd>{{ d.item.discCount }}</dd></ng-container>
+        <ng-container *ngIf="d.dvd as v">
+          <ng-container *ngIf="v.distributor"><dt>Distributeur</dt><dd>{{ v.distributor }}</dd></ng-container>
+          <ng-container *ngIf="v.languages"><dt>Langues</dt><dd>{{ v.languages }}</dd></ng-container>
+          <ng-container *ngIf="v.subtitles"><dt>Sous-titres</dt><dd>{{ v.subtitles }}</dd></ng-container>
+          <ng-container *ngIf="v.region"><dt>Zone</dt><dd>{{ v.region }}</dd></ng-container>
+        </ng-container>
+        <ng-container *ngIf="d.disc as v">
+          <ng-container *ngIf="d.item.label"><dt>Label</dt><dd>{{ d.item.label }}</dd></ng-container>
+          <ng-container *ngIf="d.item.catalogueNumber"><dt>Référence catalogue</dt><dd>{{ d.item.catalogueNumber }}</dd></ng-container>
+          <dt>Vitesse</dt><dd>{{ d.item.speed === 5 && v.otherRpm ? v.otherRpm + ' tours' : speeds[d.item.speed ?? 0] }}</dd>
+          <dt>Diamètre</dt><dd>{{ d.item.diameter === 4 && v.otherDiameterMm ? v.otherDiameterMm + ' mm' : diameters[d.item.diameter ?? 0] }}</dd>
+          <dt>Matière</dt><dd>{{ d.item.material === 3 && v.otherMaterial ? v.otherMaterial : materials[d.item.material ?? 0] }}</dd>
+          <ng-container *ngIf="v.country"><dt>Pays</dt><dd>{{ v.country }}</dd></ng-container>
+          <ng-container *ngIf="v.editionType"><dt>Édition</dt><dd>{{ v.editionType }}</dd></ng-container>
+          <ng-container *ngIf="v.colour"><dt>Couleur</dt><dd>{{ v.colour }}</dd></ng-container>
+          <ng-container *ngIf="v.otherTitle"><dt>Autre titre</dt><dd>{{ v.otherTitle }}</dd></ng-container>
+        </ng-container>
+      </dl>
+    </div>
+  </article>
+</section>

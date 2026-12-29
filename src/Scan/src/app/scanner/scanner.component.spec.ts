@@ -14,6 +14,7 @@ import {BookPhotoService} from './book-photo.service';
 import {CameraScannerService} from './camera-scanner.service';
 import {ScannerComponent} from './scanner.component';
 import {ScanAuthService} from '../auth/scan-auth.service';
+import {MediaScanService} from '../media/media-scan.service';
 import {
   LocalScanResult,
   ScanAssociationSettings,
@@ -129,6 +130,7 @@ describe('ScannerComponent', () => {
         {provide: BookPhotoService, useValue: bookPhotoService},
         {provide: CameraScannerService, useValue: cameraService},
         {provide: ScanAuthService, useValue: null},
+        {provide: MediaScanService, useValue: null},
         {provide: ScanSyncService, useValue: null},
         ScanStatusService,
         {provide: ScanWorkflowService, useValue: null},
