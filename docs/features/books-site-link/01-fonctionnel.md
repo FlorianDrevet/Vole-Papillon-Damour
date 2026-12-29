@@ -26,7 +26,7 @@ l'API ; la base de données ; toute nouvelle mesure d'audience.
 | **RG-08** Fermeture | « Plus tard », la croix et Échap ferment la visite. Un clic sur un bouton d'action ouvre le site des livres dans un nouvel onglet **et** ferme la visite. Cliquer sur le fond ne ferme pas. Le focus revient sur le déclencheur, ou sur le bouton permanent visible après une ouverture automatique. |
 | **RG-09** Indice | Après une ouverture **automatique** refermée sans bouton d'action, l'indice « Le site des livres reste ici. » s'affiche près du bouton permanent. Il disparaît avec « D'accord », Échap ou un changement de page, et ne revient pas. Il ne prend pas le focus et ne bloque pas la page. |
 | **RG-10** Animations | « Mettre en pause » remplace l'animation par son image fixe, « Lire l'animation » la relance. Avec `prefers-reduced-motion`, l'image fixe est affichée d'emblée et le bouton permet de lire quand même. Le choix vaut pour toutes les étapes jusqu'à la fermeture. |
-| **RG-11** Poids | Aucune **animation** n'est téléchargée avant l'ouverture de la visite. Seule exception avant ouverture : l'encart E3 montre l'image fixe de l'étape 1 (version ordinateur, 49 ko), en chargement différé (`loading="lazy"`). Ensuite, seule l'étape affichée est chargée, dans la seule version utile (ordinateur ou mobile), image fixe d'abord. |
+| **RG-11** Poids | Aucune image de la visite n'est téléchargée avant son ouverture. Ensuite, seule l'étape affichée est chargée, dans la seule version utile (ordinateur ou mobile), image fixe d'abord. |
 | **RG-12** Liens profonds | Les quatre destinations répondent 200 en accès direct. Aujourd'hui `/trouver-mon-prochain-livre` répond **404** ; à corriger dans `src/Catalog`, et à déployer **avant** le site de l'association. |
 | **RG-13** Pas d'incitation trompeuse | « Sans compte » et « Avec un compte gratuit » restent visibles à chaque étape. L'étape 3 garde « Rien n'est réservé. » |
 
@@ -90,5 +90,5 @@ Elles n'étaient pas sur la maquette. Florian peut les changer :
 3. Clavier seul : parcours complet, focus gardé dans la visite puis rendu.
 4. Horloge au 26 janvier 2027, heure de Paris : il ne reste que le bouton, sans badge.
 5. À 320, 390, 768, 1199, 1200, 1240, 1359, 1360 et 1440 px : aucun défilement horizontal, aucun libellé coupé.
-6. Avant l'ouverture : aucune requête vers les images de la visite, hormis l'image fixe de l'encart E3 quand on en approche.
+6. Avant l'ouverture : aucune requête vers les images de la visite.
 7. Les quatre destinations répondent 200 en accès direct sur la version livrée du Catalog.

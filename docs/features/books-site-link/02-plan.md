@@ -177,9 +177,6 @@ défilement horizontal. Un seul indice est exposé aux lecteurs d'écran à la f
 **Fichiers** : `feature/home/components/books-site-banner/`, `home.component.html` (juste après
 `<app-vpd-events-section>`), module qui déclare les composants de l'accueil, `home.component.spec.ts`.
 
-L'illustration est la vraie capture du site : `visite-1-ordinateur-fixe.v1.webp`, `loading="lazy"`,
-dimensions déclarées, alternative vide (décorative). Pas de dessin en HTML à la place.
-
 Le rendu serveur et le navigateur doivent calculer le même état (jour civil à Paris).
 
 **Tests d'abord** : placement ; textes du 19 et du 20 janvier ; absent le 26 ; « Faire la visite
