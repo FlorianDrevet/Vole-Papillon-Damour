@@ -171,6 +171,42 @@ public sealed class MediaCatalogCommandsTests
         (await fixture.Context.MediaDiscrepancies.SingleAsync()).Status.Should().Be(MediaDiscrepancyStatus.Pending);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Sale_ReconcilesOnlyMissingUnits_AndVoidsOnce(bool unknownEdition)
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        await fixture.AddDiscAsync();
+        var fair = await fixture.AddFairAsync();
+        var stock = new ChangeMediaStockCommandHandler(fixture.Context, fixture.Clock);
+        var sale = new RecordMediaSaleCommandHandler(fixture.Context, fixture.Clock);
+        var reconcile = new ReconcileMediaSaleCommandHandler(fixture.Context, fixture.Clock);
+        var voidSale = new VoidMediaSaleCommandHandler(fixture.Context, fixture.Clock);
+        await stock.Handle(new(Guid.NewGuid(), EditionId, MediaMovementType.Entry, 1, null, Author), default);
+
+        var quantity = unknownEdition ? 2 : 3;
+        var command = new RecordMediaSaleCommand(Guid.NewGuid(), MediaKind.Disc, unknownEdition ? null : EditionId,
+            quantity, true, "Vente vérifiée", Author, fair, Guid.NewGuid());
+        var result = await sale.Handle(command, default);
+        result.Value.Deducted.Should().Be(unknownEdition ? 0 : 1);
+        result.Value.Missing.Should().Be(2);
+        (await sale.Handle(command with { Quantity = quantity + 1 }, default)).IsError.Should().BeTrue();
+
+        var resolution = new ReconcileMediaSaleCommand(Guid.NewGuid(), command.OperationId, EditionId, "Contrôle", Author);
+        (await reconcile.Handle(resolution, default)).IsError.Should().BeTrue("the remaining stock is insufficient");
+        await stock.Handle(new(Guid.NewGuid(), EditionId, MediaMovementType.Entry, unknownEdition ? 1 : 2, null, Author), default);
+        (await reconcile.Handle(resolution, default)).IsError.Should().BeFalse();
+        (await reconcile.Handle(resolution, default)).IsError.Should().BeFalse("the same operation can be replayed");
+
+        var cancellation = new VoidMediaSaleCommand(Guid.NewGuid(), command.OperationId, "Annulation", Author);
+        (await voidSale.Handle(cancellation, default)).IsError.Should().BeFalse();
+        (await voidSale.Handle(cancellation, default)).IsError.Should().BeFalse("the same cancellation can be replayed");
+        (await voidSale.Handle(cancellation with { OperationId = Guid.NewGuid() }, default)).IsError.Should().BeTrue();
+        (await fixture.Context.MediaStocks.SingleAsync()).Quantity.Should().Be(quantity);
+        (await fixture.Context.MediaDiscrepancies.SingleAsync()).Status.Should().Be(MediaDiscrepancyStatus.Voided);
+    }
+
     [Fact]
     public async Task Lookup_ReturnsAllMatchingPressings_AndLeavesBookAndMemberCodesToTheirRoutes()
     {
@@ -200,6 +236,31 @@ public sealed class MediaCatalogCommandsTests
 
         result.Value.PageSize.Should().Be(100);
         result.Value.Items.Should().ContainSingle().Which.Id.Should().Be(EditionId);
+    }
+
+    [Fact]
+    public async Task MovementJournal_FiltersByFairAndKind_AndPagesWithoutRepeatingRows()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        await fixture.AddDiscAsync();
+        var fair = await fixture.AddFairAsync();
+        var change = new ChangeMediaStockCommandHandler(fixture.Context, fixture.Clock);
+        await change.Handle(new(Guid.NewGuid(), EditionId, MediaMovementType.Entry, 1, null, Author, FairId: fair), default);
+        await change.Handle(new(Guid.NewGuid(), EditionId, MediaMovementType.Entry, 2, null, Author, FairId: fair), default);
+        await change.Handle(new(Guid.NewGuid(), EditionId, MediaMovementType.Entry, 3, null, Author), default);
+        var journal = new GetMediaMovementsQueryHandler(fixture.Context);
+        var query = new GetMediaMovementsQuery(EditionId, fair.Value, null, MediaKind.Disc, 1, 1);
+
+        var first = (await journal.Handle(query, default)).Value;
+        var second = (await journal.Handle(query with { Page = 2 }, default)).Value;
+        var otherKind = (await journal.Handle(query with { Kind = MediaKind.Dvd }, default)).Value;
+
+        first.HasMore.Should().BeTrue();
+        second.HasMore.Should().BeFalse();
+        first.Items.Should().ContainSingle().Which.FairId.Should().Be(fair.Value);
+        second.Items.Should().ContainSingle().Which.Id.Should().NotBe(first.Items[0].Id);
+        otherKind.Items.Should().BeEmpty();
+        (await journal.Handle(query with { FairId = Guid.Empty }, default)).IsError.Should().BeTrue();
     }
 
     private sealed class Fixture : IAsyncDisposable
