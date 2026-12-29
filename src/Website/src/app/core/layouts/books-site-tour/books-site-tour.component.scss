@@ -22,11 +22,13 @@
 @media (max-width: 1199px) {
   .books-tour-panel {
     margin-top: 40px;
+    height: calc(100dvh - 88px);
     max-width: 720px;
   }
 
   .books-tour-body {
     grid-template-columns: minmax(0, 1fr);
+    flex: 1 1 0;
     overflow-y: auto;
   }
 }
