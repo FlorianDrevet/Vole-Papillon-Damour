@@ -26,6 +26,7 @@ using Vole_Papillon_Damour.Domain.WatchlistAggregate;
 using Vole_Papillon_Damour.Domain.IsbndbAggregate;
 using Vole_Papillon_Damour.Domain.FavoriteBookAggregate;
 using Vole_Papillon_Damour.Domain.FairDigestAggregate;
+using Vole_Papillon_Damour.Domain.MediaCatalogAggregate;
 using Vole_Papillon_Damour.Domain.AdminDashboardAggregate;
 using Vole_Papillon_Damour.Infrastructure.Persistence.Outbox;
 
@@ -50,6 +51,11 @@ public class ProjectDbContext(DbContextOptions<ProjectDbContext> options) : DbCo
     public DbSet<BookGenre> BookGenres => Set<BookGenre>();
     public DbSet<BookAnnouncement> BookAnnouncements => Set<BookAnnouncement>();
     public DbSet<BookMovement> BookMovements => Set<BookMovement>();
+    public DbSet<MediaEdition> MediaEditions => Set<MediaEdition>();
+    public DbSet<MediaIdentifier> MediaIdentifiers => Set<MediaIdentifier>();
+    public DbSet<MediaStock> MediaStocks => Set<MediaStock>();
+    public DbSet<MediaMovement> MediaMovements => Set<MediaMovement>();
+    public DbSet<MediaDiscrepancy> MediaDiscrepancies => Set<MediaDiscrepancy>();
     public DbSet<ScanSession> ScanSessions => Set<ScanSession>();
     public DbSet<AssociationSettings> AssociationSettings => Set<AssociationSettings>();
     public DbSet<Watchlist> Watchlists => Set<Watchlist>();

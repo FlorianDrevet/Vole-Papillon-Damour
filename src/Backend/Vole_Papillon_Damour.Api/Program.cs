@@ -147,6 +147,7 @@ app.UseAccountAdministrationController();
 app.UseBookController();
 app.UseMemberAccountController();
 app.UseCheckoutPassageController();
+app.UseMediaCatalogController();
 app.UseRareBookController();
 app.UseBibliographicReferenceController();
 app.UseBookAdministrationController();

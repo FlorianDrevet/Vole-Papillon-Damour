@@ -9,9 +9,15 @@ using Testcontainers.MsSql;
 using Vole_Papillon_Damour.Application.Books.Commands.Admin;
 using Vole_Papillon_Damour.Application.Books.Common;
 using Vole_Papillon_Damour.Application.Common.Interfaces.Services;
+using Vole_Papillon_Damour.Domain.AssoEventsAggregate;
+using Vole_Papillon_Damour.Domain.AssoEventsAggregate.ValueObjects;
 using Vole_Papillon_Damour.Domain.BookAggregate;
 using Vole_Papillon_Damour.Domain.BookAggregate.Entities;
 using Vole_Papillon_Damour.Domain.BookAggregate.ValueObjects;
+using Vole_Papillon_Damour.Domain.EventsAggregate.ValueObjects;
+using Vole_Papillon_Damour.Domain.MediaCatalogAggregate;
+using Vole_Papillon_Damour.Domain.ScanSessionAggregate;
+using Vole_Papillon_Damour.Domain.ScanSessionAggregate.ValueObjects;
 using Vole_Papillon_Damour.Domain.UserAggregate;
 using Vole_Papillon_Damour.Domain.UserAggregate.ValueObjects;
 using Vole_Papillon_Damour.Infrastructure.Persistence;
@@ -61,6 +67,40 @@ public sealed class SqlServerMigrationsIntegrationTests : IAsyncLifetime
         counterTable.Should().Be(DBNull.Value, "l'ancien compteur est supprimé par la migration");
         var next = await ScalarAsync(connection, "SELECT NEXT VALUE FOR [dbo].[InternalBookCodeNumbers]");
         Convert.ToInt64(next).Should().Be(43);
+    }
+
+    [Fact]
+    public async Task MediaCatalogMigration_PreservesExistingBooksFairsAndSessions()
+    {
+        var connectionString = await CreateDatabaseAsync();
+        await using var context = CreateContext(connectionString);
+        await context.GetService<IMigrator>().MigrateAsync("20261222151230_AddBookSimilarityFeatures");
+
+        var code = ParseBookCode("9782070363735");
+        var fair = AssoEvents.Create("Bourse", null, new EventsType(EventsType.EventsTypeEnum.Books),
+            new DateTimeOffset(Now), null, null, null, null,
+            new Adresse(null, "Paris", "Rue de test", 75000), null, [], string.Empty);
+        var session = ScanSession.Create(Volunteer, ScanMode.AvailableNow, null, Now);
+        context.Users.Add(User.CreateFromExternalIdentity(Volunteer, "integration-volunteer", "volunteer@example.com", Now));
+        context.Books.Add(Book.Create(code, Now));
+        context.AssoEvents.Add(fair);
+        context.ScanSessions.Add(session);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        await context.Database.MigrateAsync();
+
+        (await context.Books.AnyAsync(book => book.Id == code)).Should().BeTrue();
+        (await context.AssoEvents.AnyAsync(item => item.Id == fair.Id)).Should().BeTrue();
+        (await context.ScanSessions.AnyAsync(item => item.Id == session.Id)).Should().BeTrue();
+        var edition = MediaEdition.CreateDvd(Guid.NewGuid(), "Film", new(), Volunteer, Now,
+            [new(MediaMetadataField.Title, MediaNoticeSource.Bnf, "notice", Now)]);
+        context.MediaEditions.Add(edition);
+        context.MediaStocks.Add(MediaStock.Create(edition.Id));
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+        (await context.MediaEditions.SingleAsync()).Provenance.Should().ContainSingle()
+            .Which.Source.Should().Be(MediaNoticeSource.Bnf);
     }
 
     [Fact]

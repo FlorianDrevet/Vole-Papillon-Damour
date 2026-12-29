@@ -1069,6 +1069,14 @@ git pull
 
 ## En cours
 
+### DVD et disques — lot DVD-V1 — 2026-12-29
+
+Le socle interne ajoute les fiches physiques, le stock versionné, les mouvements et
+les écarts. La branche `feat/dvd-vinyles-socle` porte la migration additive et les
+accès authentifiés. La Scanette, la caisse et les écrans d’administration restent
+à raccorder dans les lots suivants. Voir [le socle](docs/bourse-aux-livres/technique/12-socle-dvd-vinyles.md)
+et le [plan](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/459).
+
 ### Azure DEV — erreurs récentes et latence — 2026-12-11
 
 L’enquête read-only a porté sur les sept derniers jours du workbook `VPD - Performance et santé` et son workspace Log Analytics lié. Le point code corrigé ici est `POST /scan/sessions/{scanSessionId}/close` : 175 réponses 500, causées par la mise en file de recommandations pour des codes internes qui ne sont pas des ISBN. Le même chemin est utilisé par le Worker lors du balayage des sessions inactives. Le handler ignore maintenant ces codes et garde la fermeture de session.
@@ -2702,6 +2710,9 @@ DKIM. La réputation du domaine d'envoi reste à construire et le cycle d'e-mail
 
 ## État hors dépôt
 
+Le lot DVD-V1 n’a fait l’objet d’aucun déploiement ni d’aucune activation de pilote.
+Aucun fournisseur ou traitement Worker n’a été ajouté.
+
 **La section qui justifie ce fichier.** Tout ce qui a été fait à la main, ou qui existe
 dans Azure sans être déductible du dépôt.
 
@@ -2972,6 +2983,7 @@ Une ligne par session de travail. Le plus récent en haut.
 
 | Date | Machine | Ce qui a avancé |
 |---|---|---|
+| 2026-12-29 | Windows — `VPD-dvd-vinyles-socle` | Socle DVD-V1 des fiches, du stock et des écarts. Accès internes authentifiés, migration additive et tests ciblés. Aucun déploiement ni traitement Worker ajouté. |
 | 2026-12-14 | Windows — `Vole-Papillon-Damour-azure-errors-20261211` | **Rebase et livraison Azure erreurs/performance.** Résolution des conflits de #440 en conservant la correction de clôture de sessions arrivée dans `main` via #442; aucun doublon code/test. Après rebase : Application 887/887, Blob 1/1, Catalog 81/81, build Catalog et Graphify réussis. L’utilisateur a refusé la hausse CPU; fusion/rollout attendent les contrôles CI. |
 | 2026-12-11 | Windows — `Vole-Papillon-Damour-azure-errors-20261211` | **Erreurs Azure DEV et latence.** Triage read-only du workbook/App Insights (7 jours); la fermeture des sessions a été corrigée séparément par la PR #442. La PR #440 retire le contrôle Blob redondant et borne le SSR à 6 s pour livres/œuvres/livres similaires. Après rebase : Application 887/887, Blob ciblé 1/1, Catalog ciblé 81/81, build Catalog et Graphify réussis. Aucun changement de ressources, secret ou déploiement à ce stade. [PR #440](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/440) ouverte vers `main`. |
 | 2026-12-07 | Windows — `VPD-book-discard` | **Recherche Scan — jeter un exemplaire.** Ajout d’une action confirmée réservée au rôle Tri, d’un mouvement `Discard` idempotent à quantité `-1` et de la mise à jour du stock affiché; le compteur des ventes reste inchangé et la réimpression d’étiquette est conservée. Builds API et Scan réussis; tests automatisés, contrôle navigateur authentifié et essai imprimante non exécutés. Graphify et `git diff --check` réussis. Aucun changement Azure ou déploiement. [PR #433](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/433) ouverte vers `main`. |
