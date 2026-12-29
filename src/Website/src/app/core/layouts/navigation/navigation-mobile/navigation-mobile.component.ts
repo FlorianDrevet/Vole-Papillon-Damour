@@ -12,7 +12,7 @@ import { SiteNavItem } from '../nav-items';
 })
 export class NavigationMobileComponent {
   private readonly platformId = inject(PLATFORM_ID);
-  private readonly booksTour = inject(BooksSiteTourService);
+  readonly booksTour = inject(BooksSiteTourService);
   readonly booksSiteUrl = `${BOOKS_SITE_URL}/`;
   readonly booksLaunchActive = isBooksLaunchActive(new Date());
 

@@ -1,5 +1,5 @@
 import {CommonModule, NgOptimizedImage} from '@angular/common';
-import {NO_ERRORS_SCHEMA} from '@angular/core';
+import {NO_ERRORS_SCHEMA, signal, WritableSignal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {RouterModule} from '@angular/router';
 
@@ -9,10 +9,13 @@ import {NavigationMobileComponent} from './navigation-mobile.component';
 
 describe('NavigationMobileComponent books site link', () => {
   let fixture: ComponentFixture<NavigationMobileComponent>;
-  let tour: jasmine.SpyObj<BooksSiteTourService>;
+  let tour: jasmine.SpyObj<BooksSiteTourService> & {hintVisible: WritableSignal<boolean>};
 
   beforeEach(() => {
-    tour = jasmine.createSpyObj<BooksSiteTourService>('BooksSiteTourService', ['setMobileMenuOpen']);
+    tour = Object.assign(
+      jasmine.createSpyObj<BooksSiteTourService>('BooksSiteTourService', ['setMobileMenuOpen', 'dismissHint']),
+      {hintVisible: signal(false)},
+    );
     TestBed.configureTestingModule({
       declarations: [NavigationMobileComponent],
       imports: [CommonModule, NgOptimizedImage, RouterModule.forRoot([], {initialNavigation: 'disabled'})],
@@ -60,5 +63,17 @@ describe('NavigationMobileComponent books site link', () => {
     expect(fixture.componentInstance.isOpen()).toBeFalse();
     expect(fixture.nativeElement.querySelector('.books-site-menu-card')).toBeNull();
     expect(tour.setMobileMenuOpen).toHaveBeenCalledWith(false);
+  });
+
+  it('shows a dismissible status hint beside the permanent mobile link', () => {
+    tour.hintVisible.set(true);
+    fixture.detectChanges();
+    const hint = fixture.nativeElement.querySelector('[data-zone="E1-indice-mobile"]') as HTMLElement;
+
+    expect(hint.getAttribute('role')).toBe('status');
+    expect(hint.textContent).toContain('Le site des livres reste ici.');
+    (hint.querySelector('button') as HTMLButtonElement).click();
+
+    expect(tour.dismissHint).toHaveBeenCalled();
   });
 });

@@ -9,7 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import {NavigationEnd, Router} from '@angular/router';
-import {filter, Subscription} from 'rxjs';
+import {filter, fromEvent, Subscription} from 'rxjs';
 
 import {CookieConsentService} from '../services/cookie-consent.service';
 import {isBooksLaunchActive} from './books-site';
@@ -128,6 +128,11 @@ export class BooksSiteTourService {
     }));
     this.subscriptions.add(this.cookies.bannerVisible$.subscribe(() => this.refreshAutoOpenTimer()));
     this.subscriptions.add(this.cookies.panelOpen$.subscribe(() => this.refreshAutoOpenTimer()));
+    this.subscriptions.add(fromEvent<KeyboardEvent>(document, 'keydown').subscribe(event => {
+      if (event.key === 'Escape' && this.mutableHintVisible()) {
+        this.dismissHint();
+      }
+    }));
     this.refreshAutoOpenTimer();
   }
 

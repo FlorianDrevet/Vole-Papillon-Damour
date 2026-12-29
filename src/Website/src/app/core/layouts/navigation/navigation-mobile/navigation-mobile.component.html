@@ -26,25 +26,35 @@
     <span class="h-px w-3.5 shrink-0 bg-orange"></span>
     <span class="books-site-crumb min-w-0 truncate">{{ crumb() }}</span>
   </div>
-  <a
-    id="books-site-link-mobile"
-    [href]="booksSiteUrl"
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label="Bourse aux livres (nouvel onglet)"
-    class="books-site-mobile-link relative ml-1 inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap font-sans text-[13px] font-semibold tracking-normal text-blue">
-    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M12 6.5C10 5 7 4.5 3 4.8v13.4c4-.3 7 .2 9 1.8 2-1.6 5-2.1 9-1.8V4.8c-4-.3-7 .2-9 1.7zM12 6.5v13.7"/>
-    </svg>
-    Bourse aux livres
-    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M7 17 17 7M9 7h8v8"/>
-    </svg>
-    <span class="sr-only">(nouvel onglet)</span>
-    @if (booksLaunchActive) {
-      <span class="books-site-badge absolute -right-1 -top-2 rounded-full bg-orange-2 px-1.5 py-0.5 font-sans text-[9px] font-bold leading-3 text-ink" aria-hidden="true">Nouveau</span>
+  <span class="relative inline-flex shrink-0">
+    <a
+      id="books-site-link-mobile"
+      [href]="booksSiteUrl"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Bourse aux livres (nouvel onglet)"
+      class="books-site-mobile-link relative ml-1 inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap font-sans text-[13px] font-semibold tracking-normal text-blue">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 6.5C10 5 7 4.5 3 4.8v13.4c4-.3 7 .2 9 1.8 2-1.6 5-2.1 9-1.8V4.8c-4-.3-7 .2-9 1.7zM12 6.5v13.7"/>
+      </svg>
+      Bourse aux livres
+      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M7 17 17 7M9 7h8v8"/>
+      </svg>
+      <span class="sr-only">(nouvel onglet)</span>
+      @if (booksLaunchActive) {
+        <span class="books-site-badge absolute -right-1 -top-2 rounded-full bg-orange-2 px-1.5 py-0.5 font-sans text-[9px] font-bold leading-3 text-ink" aria-hidden="true">Nouveau</span>
+      }
+    </a>
+    @if (booksTour.hintVisible()) {
+      <div class="absolute right-0 top-[calc(100%+8px)] z-50 w-72 max-w-[calc(100vw-36px)] rounded bg-ink-2 px-[18px] py-4 font-sans text-[13px] normal-case tracking-normal text-mist-2 shadow-2xl" role="status" data-zone="E1-indice-mobile">
+        <span class="absolute -top-1.5 right-9 h-3 w-3 rotate-45 bg-ink-2" aria-hidden="true"></span>
+        <strong class="block font-semibold text-white">Le site des livres reste ici.</strong>
+        <span class="block leading-5">Vous pouvez l’ouvrir quand vous voulez, depuis toutes les pages.</span>
+        <button type="button" class="mt-1 min-h-11 text-cyan underline underline-offset-[3px]" (click)="booksTour.dismissHint()">D’accord</button>
+      </div>
     }
-  </a>
+  </span>
 </div>
 
 @if (isOpen()) {

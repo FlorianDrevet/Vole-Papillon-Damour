@@ -185,4 +185,14 @@ describe('BooksSiteTourService', () => {
     manual.close('dismiss');
     expect(manual.hintVisible()).toBeFalse();
   });
+
+  it('dismisses the hint when Escape is pressed', () => {
+    const {service} = createHarness();
+    service.open('auto');
+    service.close('dismiss');
+
+    document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}));
+
+    expect(service.hintVisible()).toBeFalse();
+  });
 });

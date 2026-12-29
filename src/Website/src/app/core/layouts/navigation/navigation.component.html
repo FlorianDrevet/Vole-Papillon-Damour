@@ -72,25 +72,35 @@
                 : 'border-transparent font-normal text-slate-2 hover:text-ink-2'">{{ item.label }}</a>
           }
         }
-        <a
-          id="books-site-link-desktop"
-          [href]="booksSiteUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Bourse aux livres (nouvel onglet)"
-          class="relative inline-flex min-h-10 items-center gap-2 rounded-full border border-blue bg-white px-4 py-2.5 text-sm font-semibold text-blue transition hover:bg-blue hover:text-white">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 6.5C10 5 7 4.5 3 4.8v13.4c4-.3 7 .2 9 1.8 2-1.6 5-2.1 9-1.8V4.8c-4-.3-7 .2-9 1.7zM12 6.5v13.7"/>
-          </svg>
-          <span class="hidden min-[1360px]:inline">Bourse aux livres</span>
-          <span class="min-[1360px]:hidden">Livres</span>
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M7 17 17 7M9 7h8v8"/>
-          </svg>
-          @if (booksLaunchActive) {
-            <span class="books-site-badge absolute -right-1.5 -top-2.5 rounded-full bg-orange-2 px-2 py-0.5 text-[10px] font-bold leading-4 text-ink" aria-hidden="true">Nouveau</span>
+        <span class="relative inline-flex">
+          <a
+            id="books-site-link-desktop"
+            [href]="booksSiteUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Bourse aux livres (nouvel onglet)"
+            class="relative inline-flex min-h-10 items-center gap-2 rounded-full border border-blue bg-white px-4 py-2.5 text-sm font-semibold text-blue transition hover:bg-blue hover:text-white">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 6.5C10 5 7 4.5 3 4.8v13.4c4-.3 7 .2 9 1.8 2-1.6 5-2.1 9-1.8V4.8c-4-.3-7 .2-9 1.7zM12 6.5v13.7"/>
+            </svg>
+            <span class="hidden min-[1360px]:inline">Bourse aux livres</span>
+            <span class="min-[1360px]:hidden">Livres</span>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7M9 7h8v8"/>
+            </svg>
+            @if (booksLaunchActive) {
+              <span class="books-site-badge absolute -right-1.5 -top-2.5 rounded-full bg-orange-2 px-2 py-0.5 text-[10px] font-bold leading-4 text-ink" aria-hidden="true">Nouveau</span>
+            }
+          </a>
+          @if (booksTour.hintVisible()) {
+            <div class="absolute right-0 top-[calc(100%+14px)] z-50 w-72 rounded bg-ink-2 px-[18px] py-4 text-sm leading-6 text-mist-2 shadow-2xl" role="status" data-zone="E1-indice">
+              <span class="absolute -top-1.5 right-[70px] h-3 w-3 rotate-45 bg-ink-2" aria-hidden="true"></span>
+              <strong class="block font-semibold text-white">Le site des livres reste ici.</strong>
+              <span>Vous pouvez l’ouvrir quand vous voulez, depuis toutes les pages.</span>
+              <button type="button" class="mt-1 min-h-11 text-cyan underline underline-offset-[3px]" (click)="booksTour.dismissHint()">D’accord</button>
+            </div>
           }
-        </a>
+        </span>
         <app-pill-button routerLink="/association/comment-aider" [small]="true">Nous aider</app-pill-button>
       </nav>
     </div>
