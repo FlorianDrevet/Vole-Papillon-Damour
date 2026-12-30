@@ -1,9 +1,24 @@
 import {ActivatedRoute, Router, convertToParamMap} from '@angular/router';
+import {TestBed} from '@angular/core/testing';
 import {BehaviorSubject} from 'rxjs';
 import {CatalogSearchShellComponent} from './catalog-search-shell.component';
 import {CatalogSupportSelectorComponent} from './catalog-support-selector.component';
 
 describe('Recherche par support', () => {
+  it('hides the support selector while keeping its navigation logic available', () => {
+    TestBed.configureTestingModule({
+      imports: [CatalogSupportSelectorComponent],
+      providers: [
+        {provide: Router, useValue: jasmine.createSpyObj<Router>('router', ['navigate'])},
+        {provide: ActivatedRoute, useValue: {snapshot: {queryParamMap: convertToParamMap({})}}},
+      ],
+    });
+    const fixture = TestBed.createComponent(CatalogSupportSelectorComponent);
+    fixture.detectChanges();
+    expect(getComputedStyle(fixture.nativeElement).display).toBe('none');
+    fixture.destroy();
+  });
+
   it('uses books for missing or unknown supports and preserves legacy search links', () => {
     const params = new BehaviorSubject(convertToParamMap({q: 'jazz', support: 'all', epuise: '1'}));
     const route = {queryParamMap: params, snapshot: {routeConfig: {path: 'catalogue'}}} as unknown as ActivatedRoute;
