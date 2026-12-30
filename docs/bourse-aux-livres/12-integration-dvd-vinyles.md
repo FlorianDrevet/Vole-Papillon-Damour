@@ -1,5 +1,9 @@
 # Ajouter les DVD et les vinyles à la bourse aux livres
 
+> **Version définitive.** Le [plan pour Luna](plan/10-dvd-vinyles-version-definitive.md)
+> remplace les dispositions de cette spec sur le pilote et le tri « Prochaine bourse ».
+> La section « Catalogue public » décrit la recherche de la version définitive.
+
 **Statut** — Spécification fonctionnelle proposée à la validation de l’association.
 
 Les visiteurs retrouvent un livre, un DVD ou un disque dans le même catalogue et voient ce
@@ -60,16 +64,17 @@ Si un exemplaire déjà compté est écarté, un retrait motivé diminue le stoc
 
 ## 3. Catalogue public
 
-Le champ de recherche garde sa place sur l’accueil et la page de résultats. À l’ouverture
-du catalogue étendu, un seul sélecteur apparaît sous le champ **« Tous · Livres · DVD ·
-Disques »**. Le visiteur cherche par titre, par auteur pour un livre ou par artiste pour
-un disque. La recherche exacte accepte aussi l’ISBN, l’EAN/UPC et la référence d’édition.
-L’aide du champ mentionne les vinyles. Il n’y a qu’une page de résultats.
+Le champ de recherche garde sa place sur l’accueil et la page de résultats. Le sélecteur
+sous le champ propose **Livres · DVD · Vinyles**. À l’ouverture sans support explicite,
+**Livres** est sélectionné. Chaque choix affiche uniquement les résultats de ce support,
+dans la même page. « Vinyles » inclut tous les disques physiques prévus dans le périmètre,
+dont les 78 tours en gomme-laque. Le visiteur cherche par titre, par auteur pour un livre
+ou par artiste pour un disque. La recherche exacte accepte l’ISBN côté livres et l’EAN/UPC
+ou la référence d’édition côté médias.
 
-- **« Tous »** présente les fiches du stock VPD dans la même liste ou grille, avec le
-  support écrit sur chaque carte. La pertinence de la recherche prime sur le support.
-  Un lien partagé ouvre la même recherche, le même support et les mêmes filtres
-  applicables. Un changement de support conserve la saisie et repart de la première page.
+- **Navigation.** Un lien partagé ouvre la même recherche, le même support et ses filtres.
+  Un changement de support conserve la saisie et repart de la première page. Les anciens
+  liens « Tous » ouvrent Livres en conservant la saisie.
 - **Filtres.** « Disponible maintenant » reste le choix initial. Les filtres propres
   aux livres, aux DVD ou aux disques apparaissent quand le support correspondant est
   sélectionné. Pour les disques, le premier filtre dédié est la vitesse. Les filtres
@@ -87,7 +92,7 @@ L’aide du champ mentionne les vinyles. Il n’y a qu’une page de résultats.
   publiée à stock nul indique « Épuisé ». Une fiche interne ou retirée de la
   publication est inaccessible par recherche et par lien direct. La disponibilité
   affichée provient du stock VPD.
-- **États de recherche.** Sans résultat, proposer d’élargir le support ou la disponibilité
+- **États de recherche.** Sans résultat, permettre de changer de support ou d’élargir la disponibilité
   en conservant la saisie. En cas d’erreur, expliquer l’échec et proposer « Réessayer ».
   La pagination, la recherche, le filtrage et le tri s’effectuent côté serveur.
   Les résultats et les états de chargement gardent la même structure sur mobile

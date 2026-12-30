@@ -2,6 +2,8 @@
 
 La [spécification commune](../12-integration-dvd-vinyles.md) et le [plan des cinq lots](../plan/09-dvd-vinyles.md) décrivent le pilote de la [PR #460](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/460).
 
+La suite est décrite dans le [plan de la version définitive](../plan/10-dvd-vinyles-version-definitive.md), qui prévoit la transition des contrats utilisés par les Scanettes déjà installées.
+
 ## Données et stock
 
 Une fiche représente une édition physique. Un coffret ou un double LP compte pour une unité. Les disques distinguent vitesse, diamètre et matière. Les valeurs inconnues et les autres formats restent possibles. Le code commercial est normalisé, avec équivalence UPC-A et EAN-13. Un même code peut désigner plusieurs éditions. Les références internes VPD-M- sont distinctes des codes livres.
