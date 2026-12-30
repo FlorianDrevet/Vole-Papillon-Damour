@@ -67,6 +67,9 @@ describe('NavigationMobileComponent books site link', () => {
     expect(card.target).toBe('_blank');
     expect(card.rel).toBe('noopener noreferrer');
     expect(nav.querySelector('a[href="/association/presentation"]')).not.toBeNull();
+    // Un vrai clic ouvrirait le site en ligne dans un nouvel onglet : la page de test passerait
+    // en arrière-plan, requestAnimationFrame s'y arrêterait et d'autres specs expireraient.
+    card.addEventListener('click', event => event.preventDefault());
     card.click();
     fixture.detectChanges();
 
