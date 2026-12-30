@@ -16,9 +16,9 @@ on:
         type: boolean
         default: true
       recommendations_recovery_enabled:
-        description: Let the Worker relaunch interrupted and stuck recommendation jobs (keep off until the memory is measured on Azure)
+        description: Let the Worker relaunch interrupted and stuck recommendation jobs
         type: boolean
-        default: false
+        default: true
 
 permissions:
   id-token: write
