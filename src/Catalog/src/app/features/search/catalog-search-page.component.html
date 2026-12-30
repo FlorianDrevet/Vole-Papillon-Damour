@@ -6,7 +6,8 @@
       [id]="inputId"
       name="query"
       [(ngModel)]="query"
-      placeholder="Titre, auteur ou ISBN"
+      [placeholder]="support === '1' ? 'Titre, code ou référence' : support === '2' ? 'Titre, artiste ou référence' : 'Titre, auteur ou ISBN'"
+      [attr.maxlength]="mediaSearch ? 100 : null"
       autocomplete="off">
     @if (query) {
       <button type="button" class="search-clear" aria-label="Effacer la recherche" (click)="clearSearch()">×</button>
@@ -22,7 +23,7 @@
       }
     </button>
   </form>
-  <app-catalog-support-selector [query]="query" support="0"></app-catalog-support-selector>
+  <app-catalog-support-selector [query]="query" [support]="support"></app-catalog-support-selector>
 </ng-template>
 
 <section class="search-toolbar search-toolbar--desktop" aria-label="Recherche dans le catalogue">
@@ -31,6 +32,16 @@
   </div>
 </section>
 
+@if (mediaSearch) {
+  <section class="results-section media-results-section">
+    <div class="page-width">
+      <section class="search-toolbar search-toolbar--mobile" aria-label="Recherche dans le catalogue">
+        <ng-container *ngTemplateOutlet="searchForm; context: { inputId: 'catalog-search-mobile' }"></ng-container>
+      </section>
+      <app-unified-catalog></app-unified-catalog>
+    </div>
+  </section>
+} @else {
 <section class="results-section">
   <div class="page-width">
     <div class="results-toolbar">
@@ -697,3 +708,4 @@
   (closed)="closeAuthPrompt()"
   (loginRequested)="confirmAuthPrompt('login')"
   (registerRequested)="confirmAuthPrompt('register')"></app-catalog-auth-prompt>
+}

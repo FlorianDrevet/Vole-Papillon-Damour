@@ -1,51 +1,48 @@
 <dialog #dialog class="media-dialog" aria-labelledby="media-title" (cancel)="closed.emit()">
   <header>
-    <div><p class="eyebrow">{{ destination === 'tri' ? 'Tri' : 'Caisse' }}</p><h1 id="media-title">DVD et disques</h1></div>
+    <div><p class="eyebrow">{{ destination === 'tri' ? (session?.mode === 'NextFair' ? 'Prochaine bourse' : 'Tri') : 'Caisse' }}</p><h1 id="media-title">DVD et disques</h1></div>
     <button type="button" class="secondary" (click)="closed.emit()" aria-label="Fermer">Fermer</button>
   </header>
-  <label>Bourse
-    <select [(ngModel)]="fairId" (ngModelChange)="changeFair()" [disabled]="session?.mode === 'NextFair' && !!session?.targetAssoEventsId">
+  <label *ngIf="!selectedEdition && !creating">Bourse
+    <select [(ngModel)]="fairId" (ngModelChange)="changeFair()" [disabled]="busy || (session?.mode === 'NextFair' && !!session?.targetAssoEventsId)">
       <option value="">Choisir une bourse</option>
       <option *ngFor="let fair of fairs" [value]="fair.id">{{ fair.name }}</option>
     </select>
   </label>
-  <button *ngIf="fairHasMore" type="button" class="secondary" [disabled]="busy" (click)="moreFairs()">Afficher d’autres bourses</button>
+  <button *ngIf="fairHasMore && !selectedEdition && !creating" type="button" class="secondary" [disabled]="busy" (click)="moreFairs()">Afficher d’autres bourses</button>
   <p *ngIf="!fairs.length" role="status">Aucune bourse disponible. Vérifiez la connexion.</p>
   <ng-container *ngIf="selectedFairId">
-    <form class="search" (ngSubmit)="lookup()">
+    <form *ngIf="!selectedEdition && !creating && !unknownSale" class="search" (ngSubmit)="lookup()">
       <label>Code, titre, artiste ou référence
         <input name="search" [(ngModel)]="search" maxlength="100" autocomplete="off" autofocus>
       </label>
       <button type="submit" [disabled]="busy || !search.trim()">Rechercher</button>
     </form>
     <div *ngIf="!creating && !unknownSale && !selectedEdition" class="results">
-      <button type="button" class="result" *ngFor="let item of results" (click)="select(item)">
+      <button type="button" class="result" *ngFor="let item of results" [disabled]="busy" (click)="select(item)">
         <strong>{{ item.title }}</strong>
-        <span>{{ item.kind === Kind.Dvd ? 'DVD' : 'Disque' }} · {{ item.artist || item.label || item.releaseYear || item.reference }}</span>
+        <span>{{ editionLine(item) }}</span>
         <small>{{ item.quantity }} disponible(s)</small>
       </button>
-      <button type="button" class="secondary" *ngIf="destination === 'tri'" (click)="startCreate()">Créer une fiche</button>
+      <button type="button" class="secondary" *ngIf="destination === 'tri'" [disabled]="busy" (click)="startCreate()">Saisir une fiche</button>
       <button type="button" class="secondary" *ngIf="destination === 'cash'" (click)="unknownSale = true; kind = null; note = ''">
         Article inconnu
       </button>
     </div>
     <form *ngIf="creating" (ngSubmit)="create()" class="fields">
-      <h2>Nouvelle fiche interne</h2>
-      <label>Support
-        <select name="kind" [(ngModel)]="kind" required>
-          <option [ngValue]="null">Choisir pour cet article</option>
-          <option [ngValue]="Kind.Dvd">DVD</option><option [ngValue]="Kind.Disc">Disque</option>
-        </select>
-      </label>
-      <details *ngIf="destination === 'tri' && (kind !== Kind.Dvd || !!code.trim())">
-        <summary>Rechercher une notice</summary>
-        <p>Renseignez le support et un code, une référence ou le titre et l’artiste avant la recherche.</p>
-        <button type="button" class="secondary" [disabled]="busy || !kind" (click)="findNotices()">Chercher les notices</button>
+      <h2>{{ kind ? 'Nouvelle fiche interne' : 'Quel support avez-vous ?' }}</h2>
+      <div class="support-options" role="group" aria-label="Support de cet article">
+        <button type="button" class="secondary" [attr.aria-pressed]="kind === Kind.Dvd" [disabled]="busy" (click)="chooseKind(Kind.Dvd)">DVD</button>
+        <button type="button" class="secondary" [attr.aria-pressed]="kind === Kind.Disc" [disabled]="busy" (click)="chooseKind(Kind.Disc)">Disque</button>
+      </div>
+      <section class="notice-results" *ngIf="kind && (kind === Kind.Disc || !!code.trim())">
+        <button type="button" class="secondary" [disabled]="busy" (click)="findNotices()">Rechercher une notice</button>
         <p *ngIf="noticeMessage" role="status">{{ noticeMessage }}</p>
-        <button *ngFor="let n of notices" type="button" class="result" (click)="useNotice(n)">
+        <button *ngFor="let n of notices" type="button" class="result" [disabled]="busy" (click)="useNotice(n)">
           <strong>{{ n.title }}</strong><span>{{ sources[n.source] }} · {{ n.disc?.artist || n.disc?.label || n.dvd?.distributor }}</span>
         </button>
-      </details>
+      </section>
+      <ng-container *ngIf="kind">
       <label>Titre <input name="title" [(ngModel)]="title" maxlength="500" required></label>
       <label>Code commercial, si présent <input name="code" [(ngModel)]="code" maxlength="64"></label>
       <ng-container *ngIf="kind === Kind.Disc">
@@ -90,28 +87,45 @@
           <label>Nombre de disques du coffret <input name="count" type="number" min="1" max="1000" [(ngModel)]="count"></label>
         </div>
       </details>
-      <button type="submit">Enregistrer la fiche</button>
-      <button type="button" class="secondary" (click)="creating = false">Retour</button>
+      <button type="submit" [disabled]="busy">Enregistrer la fiche</button>
+      </ng-container>
+      <button type="button" class="secondary" [disabled]="busy" (click)="creating = false">Retour</button>
     </form>
     <div *ngIf="selectedEdition as item" class="selected">
-      <p class="eyebrow">{{ item.kind === Kind.Dvd ? 'DVD' : 'Disque' }}</p>
-      <h2>{{ item.title }}</h2>
-      <p>{{ item.artist || item.label }} <span *ngIf="item.releaseYear">· {{ item.releaseYear }}</span></p>
-      <p class="reference">{{ item.reference }}</p>
-      <p>{{ item.quantity }} disponible(s) dans la dernière copie du stock.</p>
-      <div class="actions">
+      <div class="edition-verdict">
+        {{ destination === 'tri' ? 'Contrôler l’exemplaire' : 'Article reconnu' }}
+      </div>
+      <div class="edition-header">
+        <div class="edition-cover" aria-hidden="true">{{ item.kind === Kind.Dvd ? 'DVD' : 'Disque' }}</div>
+        <div>
+          <h2>{{ item.title }}</h2>
+          <p>{{ editionLine(item) }}</p>
+          <p class="reference">{{ item.reference }}</p>
+        </div>
+      </div>
+      <p class="edition-stock"><span>Disponibles</span> <strong>{{ item.quantity }}</strong></p>
+      <div class="edition-controls">
+        <p *ngIf="message" role="status">{{ message }}</p>
         <ng-container *ngIf="destination === 'tri'">
           <label>État <select [(ngModel)]="condition"><option *ngFor="let c of conditions" [ngValue]="c.id">{{ c.label }}</option></select></label>
           <label>Complétude <select [(ngModel)]="completeness"><option [ngValue]="Completeness.Complete">Complet</option><option [ngValue]="Completeness.Incomplete">Incomplet</option></select></label>
-          <button type="button" [disabled]="completeness !== Completeness.Complete" (click)="sort(true)">{{ session?.mode === 'NextFair' ? 'Préparer pour la bourse' : 'Ajouter un exemplaire' }}</button>
-          <button type="button" class="secondary" (click)="rejecting = !rejecting">Écarter cet exemplaire</button>
-          <div *ngIf="rejecting"><label>Motif du retrait <input [(ngModel)]="rejectionNote" maxlength="500"></label>
-            <button type="button" [disabled]="!rejectionNote.trim()" (click)="sort(false)">Confirmer le retrait</button></div>
           <p *ngIf="session?.mode === 'NextFair'">Cet exemplaire sera disponible après sa mise en rayon.</p>
           <button type="button" class="secondary" (click)="print()">Imprimer l’étiquette</button>
         </ng-container>
-        <button *ngIf="destination === 'cash'" type="button" (click)="addToCash()">Ajouter au panier</button>
-        <button type="button" class="secondary" (click)="selectedEdition = null">Choisir une autre fiche</button>
+        <button type="button" class="secondary" [disabled]="busy" (click)="selectedEdition = null">Choisir une autre fiche</button>
+      </div>
+      <div class="edition-actions">
+        <ng-container *ngIf="destination === 'tri'; else checkoutAction">
+          <label *ngIf="rejecting" class="rejection-note">Motif du retrait <input [(ngModel)]="rejectionNote" maxlength="500"></label>
+          <div class="actions">
+            <button type="button" class="secondary" [disabled]="busy" (click)="rejecting = !rejecting">{{ rejecting ? 'Annuler' : 'Écarter' }}</button>
+            <button *ngIf="rejecting; else keepAction" type="button" [disabled]="busy || !rejectionNote.trim()" (click)="sort(false)">Confirmer le retrait</button>
+            <ng-template #keepAction>
+              <button type="button" [disabled]="busy || completeness !== Completeness.Complete" (click)="sort(true)">{{ session?.mode === 'NextFair' ? 'Préparer pour la bourse' : 'Ajouter 1 exemplaire' }}</button>
+            </ng-template>
+          </div>
+        </ng-container>
+        <ng-template #checkoutAction><button type="button" (click)="addToCash()">Ajouter au panier</button></ng-template>
       </div>
     </div>
     <form *ngIf="unknownSale" (ngSubmit)="addToCash()" class="fields">
@@ -124,7 +138,7 @@
       <button type="button" class="secondary" (click)="unknownSale = false">Retour</button>
     </form>
   </ng-container>
-  <p *ngIf="message" role="status">{{ message }}</p>
+  <p *ngIf="message && !selectedEdition" role="status">{{ message }}</p>
   <p *ngIf="error" class="error" role="alert">{{ error }}</p>
   <details *ngIf="pendingCount">
     <summary>{{ pendingCount }} geste(s) à synchroniser</summary>

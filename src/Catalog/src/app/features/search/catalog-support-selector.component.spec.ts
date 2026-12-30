@@ -5,7 +5,7 @@ import {CatalogSearchShellComponent} from './catalog-search-shell.component';
 import {CatalogSupportSelectorComponent} from './catalog-support-selector.component';
 
 describe('Recherche par support', () => {
-  it('hides the support selector while keeping its navigation logic available', () => {
+  it('shows the three supported formats with books initially selected', () => {
     TestBed.configureTestingModule({
       imports: [CatalogSupportSelectorComponent],
       providers: [
@@ -15,7 +15,10 @@ describe('Recherche par support', () => {
     });
     const fixture = TestBed.createComponent(CatalogSupportSelectorComponent);
     fixture.detectChanges();
-    expect(getComputedStyle(fixture.nativeElement).display).toBe('none');
+    expect(getComputedStyle(fixture.nativeElement).display).not.toBe('none');
+    const buttons = Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>);
+    expect(buttons.map(button => button.textContent?.trim())).toEqual(['Livres', 'DVD', 'Vinyles']);
+    expect(buttons.map(button => button.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
     fixture.destroy();
   });
 

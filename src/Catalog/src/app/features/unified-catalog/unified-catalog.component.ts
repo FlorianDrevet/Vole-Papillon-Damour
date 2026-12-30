@@ -13,6 +13,9 @@ interface MediaItem {
   label: string | null;
   catalogueNumber: string | null;
   speed: number | null;
+  diameter: number | null;
+  material: number | null;
+  discCount: number | null;
   available: boolean;
 }
 
@@ -30,6 +33,8 @@ interface MediaPage {
 })
 export class UnifiedCatalogComponent implements OnInit, OnDestroy {
   readonly speeds = ['Inconnue', '33⅓ tours', '45 tours', '78 tours', '16⅔ tours', 'Autre'];
+  private readonly diameters = ['', '17 cm', '25 cm', '30 cm'];
+  private readonly materials = ['', 'vinyle', 'gomme-laque'];
   private readonly destroyed = new Subject<void>();
   private readonly retries = new Subject<void>();
   private readonly injector = inject(Injector);
@@ -48,11 +53,15 @@ export class UnifiedCatalogComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     merge(this.route.queryParamMap, this.retries.pipe(map(() => this.route.snapshot.queryParamMap))).pipe(switchMap(params => {
+      const support = params.get('support');
+      if (support !== '1' && support !== '2') return of(null);
       this.search = params.get('q') ?? '';
-      this.support = params.get('support') === '2' ? '2' : '1';
-      this.speed = this.support === '2' ? params.get('vitesse') ?? '' : '';
+      this.support = support;
+      const speed = params.get('vitesse') ?? '';
+      this.speed = support === '2' && /^[0-5]$/.test(speed) ? speed : '';
       this.exhausted = params.get('includeExhausted') === 'true';
-      this.currentPage = Math.max(1, Number(params.get('page')) || 1);
+      const page = Number(params.get('page'));
+      this.currentPage = Number.isSafeInteger(page) && page > 0 && page <= 1_000_000 ? page : 1;
       this.loading = true;
       this.failed = false;
       let request = new HttpParams().set('kind', this.support).set('page', this.currentPage)
@@ -89,6 +98,16 @@ export class UnifiedCatalogComponent implements OnInit, OnDestroy {
 
   retry(): void {
     this.retries.next();
+  }
+
+  editionLine(item: MediaItem): string {
+    if (item.kind === 1) {
+      return ['DVD', item.discCount && item.discCount > 1 ? `coffret de ${item.discCount} disques` : null, item.releaseYear]
+        .filter(Boolean).join(' · ');
+    }
+    return [item.artist || item.label || 'Disque', item.speed ? this.speeds[item.speed] : null,
+      this.diameters[item.diameter ?? 0], this.materials[item.material ?? 0], item.catalogueNumber]
+      .filter(Boolean).join(' · ');
   }
 
   returnTo(itemId: string): string {

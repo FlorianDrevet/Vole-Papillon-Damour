@@ -97,11 +97,19 @@ try {
     $null = Call-Vpd PUT "/administration/media/$($disc.editionId)/publication" $admin @{published=$true} 204
     $public = Call-Vpd GET "/catalog/media/$($disc.editionId)" ''
     Assert-Vpd ($public.item.id -eq $disc.editionId) 'publication sans pilote'
+    Assert-Vpd ($public.item.available -and $public.item.speed -eq 3 -and $public.item.material -eq 2) 'fiche publique du 78 tours'
+    $matched = Call-Vpd GET "/catalog/media?kind=2&speed=3&search=$($public.item.reference)" ''
+    Assert-Vpd ($matched.items.Count -eq 1 -and $matched.items[0].id -eq $disc.editionId) 'recherche par référence et vitesse'
+    $otherKind = Call-Vpd GET "/catalog/media?kind=1&search=$($public.item.reference)" ''
+    Assert-Vpd ($otherKind.items.Count -eq 0) 'séparation DVD et disques'
     $sale = Gesture $fair 4 @{editionId=$disc.editionId; kind=2; checkoutPassageId=(New-Id)}
     $null = Call-Vpd POST '/scan/media/standard/operations' $tri $sale 403
     $sold = Call-Vpd POST '/scan/media/standard/operations' $cash $sale
     $again = Call-Vpd POST '/scan/media/standard/operations' $cash $sale
     Assert-Vpd ($sold.deducted -eq 1 -and $again.deducted -eq 1) 'vente idempotente'
+    $available = Call-Vpd GET "/catalog/media?kind=2&search=$($public.item.reference)" ''
+    $exhausted = Call-Vpd GET "/catalog/media?kind=2&search=$($public.item.reference)&includeExhausted=true" ''
+    Assert-Vpd ($available.items.Count -eq 0 -and $exhausted.items.Count -eq 1 -and !$exhausted.items[0].available) 'filtre des éditions épuisées'
     $extra = Gesture $fair 4 @{editionId=$disc.editionId; kind=2; checkoutPassageId=(New-Id)}
     $missing = Call-Vpd POST '/scan/media/standard/operations' $cash $extra
     Assert-Vpd ($missing.deducted -eq 0 -and $missing.missing -eq 1) 'écart de caisse'
@@ -114,6 +122,7 @@ try {
     $createDvd = Gesture $fair 1 @{title="$label DVD"; dvd=@{discCount=2; distributor='Éditeur test'; releaseYear=2020}}
     $dvd = Call-Vpd POST '/scan/media/standard/operations' $tri $createDvd
     $editions += $dvd.editionId
+    $null = Call-Vpd GET "/catalog/media/$($dvd.editionId)" '' $null 404
     $incomplete = Gesture $fair 2 @{editionId=$dvd.editionId; kind=1; sessionId=$session.scanSessionId; condition=1; completeness=2}
     $null = Call-Vpd POST '/scan/media/standard/operations' $tri $incomplete 400
     $keepDvd = Gesture $fair 2 @{editionId=$dvd.editionId; kind=1; sessionId=$session.scanSessionId; condition=2; completeness=1}

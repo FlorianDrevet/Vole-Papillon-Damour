@@ -51,13 +51,17 @@ public sealed class GetPublicMediaQueryHandler(IProjectDbContext db)
     {
         if (query.Id == Guid.Empty)
             return Error.NotFound("Media.NotFound", "La fiche est introuvable.");
-        var summary = await PublicMediaQueries.Visible(db).SingleOrDefaultAsync(e => e.Id == query.Id, cancellationToken);
-        if (summary is null) return Error.NotFound("Media.NotFound", "La fiche est introuvable.");
-        var e = await db.MediaEditions.AsNoTracking().SingleAsync(e => e.Id == query.Id, cancellationToken);
+        var result = await (from summary in PublicMediaQueries.Visible(db)
+                            where summary.Id == query.Id
+                            join edition in db.MediaEditions.AsNoTracking() on summary.Id equals edition.Id
+                            select new { Summary = summary, Edition = edition })
+            .SingleOrDefaultAsync(cancellationToken);
+        if (result is null) return Error.NotFound("Media.NotFound", "La fiche est introuvable.");
+        var e = result.Edition;
         var dvd = e.Kind == MediaKind.Dvd ? new DvdDetails(e.DiscCount, e.Distributor, e.Languages, e.Subtitles, e.Region, e.ReleaseYear) : null;
         var disc = e.Kind == MediaKind.Disc ? new DiscDetails(e.Speed ?? DiscSpeed.Unknown, e.Diameter ?? DiscDiameter.Unknown,
             e.Material ?? DiscMaterial.Unknown, e.Artist, e.Label, e.CatalogueNumber, e.Country, e.DiscCount,
             e.OtherRpm, e.OtherDiameterMm, e.OtherMaterial, e.EditionType, e.Colour, e.OtherTitle, e.ReleaseYear) : null;
-        return new PublicMediaDetails(PublicMediaQueries.Item(summary), dvd, disc);
+        return new PublicMediaDetails(PublicMediaQueries.Item(result.Summary), dvd, disc);
     }
 }

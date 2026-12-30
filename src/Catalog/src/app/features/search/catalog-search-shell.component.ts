@@ -7,7 +7,7 @@ import {Subject, takeUntil} from 'rxjs';
   standalone: false,
   template: `
     <app-catalog-search-page *ngIf="support === '0'"></app-catalog-search-page>
-    <app-unified-catalog *ngIf="support !== '0'"></app-unified-catalog>
+    <app-catalog-search-page *ngIf="support !== '0'" [mediaSearch]="true"></app-catalog-search-page>
   `,
 })
 export class CatalogSearchShellComponent implements OnInit, OnDestroy {

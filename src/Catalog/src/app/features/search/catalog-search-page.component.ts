@@ -4,6 +4,7 @@ import {
   Component,
   ElementRef,
   HostListener,
+  Input,
   OnDestroy,
   OnInit,
 } from '@angular/core';
@@ -76,6 +77,8 @@ type CatalogLocalSearchResult =
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CatalogSearchPageComponent implements OnInit, OnDestroy {
+  @Input() mediaSearch = false;
+  support = '0';
   query = '';
   submittedQuery = '';
   genre = '';
@@ -178,6 +181,18 @@ export class CatalogSearchPageComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    if (this.mediaSearch) {
+      this.loading = false;
+      this.route.queryParamMap.pipe(takeUntil(this.destroyed)).subscribe(params => {
+        const support = params.get('support');
+        if (support !== '1' && support !== '2') return;
+        this.support = support;
+        this.query = params.get('q') ?? '';
+        this.includeExhausted = params.get('includeExhausted') === 'true';
+        this.changeDetector.markForCheck();
+      });
+      return;
+    }
     this.browseMode = this.route.snapshot.data['browse'] === true;
     this.localSearchRequests
       .pipe(
@@ -244,6 +259,7 @@ export class CatalogSearchPageComponent implements OnInit, OnDestroy {
     this.route.queryParamMap
       .pipe(takeUntil(this.destroyed))
       .subscribe(params => {
+        if (params.get('support') === '1' || params.get('support') === '2') return;
         const nextState = this.readRouteState(params);
         const previousState = this.routeState;
         const localStateChanged = !previousState || this.localRouteStateChanged(previousState, nextState);
@@ -301,6 +317,16 @@ export class CatalogSearchPageComponent implements OnInit, OnDestroy {
   }
 
   submitSearch(): void {
+    if (this.mediaSearch) {
+      const current = this.route.snapshot.queryParamMap;
+      void this.router.navigate(['/recherche'], {queryParams: {
+        q: this.query.trim().slice(0, 100) || null,
+        support: this.support,
+        vitesse: this.support === '2' ? current.get('vitesse') : null,
+        includeExhausted: this.includeExhausted ? 'true' : null,
+      }});
+      return;
+    }
     void this.router.navigate(['/recherche'], {queryParams: this.queryParams()});
   }
 
