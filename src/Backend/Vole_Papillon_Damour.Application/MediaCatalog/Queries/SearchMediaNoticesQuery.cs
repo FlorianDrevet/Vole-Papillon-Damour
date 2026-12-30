@@ -9,7 +9,7 @@ public sealed record MediaNoticeCandidate(string Title, DvdDetails? Dvd, DiscDet
     MediaNoticeSource Source, string NoticeId, DateTime FetchedAt, IReadOnlyList<MediaFieldProvenance> Provenance);
 public enum MediaNoticeStatus { Found, Empty, Ambiguous, Quota, Unavailable, Timeout, Disabled, Busy }
 public sealed record MediaNoticeResult(MediaNoticeStatus Status, IReadOnlyList<MediaNoticeCandidate> Candidates);
-public sealed record SearchMediaNoticesQuery(Guid WindowId, MediaNoticeInput Input) : IRequest<ErrorOr<MediaNoticeResult>>;
+public sealed record SearchMediaNoticesQuery(Guid WindowId, MediaNoticeInput Input, bool Standard = false) : IRequest<ErrorOr<MediaNoticeResult>>;
 public interface IMediaNoticeSearch
 {
     Task<MediaNoticeResult> SearchAsync(MediaNoticeInput input, CancellationToken cancellationToken);

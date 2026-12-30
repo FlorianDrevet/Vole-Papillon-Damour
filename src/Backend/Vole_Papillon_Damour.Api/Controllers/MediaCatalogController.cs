@@ -20,6 +20,84 @@ public static class MediaCatalogController
     public static IApplicationBuilder UseMediaCatalogController(this IApplicationBuilder builder) =>
         builder.UseEndpoints(endpoints =>
         {
+            endpoints.MapGet("/scan/media/fairs", async (
+                int? page, int? pageSize, bool? openOnly, Guid? fairId, IMediator mediator, CancellationToken cancellationToken) =>
+            {
+                var result = await mediator.Send(new ListMediaFairsQuery(page ?? 1, pageSize ?? 25, true, openOnly ?? false, fairId), cancellationToken);
+                return Respond(result, value => Results.Ok(ToPage(value, item => item)));
+            }).WithName("ListMediaFairs").RequireAuthorization("ScanVolunteer");
+
+            endpoints.MapGet("/administration/media/fairs", async (
+                int? page, int? pageSize, IMediator mediator, CancellationToken cancellationToken) =>
+            {
+                var result = await mediator.Send(new ListMediaFairsQuery(page ?? 1, pageSize ?? 25), cancellationToken);
+                return Respond(result, value => Results.Ok(ToPage(value, item => item)));
+            }).WithName("ListAdminMediaFairs").RequireAuthorization("Administration");
+
+            endpoints.MapGet("/administration/media/preparations", async (
+                Guid? fairId, MediaKind? kind, int? page, int? pageSize, IMediator mediator, CancellationToken cancellationToken) =>
+            {
+                var result = await mediator.Send(new GetMediaMovementsQuery(null, fairId, null, kind,
+                    page ?? 1, pageSize ?? 25, true), cancellationToken);
+                return Respond(result, value => Results.Ok(ToPage(value, ToResponse)));
+            }).WithName("ListMediaPreparations").RequireAuthorization("Administration");
+
+            endpoints.MapGet("/scan/media/standard/cache", async (
+                string? cursor, int? pageSize, IMediator mediator, CancellationToken cancellationToken) =>
+            {
+                var result = await mediator.Send(new GetMediaCacheQuery(Guid.Empty, cursor, pageSize ?? 100, true), cancellationToken);
+                return Respond(result, Results.Ok);
+            }).WithName("GetStandardMediaCache").RequireAuthorization("ScanVolunteer");
+
+            endpoints.MapGet("/scan/media/standard/catalog", async (
+                string? search, MediaKind? kind, int? page, int? pageSize, IMediator mediator, CancellationToken cancellationToken) =>
+            {
+                var result = await mediator.Send(new SearchMediaCatalogQuery(search, kind, page ?? 1, pageSize ?? 25), cancellationToken);
+                return Respond(result, value => Results.Ok(ToPage(value, ToResponse)));
+            }).WithName("SearchStandardMedia").RequireAuthorization("ScanVolunteer");
+
+            endpoints.MapPost("/scan/media/standard/notices", async (
+                MediaNoticeRequest request, IMediator mediator, CancellationToken cancellationToken) =>
+            {
+                var result = await mediator.Send(new SearchMediaNoticesQuery(Guid.Empty,
+                    new MediaNoticeInput(request.Kind, request.Code, request.CatalogueNumber, request.Title, request.Artist), true), cancellationToken);
+                return Respond(result, Results.Ok);
+            }).WithName("SearchStandardMediaNotices").RequireAuthorization("Tri");
+
+            endpoints.MapPost("/scan/media/standard/operations", async (
+                StandardMediaScanRequest request, ClaimsPrincipal principal, [FromServices] MemberIdentityService identityService,
+                IAuthorizationService authorization, IMediator mediator, CancellationToken cancellationToken) =>
+            {
+                var policy = request.Action is MediaScanAction.Create or MediaScanAction.Keep or MediaScanAction.Reject
+                    ? "Tri" : "Caisse";
+                if (!(await authorization.AuthorizeAsync(principal, null, policy)).Succeeded) return Results.Forbid();
+                if (await GetAuthorAsync(principal, identityService, cancellationToken) is not { } author) return Results.Unauthorized();
+                var operation = new SubmitMediaScanCommand(request.OperationId, Guid.Empty, request.OccurredAt, request.Action,
+                    author, request.EditionId, request.Kind, request.SessionId, request.CheckoutPassageId, request.TargetFairId,
+                    request.Title, request.Dvd, request.Disc, request.Gtins, request.Note, request.SaleId, request.Provenance);
+                var result = await mediator.Send(new SubmitStandardMediaScanCommand(request.FairId, operation, request.Condition, request.Completeness), cancellationToken);
+                return Respond(result, Results.Ok);
+            }).WithName("SubmitStandardMediaOperation").RequireAuthorization("ScanVolunteer");
+
+            endpoints.MapPost("/administration/media/preparations/{id:guid}/release", async (
+                Guid id, ReleaseMediaRequest request, ClaimsPrincipal principal, [FromServices] MemberIdentityService identityService,
+                IMediator mediator, CancellationToken cancellationToken) =>
+            {
+                if (await GetAuthorAsync(principal, identityService, cancellationToken) is not { } author) return Results.Unauthorized();
+                var result = await mediator.Send(new ReleasePreparedMediaCommand(request.OperationId, id, author), cancellationToken);
+                return Respond(result, Results.Ok);
+            }).WithName("ReleasePreparedMedia").RequireAuthorization("Administration");
+
+            endpoints.MapPost("/administration/media/preparations/{id:guid}/change", async (
+                Guid id, ChangePreparationRequest request, ClaimsPrincipal principal, [FromServices] MemberIdentityService identityService,
+                IMediator mediator, CancellationToken cancellationToken) =>
+            {
+                if (await GetAuthorAsync(principal, identityService, cancellationToken) is not { } author) return Results.Unauthorized();
+                var result = await mediator.Send(new ChangePreparedMediaCommand(request.OperationId, id,
+                    request.DestinationFairId, request.NewPreparationId, request.Note, author), cancellationToken);
+                return Respond(result, Results.Ok);
+            }).WithName("ChangePreparedMedia").RequireAuthorization("Administration");
+
             endpoints.MapGet("/scan/media/pilots", async (
                 int? page, int? pageSize, IMediator mediator, CancellationToken cancellationToken) =>
             {
@@ -234,7 +312,7 @@ public static class MediaCatalogController
 
     private static MediaMovementResponse ToResponse(MediaMovementView m) => new(
         m.Id, m.Kind, m.EditionId, m.Type, m.Quantity, m.RequestedQuantity, m.AuthorId, m.OccurredAt,
-        m.Note, m.SessionId, m.FairId, m.CheckoutPassageId, m.RelatedMovementId);
+        m.Note, m.SessionId, m.FairId, m.CheckoutPassageId, m.RelatedMovementId, m.EditionTitle, m.FairName);
 
     private static MediaDiscrepancyResponse ToResponse(MediaDiscrepancyView d) => new(
         d.SaleMovementId, d.Kind, d.EditionId, d.ResolvedEditionId, d.OriginalQuantity,
@@ -248,3 +326,11 @@ public sealed record MediaScanRequest(
     Guid? TargetFairId = null, string? Title = null, DvdDetails? Dvd = null, DiscDetails? Disc = null,
     string[]? Gtins = null, string? Note = null, Guid? SaleId = null, IReadOnlyList<MediaFieldProvenance>? Provenance = null);
 public sealed record MediaNoticeRequest(Guid WindowId, MediaKind Kind, string? Code, string? CatalogueNumber, string? Title, string? Artist);
+public sealed record ReleaseMediaRequest(Guid OperationId);
+public sealed record ChangePreparationRequest(Guid OperationId, Guid? DestinationFairId, Guid? NewPreparationId, string Note);
+public sealed record StandardMediaScanRequest(
+    Guid OperationId, Guid FairId, DateTime OccurredAt, MediaScanAction Action,
+    Guid? EditionId = null, MediaKind? Kind = null, Guid? SessionId = null, Guid? CheckoutPassageId = null,
+    Guid? TargetFairId = null, string? Title = null, DvdDetails? Dvd = null, DiscDetails? Disc = null,
+    string[]? Gtins = null, string? Note = null, Guid? SaleId = null, IReadOnlyList<MediaFieldProvenance>? Provenance = null,
+    MediaPhysicalCondition? Condition = null, MediaCompleteness? Completeness = null);

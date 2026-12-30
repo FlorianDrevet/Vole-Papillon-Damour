@@ -30,7 +30,7 @@ public sealed class SearchPublicCatalogItemsQueryHandler(IProjectDbContext db)
             bookOffset is < 0 or > 1_000_000 || mediaOffset is < 0 or > 1_000_000)
             return MediaQueries.Invalid();
 
-        var enabled = await db.MediaPilots.AnyAsync(p => p.PublicEnabled, ct);
+        const bool enabled = true;
         var books = new List<Row>();
         var media = new List<Row>();
         if (query.Kind is null or CatalogItemKind.Book && query.Speed is null)

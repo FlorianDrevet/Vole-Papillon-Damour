@@ -1,5 +1,8 @@
 # 09 — Plan d’implémentation DVD et vinyles
 
+> Plan historique de la PR #460. Pour supprimer le mode pilote et livrer le
+> parcours permanent, suivre le [plan de la version définitive](10-dvd-vinyles-version-definitive.md).
+
 **Statut** — Les cinq lots sont regroupés dans la [PR #460](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/460). La recette locale est consignée dans [NEXT](../../../NEXT.md). Ce plan suit la
 [spécification commune, PR #456](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/456)
 et les [maquettes de référence mises à jour, PR #458](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/458).

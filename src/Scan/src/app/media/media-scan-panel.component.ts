@@ -1,12 +1,12 @@
 import {AfterViewInit, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild} from '@angular/core';
 import {ScanSessionSnapshot} from '../offline/scan-offline.model';
 import {createScanClientId} from '../offline/scan-client-id';
-import {MediaNoticeCandidate, DiscDiameter, DiscMaterial, DiscSpeed, MediaEdition, MediaKind, MediaPilotFair, MediaScanAction, mediaCode} from './media-scan.model';
+import {MediaNoticeCandidate, DiscDiameter, DiscMaterial, DiscSpeed, MediaEdition, MediaKind, MediaFair, MediaScanAction, MediaPhysicalCondition, MediaCompleteness, mediaCode, mediaFairIsOpen} from './media-scan.model';
 import {MediaScanService} from './media-scan.service';
 import {LABEL_PRINTER, LabelPrinter} from '../label-printer/label-printer';
 import {Inject} from '@angular/core';
 
-export interface MediaCashSelection { edition: MediaEdition | null; kind: MediaKind; windowId: string; note?: string; }
+export interface MediaCashSelection { edition: MediaEdition | null; kind: MediaKind; fairId: string; note?: string; }
 
 @Component({
   selector: 'app-media-scan-panel',
@@ -26,12 +26,21 @@ export class MediaScanPanelComponent implements OnInit, AfterViewInit, OnDestroy
   readonly Speed = DiscSpeed;
   readonly Diameter = DiscDiameter;
   readonly Material = DiscMaterial;
+  readonly Completeness = MediaCompleteness;
+  readonly conditions = [{id: MediaPhysicalCondition.Good, label: 'Bon état'}, {id: MediaPhysicalCondition.Worn, label: 'Usé'},
+    {id: MediaPhysicalCondition.Damaged, label: 'Abîmé'}];
+  condition = MediaPhysicalCondition.Good;
+  completeness = MediaCompleteness.Complete;
+  rejecting = false;
+  rejectionNote = '';
   readonly speeds = [{id: 0, label: 'Inconnue'}, {id: 1, label: '33⅓ tours'}, {id: 2, label: '45 tours'},
     {id: 3, label: '78 tours'}, {id: 4, label: '16⅔ tours'}, {id: 5, label: 'Autre'}];
   readonly diameters = [{id: 0, label: 'Inconnu'}, {id: 1, label: '17 cm'}, {id: 2, label: '25 cm'},
     {id: 3, label: '30 cm'}, {id: 4, label: 'Autre'}];
   readonly materials = [{id: 0, label: 'Inconnue'}, {id: 1, label: 'Vinyle'}, {id: 2, label: 'Gomme-laque'}, {id: 3, label: 'Autre'}];
-  fairs: MediaPilotFair[] = [];
+  fairs: MediaFair[] = [];
+  fairPage = 1;
+  fairHasMore = false;
   fairId = '';
   results: MediaEdition[] = [];
   selectedEdition: MediaEdition | null = null;
@@ -75,18 +84,38 @@ export class MediaScanPanelComponent implements OnInit, AfterViewInit, OnDestroy
   constructor(private readonly media: MediaScanService, private readonly cdr: ChangeDetectorRef,
     @Inject(LABEL_PRINTER) private readonly printer: LabelPrinter) {}
 
-  get fair(): MediaPilotFair | undefined { return this.fairs.find(f => f.id === this.fairId); }
-  get windowId(): string | null { return this.fair?.windowId ?? null; }
+  get fair(): MediaFair | undefined { return this.fairs.find(f => f.id === this.fairId); }
+  get selectedFairId(): string | null { return this.fair?.id ?? null; }
 
   async ngOnInit(): Promise<void> {
     this.search = this.raw;
     this.code = mediaCode(this.raw) ?? '';
-    this.fairs = await this.media.fairs();
+    const target = this.session?.mode === 'NextFair' ? this.session.targetAssoEventsId : null;
     const previous = await this.media.selectedFair();
-    this.fairId = this.fairs.find(f => f.id === previous)?.id ?? (this.fairs.length === 1 ? this.fairs[0].id : '');
+    const first = await this.media.fairs(this.destination === 'cash', target ?? undefined);
+    this.fairs = first.items.filter(f => this.destination !== 'cash' || mediaFairIsOpen(f));
+    this.fairHasMore = first.hasMore;
+    if (previous && !target && !this.fairs.some(f => f.id === previous)) {
+      const selected = await this.media.fairs(this.destination === 'cash', previous);
+      this.fairs = [...selected.items.filter(f => this.destination !== 'cash' || mediaFairIsOpen(f)), ...this.fairs];
+    }
+    this.fairId = (target ? this.fairs.find(f => f.id === target)?.id : null) ??
+      this.fairs.find(f => f.id === previous)?.id ?? (this.fairs.length === 1 ? this.fairs[0].id : '');
     if (this.fairId) await this.changeFair();
     await this.refreshPending();
     this.cdr.markForCheck();
+  }
+
+  async moreFairs(): Promise<void> {
+    if (!this.fairHasMore || this.busy) return;
+    this.busy = true;
+    try {
+      const page = await this.media.fairs(this.destination === 'cash', undefined, this.fairPage + 1);
+      this.fairPage = page.page;
+      this.fairHasMore = page.hasMore;
+      this.fairs = [...this.fairs, ...page.items.filter(item =>
+        (this.destination !== 'cash' || mediaFairIsOpen(item)) && !this.fairs.some(f => f.id === item.id))];
+    } finally { this.busy = false; this.cdr.markForCheck(); }
   }
 
   ngAfterViewInit(): void { this.dialog?.nativeElement.showModal?.(); }
@@ -95,15 +124,15 @@ export class MediaScanPanelComponent implements OnInit, AfterViewInit, OnDestroy
   async changeFair(): Promise<void> {
     this.results = [];
     this.selectedEdition = null;
-    if (!this.windowId) return;
+    if (!this.selectedFairId) return;
     await this.media.selectFair(this.fairId);
-    if (navigator.onLine) void this.media.refreshCache(this.windowId).catch(() => undefined);
+    if (navigator.onLine) void this.media.refreshCache().catch(() => undefined);
     if (this.search.trim()) await this.lookup();
     this.cdr.markForCheck();
   }
 
   async lookup(): Promise<void> {
-    if (!this.windowId || !this.search.trim()) return;
+    if (!this.selectedFairId || !this.search.trim()) return;
     this.busy = true;
     this.error = '';
     this.message = '';
@@ -112,8 +141,9 @@ export class MediaScanPanelComponent implements OnInit, AfterViewInit, OnDestroy
     this.code = mediaCode(this.search) ?? '';
     try {
       this.results = await this.media.searchLocal(this.search);
-      if (!this.results.length && navigator.onLine) {
-        this.results = (await this.media.search(this.windowId, this.search)).items;
+      if (this.results.length) this.message = 'Résultats du cache local. Vérifiez la disponibilité à la caisse.';
+      else if (navigator.onLine) {
+        this.results = (await this.media.search(this.search)).items;
       }
       if (!this.results.length) this.message = 'Aucune fiche correspondante dans le stock.';
     } catch {
@@ -125,6 +155,7 @@ export class MediaScanPanelComponent implements OnInit, AfterViewInit, OnDestroy
     this.selectedEdition = item;
     this.creating = this.unknownSale = false;
     this.error = '';
+    this.rejecting = false; this.rejectionNote = '';
   }
 
   startCreate(): void {
@@ -141,10 +172,10 @@ export class MediaScanPanelComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   async findNotices(): Promise<void> {
-    if (!this.windowId || !this.kind || !this.fair?.noticesEnabled) return;
+    if (!this.selectedFairId || !this.kind) return;
     this.busy = true; this.notices = []; this.noticeMessage = '';
     try {
-      const result = await this.media.notices(this.windowId, this.kind, this.code, this.catalogueNumber, this.title, this.artist);
+      const result = await this.media.notices(this.kind, this.code, this.catalogueNumber, this.title, this.artist);
       this.notices = result.candidates;
       this.noticeMessage = ['Notice trouvée. Vérifiez le support et le pressage.', 'Aucune notice vérifiée.',
         'Plusieurs notices possibles. Vérifiez votre exemplaire.', 'Quota atteint. Saisissez la fiche à la main.',
@@ -184,7 +215,7 @@ export class MediaScanPanelComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   async create(): Promise<void> {
-    if (!this.windowId || !this.kind || !this.title.trim()) { this.error = 'Choisissez un support et saisissez un titre.'; return; }
+    if (!this.selectedFairId || !this.kind || !this.title.trim()) { this.error = 'Choisissez un support et saisissez un titre.'; return; }
     const gtin = this.code ? mediaCode(this.code) : null;
     if (this.code && (!gtin || gtin.startsWith('VPD-M-'))) { this.error = 'Le code commercial est invalide.'; return; }
     if (this.kind === MediaKind.Disc && ((this.speed === DiscSpeed.Other && !this.otherRpm) ||
@@ -211,7 +242,7 @@ export class MediaScanPanelComponent implements OnInit, AfterViewInit, OnDestroy
     const matchingNotice = this.kind === MediaKind.Dvd ? this.noticeCandidate?.dvd : this.noticeCandidate?.disc;
     const provenance = matchingNotice ? this.noticeCandidate!.provenance.filter(p => this.noticeSnapshot[p.field] === fields[p.field]) : [];
     try {
-      await this.media.queue({windowId: this.windowId, action: MediaScanAction.Create, title: item.title,
+      await this.media.queue({fairId: this.selectedFairId, action: MediaScanAction.Create, title: item.title,
         ...(this.kind === MediaKind.Dvd ? {dvd} : {disc}), gtins: [...item.gtins!],
         provenance }, undefined, item, id);
       this.select(item);
@@ -221,19 +252,21 @@ export class MediaScanPanelComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   async sort(kept: boolean): Promise<void> {
-    if (!this.windowId || !this.selectedEdition || !this.session) { this.error = 'Ouvrez une session de tri.'; return; }
-    if (this.session.mode === 'NextFair') return;
+    if (!this.selectedFairId || !this.selectedEdition || !this.session) { this.error = 'Ouvrez une session de tri.'; return; }
+    if (kept && this.completeness !== MediaCompleteness.Complete) { this.error = 'Un exemplaire incomplet doit être écarté.'; return; }
+    if (!kept && !this.rejectionNote.trim()) { this.error = 'Indiquez le motif du retrait.'; return; }
     try {
-      await this.media.queue({windowId: this.windowId, action: kept ? MediaScanAction.Keep : MediaScanAction.Reject,
-        editionId: this.selectedEdition.id, kind: this.selectedEdition.kind}, this.session.clientSessionId);
+      await this.media.queue({fairId: this.selectedFairId, action: kept ? MediaScanAction.Keep : MediaScanAction.Reject,
+        editionId: this.selectedEdition.id, kind: this.selectedEdition.kind,
+        ...(kept ? {condition: this.condition, completeness: this.completeness} : {note: this.rejectionNote.trim()})}, this.session.clientSessionId);
       this.closed.emit();
     } catch { this.error = 'Le geste n’a pas pu être conservé. Réessayez.'; this.cdr.markForCheck(); }
   }
 
   addToCash(): void {
-    if (!this.windowId || (!this.selectedEdition && (!this.kind || !this.note.trim()))) return;
+    if (!this.selectedFairId || (!this.selectedEdition && (!this.kind || !this.note.trim()))) return;
     this.selected.emit({edition: this.selectedEdition, kind: this.selectedEdition?.kind ?? this.kind!,
-      windowId: this.windowId, note: this.selectedEdition ? undefined : this.note.trim()});
+      fairId: this.selectedFairId, note: this.selectedEdition ? undefined : this.note.trim()});
     this.closed.emit();
   }
 

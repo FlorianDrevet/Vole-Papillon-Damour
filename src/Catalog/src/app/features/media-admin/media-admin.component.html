@@ -1,7 +1,7 @@
 <section class="media-admin">
   <a routerLink="/administration/overview">← Administration</a>
   <h1>DVD et disques</h1>
-  <p>Fiches, stock et activation du pilote.</p>
+  <p>Fiches, stock, préparations et mouvements.</p>
   <ng-container *ngIf="ready; else loginView">
     <nav aria-label="Gestion des supports">
       <button *ngFor="let t of tabs" type="button" [class.active]="tab === t.id" (click)="changeTab(t.id)">{{ t.label }}</button>
@@ -73,19 +73,9 @@
             <label>Motif <input [(ngModel)]="countNote" maxlength="500"></label><button type="button" (click)="saveCount()">Enregistrer le comptage</button></div>
         </li></ul>
       </ng-container>
-      <ng-container *ngIf="tab === 'pilot'">
-        <h2>Activation par bourse</h2>
-        <label>Bourse <select [(ngModel)]="fairId" (ngModelChange)="selectFair()"><option *ngFor="let f of fairs" [value]="f.id">{{ f.name }}</option></select></label>
-        <div *ngIf="pilot as p">
-          <label><input type="checkbox" [(ngModel)]="p.internalEnabled"> Autoriser les gestes internes de cette bourse</label>
-          <label><input type="checkbox" [(ngModel)]="p.noticesEnabled"> Autoriser les notices de cette bourse</label>
-          <label><input type="checkbox" [(ngModel)]="p.publicEnabled"> Autoriser l’exposition publique globale</label>
-          <button type="button" (click)="savePilot()">Enregistrer les réglages</button>
-        </div>
-        <button type="button" [disabled]="fairPage <= 1" (click)="moveFairPage(-1)">Précédentes</button>
-        <button type="button" [disabled]="!fairHasMore" (click)="moveFairPage(1)">Suivantes</button>
-      </ng-container>
-      <ng-container *ngIf="tab === 'journal' || tab === 'discrepancies'">
+      <ng-container *ngIf="tab === 'journal' || tab === 'discrepancies' || tab === 'preparations'">
+        <h2 *ngIf="tab === 'preparations'">Stock préparé</h2>
+        <p *ngIf="tab === 'preparations'">Les exemplaires préparés deviennent disponibles après leur mise en rayon.</p>
         <form (ngSubmit)="page = 1; load()">
           <label>Bourse <select name="fair" [(ngModel)]="filterFairId"><option value="">Toutes</option><option *ngFor="let f of fairs" [value]="f.id">{{ f.name }}</option></select></label>
           <label>Support <select name="filterKind" [(ngModel)]="kind"><option [ngValue]="null">Tous</option><option [ngValue]="1">DVD</option><option [ngValue]="2">Disque</option></select></label>
@@ -93,7 +83,18 @@
         </form>
         <button type="button" [disabled]="fairPage <= 1" (click)="moveFairPage(-1)">Bourses précédentes</button>
         <button type="button" [disabled]="!fairHasMore" (click)="moveFairPage(1)">Bourses suivantes</button>
-        <ul *ngIf="tab === 'journal'"><li *ngFor="let m of movements">{{ m.occurredAt | date:'short' }} · {{ m.kind === 1 ? 'DVD' : 'Disque' }} · mouvement {{ m.type }} · {{ m.quantity }} · {{ m.note }}</li></ul>
+        <ul *ngIf="tab === 'journal'"><li *ngFor="let m of movements">{{ m.occurredAt | date:'short' }} · {{ m.editionTitle || (m.kind === 1 ? 'DVD' : 'Disque') }} · {{ m.fairName }} · {{ movementLabels[m.type] }} · {{ m.quantity }} · {{ m.note }}</li></ul>
+        <ul *ngIf="tab === 'preparations'"><li *ngFor="let m of preparations">
+          {{ m.editionTitle || (m.kind === 1 ? 'DVD' : 'Disque') }} · {{ m.fairName }} · {{ m.quantity }} préparé(s) · {{ m.occurredAt | date:'short' }}
+          <button *ngIf="m.editionId" type="button" (click)="openEdition(m.editionId!)">Voir la fiche</button>
+          <button type="button" (click)="selectedPreparation = m.id; destinationFairId = ''; preparationNote = ''">Gérer</button>
+          <div *ngIf="selectedPreparation === m.id">
+            <button type="button" (click)="releasePreparation(m.id)">Confirmer la mise en rayon</button>
+            <label>Autre bourse <select [(ngModel)]="destinationFairId"><option value="">Annuler la préparation</option><option *ngFor="let f of fairs" [value]="f.id">{{ f.name }}</option></select></label>
+            <label>Motif <input [(ngModel)]="preparationNote" maxlength="500"></label>
+            <button type="button" [disabled]="!preparationNote.trim()" (click)="changePreparation(m.id)">{{ destinationFairId ? 'Reporter' : 'Annuler la préparation' }}</button>
+          </div>
+        </li></ul>
         <ul *ngIf="tab === 'discrepancies'"><li *ngFor="let d of discrepancies">
           {{ d.occurredAt | date:'short' }} · {{ d.kind === 1 ? 'DVD' : 'Disque' }} · reste à déduire {{ d.remainingQuantity }} · état {{ d.status }} · {{ d.note }}
           <button type="button" *ngIf="d.status === 1" (click)="selectedDiscrepancy = d.saleMovementId; resolveEdition = d.editionId || ''; resolveSearch = ''; resolutionMatches = []; note = ''">Traiter</button>
@@ -106,7 +107,7 @@
           </div>
         </li></ul>
       </ng-container>
-      <div *ngIf="tab !== 'pilot' && !editing" class="pages">
+      <div *ngIf="!editing" class="pages">
         <button type="button" [disabled]="page <= 1" (click)="movePage(-1)">Précédent</button>
         <span>Page {{ page }}</span><button type="button" [disabled]="!hasMore" (click)="movePage(1)">Suivant</button>
       </div>

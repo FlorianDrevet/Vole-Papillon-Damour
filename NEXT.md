@@ -13,6 +13,18 @@
 
 ---
 
+### DVD et vinyles en fonctionnement courant — 2026-12-30
+
+Le [plan définitif](docs/bourse-aux-livres/plan/10-dvd-vinyles-version-definitive.md) est implémenté
+dans une PR dédiée. La recherche propose **Livres · DVD · Vinyles**, avec Livres par défaut.
+Les préparations sont mises en rayon depuis l’administration et les anciens gestes restent rejouables.
+Le Worker ne reçoit aucune nouvelle tâche d’enrichissement des médias.
+
+La recette locale Aspire et Keycloak couvre les droits, le tri, le report, la mise en rayon, la vente,
+la publication et la reprise historique avec `tools/Test-LocalMediaStandard.ps1`. Les vérifications
+sur caméra, imprimante, deux appareils et dons réels restent à effectuer avant la mise en service.
+Voir la [procédure](docs/bourse-aux-livres/technique/13-medias-version-definitive.md).
+
 ### Pilote DVD et disques — 2026-12-29
 
 Les cinq lots du [plan](docs/bourse-aux-livres/plan/09-dvd-vinyles.md) sont regroupés dans la [PR #460](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/460). Les fiches, le stock, la Scanette hors ligne, l’administration, les notices à la demande et le catalogue public sont raccordés. Aucun enrichissement Worker n’est planifié. Les activations du pilote sont fermées par défaut.
@@ -21,7 +33,9 @@ La recette Aspire locale avec les comptes Keycloak a vérifié les droits, la cr
 
 Les tests .NET hors catégorie SqlServerIntegration et les tests Scan passent. Catalog conserve trois échecs de tests de compte reproduits sur `main`. Les builds Scan et Catalog passent. La consultation responsive est vérifiée à 390 et 1440 px. La recette physique sur deux appareils, l’imprimante et le p95 sur des dons réels restent à faire.
 
-Aucun déploiement n’a été effectué. Avant ouverture, appliquer les migrations additives avec Books, déployer les clients compatibles et activer une seule bourse. Valider ensuite le stock et les droits des fournisseurs avant d’ouvrir le public ou UPCitemdb.
+Le 30 décembre, la PR #460 a été fusionnée et le socle a été déployé en DEV avec les [migrations, l’API et le Worker](https://github.com/FlorianDrevet/Vole-Papillon-Damour/actions/runs/52723886144), puis [Catalog](https://github.com/FlorianDrevet/Vole-Papillon-Damour/actions/runs/52724804516) et [Scan](https://github.com/FlorianDrevet/Vole-Papillon-Damour/actions/runs/52724814026).
+
+La prochaine étape est le [plan de la version définitive pour Luna](docs/bourse-aux-livres/plan/10-dvd-vinyles-version-definitive.md). Il retire le mode pilote, couvre la préparation « Prochaine bourse » et ouvre la recherche sur **Livres**, avec **DVD** et **Vinyles** comme seuls autres choix.
 
 ---
 

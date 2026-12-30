@@ -1,35 +1,43 @@
-<ng-container *ngIf="enabled === false"><app-catalog-search-page></app-catalog-search-page></ng-container>
-<section *ngIf="enabled === true" class="unified-catalog page-width">
-  <h1>Catalogue de la bourse</h1>
-  <form (ngSubmit)="submit()" class="filters">
-    <label>Rechercher <input name="search" [(ngModel)]="search" maxlength="100" placeholder="Titre, auteur, artiste ou référence"></label>
-    <label>Support <select name="kind" [(ngModel)]="kind" (ngModelChange)="speed = ''">
-      <option value="">Tous les supports</option><option value="0">Livres</option><option value="1">DVD</option><option value="2">Disques</option>
+<section class="search-toolbar search-toolbar--desktop" aria-label="Recherche dans le catalogue">
+  <div class="page-width">
+    <form class="search-form" (ngSubmit)="submit()">
+      <label class="visually-hidden" for="media-search">Votre recherche</label>
+      <input id="media-search" name="search" [(ngModel)]="search" maxlength="100"
+        [placeholder]="support === '1' ? 'Titre, code ou référence' : 'Titre, artiste ou référence'">
+      <button class="search-submit" type="submit">Rechercher</button>
+    </form>
+    <app-catalog-support-selector [query]="search" [support]="support"></app-catalog-support-selector>
+  </div>
+</section>
+<section class="unified-catalog page-width">
+  <h1>{{ support === '1' ? 'DVD' : 'Vinyles' }}</h1>
+  <form class="filters" (ngSubmit)="submit()">
+    <label *ngIf="support === '2'">Vitesse <select name="speed" [(ngModel)]="speed">
+      <option value="">Toutes</option>
+      <option *ngFor="let label of speeds; index as i" [value]="i">{{ label }}</option>
     </select></label>
-    <label *ngIf="kind === '2'">Vitesse <select name="speed" [(ngModel)]="speed"><option value="">Toutes</option>
-      <option *ngFor="let s of speeds; index as i" [value]="i">{{ s }}</option></select></label>
-    <label>Tri <select name="sort" [(ngModel)]="sort"><option value="recent">Arrivées récentes</option><option value="oldest">Arrivées anciennes</option></select></label>
     <label class="check"><input type="checkbox" name="exhausted" [(ngModel)]="exhausted"> Inclure les épuisés</label>
-    <button type="submit" [disabled]="loading">Rechercher</button>
+    <button type="submit">Appliquer les filtres</button>
   </form>
-  <p><a routerLink="/recherche" [queryParams]="{q: search || null}">Recherche avancée des livres</a></p>
   <p *ngIf="loading" role="status">Recherche en cours…</p>
-  <p *ngIf="failed" role="alert">La recherche est momentanément indisponible.</p>
-  <p *ngIf="!loading && !failed && page?.items?.length === 0" role="status">Aucun résultat.</p>
+  <p *ngIf="failed" role="alert">La recherche est momentanément indisponible.
+    <button type="button" (click)="retry()">Réessayer</button></p>
+  <p *ngIf="!loading && !failed && page?.items?.length === 0" role="status">Aucun résultat pour ce support.</p>
   <div class="cards" *ngIf="!loading">
-    <a *ngFor="let item of page?.items" class="card" [routerLink]="[item.kind === 0 ? '/livres' : '/medias', item.id]">
-      <div class="cover" [class.disc]="item.kind === 2" aria-hidden="true">
-        <img *ngIf="item.coverUrl && item.kind === 0" [catalogCover]="item.coverUrl" alt="" loading="lazy">
-        <span *ngIf="!item.coverUrl || item.kind !== 0">{{ support(item.kind) }}</span>
-      </div>
-      <div><small>{{ support(item.kind) }}<ng-container *ngIf="item.year"> · {{ item.year }}</ng-container></small>
-        <h2>{{ item.title }}</h2><p *ngIf="item.subtitle">{{ item.subtitle }}</p>
-        <p *ngIf="item.edition">{{ item.edition }}</p>
+    <a *ngFor="let item of page?.items" class="card" [id]="'media-' + item.id"
+      [routerLink]="['/medias', item.id]" [queryParams]="{returnTo: returnTo(item.id)}">
+      <div class="cover" [class.disc]="item.kind === 2" aria-hidden="true">{{ item.kind === 1 ? 'DVD' : 'Vinyles' }}</div>
+      <div>
+        <small>{{ item.kind === 1 ? 'DVD' : 'Vinyles' }}<ng-container *ngIf="item.speed !== null"> · {{ speeds[item.speed] }}</ng-container></small>
+        <h2>{{ item.title }}</h2>
+        <p *ngIf="item.artist || item.label">{{ item.artist || item.label }}</p>
+        <p *ngIf="item.catalogueNumber">{{ item.catalogueNumber }}</p>
         <p class="availability">{{ item.available ? 'Disponible maintenant' : 'Épuisé' }}</p>
       </div>
     </a>
   </div>
-  <nav aria-label="Pagination"><button type="button" [disabled]="!canBack || loading" (click)="back()">Précédent</button>
-    <button type="button" [disabled]="!page?.nextCursor || loading" (click)="next()">Suivant</button></nav>
+  <nav aria-label="Pagination">
+    <button type="button" [disabled]="currentPage <= 1 || loading" (click)="submit(currentPage - 1)">Précédent</button>
+    <button type="button" [disabled]="!page?.hasMore || loading" (click)="submit(currentPage + 1)">Suivant</button>
+  </nav>
 </section>
-<p *ngIf="enabled === null" class="page-width" role="status">Chargement du catalogue…</p>

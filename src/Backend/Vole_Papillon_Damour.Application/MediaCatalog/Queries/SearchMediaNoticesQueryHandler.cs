@@ -13,7 +13,9 @@ public sealed class SearchMediaNoticesQueryHandler(IProjectDbContext db, IMediaN
     public async Task<ErrorOr<MediaNoticeResult>> Handle(SearchMediaNoticesQuery query, CancellationToken ct)
     {
         var input = query.Input;
-        if (query.WindowId == Guid.Empty || !Enum.IsDefined(input.Kind) ||
+        if (query.Standard && input.Kind == MediaKind.Dvd && string.IsNullOrWhiteSpace(input.Code))
+            return new MediaNoticeResult(MediaNoticeStatus.Disabled, []);
+        if ((!query.Standard && query.WindowId == Guid.Empty) || !Enum.IsDefined(input.Kind) ||
             new[] { input.Code, input.CatalogueNumber, input.Title, input.Artist }.Any(s => s?.Length > 100) ||
             (string.IsNullOrWhiteSpace(input.Code) &&
                 (string.IsNullOrWhiteSpace(input.CatalogueNumber)
@@ -22,9 +24,12 @@ public sealed class SearchMediaNoticesQueryHandler(IProjectDbContext db, IMediaN
                     : !input.CatalogueNumber.Any(char.IsLetterOrDigit))) ||
             (!string.IsNullOrWhiteSpace(input.Code) && (!MediaGtin.TryCreate(input.Code, out _) || BookCode.TryCreate(input.Code, out _))))
             return MediaQueries.Invalid();
-        var window = await db.MediaPilotWindows.AsNoTracking().SingleOrDefaultAsync(w => w.Id == query.WindowId && w.ClosedAt == null, ct);
-        if (window is null || !await db.MediaPilots.AnyAsync(p => p.FairId == window.FairId && p.NoticesEnabled, ct))
-            return Error.Forbidden("Media.NoticesDisabled", "La recherche de notices est suspendue.");
+        if (!query.Standard)
+        {
+            var window = await db.MediaPilotWindows.AsNoTracking().SingleOrDefaultAsync(w => w.Id == query.WindowId && w.ClosedAt == null, ct);
+            if (window is null || !await db.MediaPilots.AnyAsync(p => p.FairId == window.FairId && p.NoticesEnabled, ct))
+                return Error.Forbidden("Media.NoticesDisabled", "La recherche de notices est suspendue.");
+        }
         return await search.SearchAsync(input, ct);
     }
 }

@@ -15,3 +15,16 @@ public sealed record SubmitMediaScanCommand(
     IReadOnlyList<MediaFieldProvenance>? Provenance = null) : IRequest<ErrorOr<MediaScanResult>>;
 
 public sealed record MediaScanResult(Guid? EditionId, int Deducted = 0, int Missing = 0);
+
+public sealed record SubmitStandardMediaScanCommand(Guid FairId, SubmitMediaScanCommand Operation,
+    MediaPhysicalCondition? Condition = null, MediaCompleteness? Completeness = null)
+    : IRequest<ErrorOr<MediaScanResult>>;
+
+public sealed class SubmitStandardMediaScanCommandHandler(
+    Vole_Papillon_Damour.Application.Common.Interfaces.Persistence.IProjectDbContext db,
+    Vole_Papillon_Damour.Application.Common.Interfaces.Services.IDateTimeProvider clock)
+    : IRequestHandler<SubmitStandardMediaScanCommand, ErrorOr<MediaScanResult>>
+{
+    public Task<ErrorOr<MediaScanResult>> Handle(SubmitStandardMediaScanCommand command, CancellationToken cancellationToken) =>
+        new SubmitMediaScanCommandHandler(db, clock).HandleStandard(command, cancellationToken);
+}

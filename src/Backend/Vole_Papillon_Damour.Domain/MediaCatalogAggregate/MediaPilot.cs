@@ -45,7 +45,7 @@ public sealed class MediaPilotWindow
 public sealed class MediaScanReceipt
 {
     public Guid Id { get; private set; }
-    public Guid WindowId { get; private set; }
+    public Guid? WindowId { get; private set; }
     public string Fingerprint { get; private set; } = string.Empty;
     public Guid? EditionId { get; private set; }
     public int Deducted { get; private set; }
@@ -53,6 +53,6 @@ public sealed class MediaScanReceipt
 
     private MediaScanReceipt() { }
 
-    public static MediaScanReceipt Create(Guid id, Guid windowId, string fingerprint, Guid? editionId, int deducted, int missing) =>
+    public static MediaScanReceipt Create(Guid id, Guid? windowId, string fingerprint, Guid? editionId, int deducted, int missing) =>
         new() { Id = id, WindowId = windowId, Fingerprint = fingerprint, EditionId = editionId, Deducted = deducted, Missing = missing };
 }

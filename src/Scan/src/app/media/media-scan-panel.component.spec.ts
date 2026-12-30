@@ -9,7 +9,7 @@ describe('MediaScanPanelComponent', () => {
     const media = jasmine.createSpyObj<MediaScanService>('MediaScanService', ['queue']);
     media.queue.and.resolveTo('operation');
     const panel = new MediaScanPanelComponent(media, {markForCheck: () => {}} as ChangeDetectorRef, {} as LabelPrinter);
-    panel.fairs = [{id: 'fair', name: 'Bourse', dateStart: '', windowId: 'window', noticesEnabled: true, publicEnabled: false}];
+    panel.fairs = [{id: 'fair', name: 'Bourse', dateStart: '', isOpen: true}];
     panel.fairId = 'fair';
     panel.kind = MediaKind.Dvd;
     const candidate: MediaNoticeCandidate = {

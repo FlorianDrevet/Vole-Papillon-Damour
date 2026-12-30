@@ -23,6 +23,7 @@ import {
   CatalogWatchlistResponse,
 } from '../../core/catalog.models';
 import {CatalogSearchPageComponent} from './catalog-search-page.component';
+import {CatalogSupportSelectorComponent} from './catalog-support-selector.component';
 import {BookCardComponent} from '../../shared/book-card/book-card.component';
 import {CatalogRareBookCardComponent} from '../../shared/rare-book-card/rare-book-card.component';
 import {CatalogAuthPromptComponent} from '../../shared/components/auth-prompt/catalog-auth-prompt.component';
@@ -165,7 +166,7 @@ describe('CatalogSearchPageComponent', () => {
         CatalogRareBookCardComponent,
         CatalogAuthPromptComponent,
       ],
-      imports: [FormsModule, RouterModule.forRoot([]), DesignSystemModule],
+      imports: [FormsModule, RouterModule.forRoot([]), DesignSystemModule, CatalogSupportSelectorComponent],
       providers: [
         provideZonelessChangeDetection(),
         provideHttpClient(),

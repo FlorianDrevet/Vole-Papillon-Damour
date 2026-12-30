@@ -4,8 +4,7 @@ import {RouterModule, Routes} from '@angular/router';
 import {CatalogBookDetailPageComponent} from './features/book-detail/catalog-book-detail-page.component';
 import {CatalogHomePageComponent} from './features/home/catalog-home-page.component';
 import {MediaDetailComponent} from './features/unified-catalog/media-detail.component';
-import {UnifiedCatalogComponent} from './features/unified-catalog/unified-catalog.component';
-import {CatalogSearchPageComponent} from './features/search/catalog-search-page.component';
+import {CatalogSearchShellComponent} from './features/search/catalog-search-shell.component';
 import {CatalogWorkPageComponent} from './features/work/catalog-work-page.component';
 import {LegalPageComponent} from './features/legal/legal-page.component';
 import {CatalogAccountPageComponent} from './features/account/catalog-account-page.component';
@@ -18,13 +17,13 @@ import {CatalogFavoritesPageComponent} from './features/favorites/catalog-favori
 const routes: Routes = [
   {path: '', component: CatalogHomePageComponent},
   {path: 'prochaines-dates', component: CatalogHomePageComponent, data: {upcomingOnly: true}},
-  {path: 'recherche', component: CatalogSearchPageComponent},
+  {path: 'recherche', component: CatalogSearchShellComponent},
   {
     path: 'trouver-mon-prochain-livre',
     component: CatalogFavoritesPageComponent,
     title: 'Trouver mon prochain livre | Vole Papillon d’Amour',
   },
-  {path: 'catalogue', component: UnifiedCatalogComponent, data: {browse: true}},
+  {path: 'catalogue', component: CatalogSearchShellComponent},
   {path: 'livres-rares', component: CatalogRareBooksPageComponent},
   {path: 'livres-rares/:id', component: CatalogRareBookDetailPageComponent},
   {path: 'medias/:id', component: MediaDetailComponent},

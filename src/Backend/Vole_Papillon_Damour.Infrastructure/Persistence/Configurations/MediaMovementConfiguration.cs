@@ -21,7 +21,7 @@ public sealed class MediaMovementConfiguration : IEntityTypeConfiguration<MediaM
             table.HasCheckConstraint("CK_MediaMovements_Quantity",
                 "([Type] = 1 AND [Quantity] > 0) OR ([Type] IN (2, 5) AND [Quantity] < 0) OR " +
                 "([Type] = 3) OR ([Type] = 4 AND [Quantity] <= 0) OR ([Type] = 6 AND [Quantity] >= 0) OR " +
-                "([Type] = 7 AND [Quantity] > 0)");
+                "([Type] IN (7, 8, 9, 10) AND [Quantity] > 0)");
         });
         builder.HasKey(movement => movement.Id);
         builder.Property(movement => movement.Id).ValueGeneratedNever();

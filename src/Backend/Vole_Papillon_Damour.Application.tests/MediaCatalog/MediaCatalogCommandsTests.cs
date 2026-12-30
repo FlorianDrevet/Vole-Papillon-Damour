@@ -355,17 +355,14 @@ public sealed class MediaCatalogCommandsTests
     }
 
     [Fact]
-    public async Task PublicMedia_RequiresExposureAndPublication_AndIncludesExhaustedOnlyWhenRequested()
+    public async Task PublicMedia_RequiresPublication_AndIncludesExhaustedOnlyWhenRequested()
     {
         await using var fixture = await Fixture.CreateAsync();
         var fair = await fixture.AddFairAsync();
         await fixture.AddDiscAsync();
-        var pilot = new SetMediaPilotCommandHandler(fixture.Context, fixture.Clock);
         var publication = new SetMediaPublicationCommandHandler(fixture.Context, fixture.Clock);
         var search = new SearchPublicMediaQueryHandler(fixture.Context);
         await publication.Handle(new(EditionId, true, Author), default);
-        (await search.Handle(new(null, null, true, 1, 25), default)).Value.Items.Should().BeEmpty();
-        await pilot.Handle(new(fair.Value, false, false, true, Author), default);
         (await search.Handle(new(null, null, false, 1, 25), default)).Value.Items.Should().BeEmpty();
         (await search.Handle(new(null, null, true, 1, 25), default)).Value.Items.Should().ContainSingle();
         await publication.Handle(new(EditionId, false, Author), default);
@@ -391,8 +388,7 @@ public sealed class MediaCatalogCommandsTests
         book.ApplyManualMetadata(new BookMetadataPatch("Livre", null, null, null, null, null, null, null, [BookMetadataField.Title]), Now);
         book.RecordAvailableEntry(Now); fixture.Context.Books.Add(book); await fixture.Context.SaveChangesAsync();
         var search = new SearchPublicCatalogItemsQueryHandler(fixture.Context);
-        (await search.Handle(new(null, null, false, null, null, null, 5), default)).Value.Items.Should().ContainSingle().Which.Kind.Should().Be(CatalogItemKind.Book);
-        await new SetMediaPilotCommandHandler(fixture.Context, fixture.Clock).Handle(new(fair.Value, false, false, true, Author), default);
+        (await search.Handle(new(null, CatalogItemKind.Book, false, null, null, null, 5), default)).Value.Items.Should().ContainSingle().Which.Kind.Should().Be(CatalogItemKind.Book);
         var page = (await search.Handle(new(null, null, false, null, "recent", null, 1), default)).Value;
         var kinds = new List<CatalogItemKind> { page.Items.Single().Kind };
         while (page.NextCursor is { } cursor) {
@@ -455,6 +451,82 @@ public sealed class MediaCatalogCommandsTests
         (await fixture.Context.MediaStocks.SingleAsync()).Quantity.Should().Be(0);
         (await fixture.Context.MediaMovements.CountAsync()).Should().Be(0);
     }
+
+    [Fact]
+    public async Task StandardPreparation_ReleasesOnce_AndAcceptsLateScansAfterRelease()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var fair = await fixture.AddFairAsync();
+        await fixture.AddDiscAsync();
+        var session = Vole_Papillon_Damour.Domain.ScanSessionAggregate.ScanSession.Create(
+            Author, Vole_Papillon_Damour.Domain.ScanSessionAggregate.ValueObjects.ScanMode.NextFair, fair, Now);
+        fixture.Context.ScanSessions.Add(session);
+        await fixture.Context.SaveChangesAsync();
+        var scan = new SubmitMediaScanCommandHandler(fixture.Context, fixture.Clock);
+        var first = Guid.NewGuid();
+        SubmitStandardMediaScanCommand Keep(Guid id) => new(fair.Value, new(id, Guid.Empty, Now,
+            MediaScanAction.Keep, Author, EditionId, MediaKind.Disc, session.Id.Value), MediaPhysicalCondition.Good, MediaCompleteness.Complete);
+        (await scan.HandleStandard(Keep(first), default)).IsError.Should().BeFalse();
+        (await scan.HandleStandard(Keep(first), default)).IsError.Should().BeFalse();
+        (await fixture.Context.MediaStocks.SingleAsync()).Quantity.Should().Be(0);
+        var release = new ReleasePreparedMediaCommandHandler(fixture.Context, fixture.Clock);
+        var releaseId = Guid.NewGuid();
+        (await release.Handle(new(releaseId, first, Author), default)).IsError.Should().BeFalse();
+        (await release.Handle(new(releaseId, first, Author), default)).IsError.Should().BeFalse();
+        (await release.Handle(new(Guid.NewGuid(), first, Author), default)).IsError.Should().BeTrue();
+        var late = Guid.NewGuid();
+        (await scan.HandleStandard(Keep(late), default)).IsError.Should().BeFalse();
+        (await release.Handle(new(Guid.NewGuid(), late, Author), default)).IsError.Should().BeFalse();
+        (await fixture.Context.MediaStocks.SingleAsync()).Quantity.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task Preparation_CanBeMovedOrCancelledWithoutChangingAvailableStock()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var fair = await fixture.AddFairAsync();
+        var destination = await fixture.AddFairAsync();
+        await fixture.AddDiscAsync();
+        var session = Vole_Papillon_Damour.Domain.ScanSessionAggregate.ScanSession.Create(
+            Author, Vole_Papillon_Damour.Domain.ScanSessionAggregate.ValueObjects.ScanMode.NextFair, fair, Now);
+        fixture.Context.ScanSessions.Add(session);
+        await fixture.Context.SaveChangesAsync();
+        var preparation = Guid.NewGuid();
+        (await new SubmitMediaScanCommandHandler(fixture.Context, fixture.Clock).HandleStandard(new(fair.Value,
+            new(preparation, Guid.Empty, Now, MediaScanAction.Keep, Author, EditionId, MediaKind.Disc, session.Id.Value),
+            MediaPhysicalCondition.Good, MediaCompleteness.Complete), default)).IsError.Should().BeFalse();
+        var change = new ChangePreparedMediaCommandHandler(fixture.Context, fixture.Clock);
+        var moved = Guid.NewGuid();
+        var transfer = new ChangePreparedMediaCommand(Guid.NewGuid(), preparation, destination.Value, moved, "Report", Author);
+        (await change.Handle(transfer, default)).IsError.Should().BeFalse();
+        (await change.Handle(transfer, default)).IsError.Should().BeFalse();
+        (await new ReleasePreparedMediaCommandHandler(fixture.Context, fixture.Clock)
+            .Handle(new(Guid.NewGuid(), preparation, Author), default)).IsError.Should().BeTrue();
+        (await change.Handle(new(Guid.NewGuid(), moved, null, null, "Annulation", Author), default)).IsError.Should().BeFalse();
+        (await fixture.Context.MediaStocks.SingleAsync()).Quantity.Should().Be(0);
+        (await new GetMediaMovementsQueryHandler(fixture.Context)
+            .Handle(new(null, null, null, null, 1, 25, true), default)).Value.Items.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task StandardSale_RequiresAnOpenFair_AndReplaysWithoutASecondDeduction()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var closed = await fixture.AddFairAsync();
+        var open = await fixture.AddOpenFairAsync();
+        await fixture.AddDiscAsync();
+        await new ChangeMediaStockCommandHandler(fixture.Context, fixture.Clock)
+            .Handle(new(Guid.NewGuid(), EditionId, MediaMovementType.Entry, 1, null, Author), default);
+        var scan = new SubmitMediaScanCommandHandler(fixture.Context, fixture.Clock);
+        var sale = new SubmitMediaScanCommand(Guid.NewGuid(), Guid.Empty, Now, MediaScanAction.Sale, Author,
+            EditionId, MediaKind.Disc, CheckoutPassageId: Guid.NewGuid());
+        (await scan.HandleStandard(new(closed.Value, sale), default)).IsError.Should().BeTrue();
+        (await scan.HandleStandard(new(open.Value, sale), default)).Value.Deducted.Should().Be(1);
+        (await scan.HandleStandard(new(open.Value, sale), default)).Value.Deducted.Should().Be(1);
+        (await scan.HandleStandard(new(open.Value, sale with { Note = "Différent" }), default)).IsError.Should().BeTrue();
+        (await fixture.Context.MediaStocks.SingleAsync()).Quantity.Should().Be(0);
+        (await fixture.Context.MediaMovements.CountAsync(m => m.Type == MediaMovementType.Sale)).Should().Be(1);
+    }
     private sealed class Fixture : IAsyncDisposable
     {
         private readonly SqliteConnection _connection;
@@ -493,6 +565,16 @@ public sealed class MediaCatalogCommandsTests
             var start = new DateTimeOffset(Now.AddDays(1));
             var fair = AssoEvents.Create("Bourse", null, new EventsType(EventsType.EventsTypeEnum.Books),
                 start, start.AddDays(1), null, null, null, new Adresse(null, "Paris", "Rue de test", 75000), null, [], string.Empty);
+            Context.AssoEvents.Add(fair);
+            await Context.SaveChangesAsync();
+            return fair.Id;
+        }
+
+        public async Task<AssoEventsId> AddOpenFairAsync()
+        {
+            var fair = AssoEvents.Create("Bourse ouverte", null, new EventsType(EventsType.EventsTypeEnum.Books),
+                new DateTimeOffset(Now.AddHours(-1)), new DateTimeOffset(Now.AddHours(1)), null, null, null,
+                new Adresse(null, "Paris", "Rue de test", 75000), null, [], string.Empty);
             Context.AssoEvents.Add(fair);
             await Context.SaveChangesAsync();
             return fair.Id;
