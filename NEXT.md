@@ -21,7 +21,9 @@ La recette Aspire locale avec les comptes Keycloak a vérifié les droits, la cr
 
 Les tests .NET hors catégorie SqlServerIntegration et les tests Scan passent. Catalog conserve trois échecs de tests de compte reproduits sur `main`. Les builds Scan et Catalog passent. La consultation responsive est vérifiée à 390 et 1440 px. La recette physique sur deux appareils, l’imprimante et le p95 sur des dons réels restent à faire.
 
-Aucun déploiement n’a été effectué. Avant ouverture, appliquer les migrations additives avec Books, déployer les clients compatibles et activer une seule bourse. Valider ensuite le stock et les droits des fournisseurs avant d’ouvrir le public ou UPCitemdb.
+Le 30 décembre, la PR #460 a été fusionnée et le socle a été déployé en DEV avec les [migrations, l’API et le Worker](https://github.com/FlorianDrevet/Vole-Papillon-Damour/actions/runs/52723886144), puis [Catalog](https://github.com/FlorianDrevet/Vole-Papillon-Damour/actions/runs/52724804516) et [Scan](https://github.com/FlorianDrevet/Vole-Papillon-Damour/actions/runs/52724814026).
+
+La prochaine étape est le [plan de la version définitive pour Luna](docs/bourse-aux-livres/plan/10-dvd-vinyles-version-definitive.md). Il retire le mode pilote, couvre la préparation « Prochaine bourse » et ouvre la recherche sur **Livres**, avec **DVD** et **Vinyles** comme seuls autres choix.
 
 ---
 

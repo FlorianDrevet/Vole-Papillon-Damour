@@ -33,6 +33,8 @@ s'y réfère par leurs identifiants (`RG-nn`, `ENF-nn`, `DT-nn`, `QT-nn`, `R-nn`
 | [`06`](06-compte-selection-achats.md) | **Compte membre** — Ma sélection, carte de compte QR, association de caisse, Mes achats | `CS-1` à `CS-26` | Code regroupé dans la PR unique #224 sur demande ; validation manuelle de F-10 §14 restante |
 | [`07`](07-recherche-bnf-isbn10.md) | **Recherche BnF des éditions à ISBN-10** — index `bib.fuzzyISBN` | — | Fin |
 | [`08`](08-signalement-livre-introuvable.md) | **Signalement « livre introuvable »** — bouton dans Ma sélection, file de vérification et retrait en administration | `SIG-1` à `SIG-16` | Implémenté dans `feat/not-found-reports` ; recette manuelle F-11 §11 à faire en environnement de recette |
+| [`09`](09-dvd-vinyles.md) | Pilote DVD et vinyles | DVD-V1 à DVD-V5 | Historique de la PR #460 |
+| [`10`](10-dvd-vinyles-version-definitive.md) | **DVD et vinyles en version définitive** | Lots 1 à 6 | Plan d’implémentation pour Luna |
 
 **État d'exécution au 2026-09-06.** Le palier 2 est implémenté et déployé. Cette tranche
 complète le palier 3 côté backend/API/CQRS et interfaces : corrections et administration
