@@ -36,7 +36,8 @@ export function isKnownCatalogRoute(url: string): boolean {
   return segments.length === 2 && (
     segments[0] === 'livres' ||
     segments[0] === 'oeuvre' ||
-    segments[0] === 'livres-rares'
+    segments[0] === 'livres-rares' ||
+    segments[0] === 'medias'
   );
 }
 

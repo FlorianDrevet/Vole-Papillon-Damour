@@ -6,6 +6,7 @@ describe('catalogRobotsForUrl', () => {
     expect(catalogRobotsForUrl('/compte')).toBe('noindex, nofollow');
     expect(catalogRobotsForUrl('/compte?returnUrl=%2F')).toBe('noindex, nofollow');
     expect(catalogRobotsForUrl('/administration/')).toBe('noindex, nofollow');
+    expect(catalogRobotsForUrl('/administration/medias')).toBe('noindex, nofollow');
     expect(catalogRobotsForUrl('/administration/statistics?tab=evolution')).toBe('noindex, nofollow');
     expect(catalogRobotsForUrl('/desinscription')).toBe('noindex, nofollow');
   });
@@ -15,6 +16,7 @@ describe('catalogRobotsForUrl', () => {
     expect(catalogRobotsForUrl('/recherche?q=livre')).toBe('index, follow');
     expect(catalogRobotsForUrl('/donnees-personnelles')).toBe('index, follow');
     expect(catalogRobotsForUrl('/livres/un-livre-9782070612758#details')).toBe('index, follow');
+    expect(catalogRobotsForUrl('/medias/01234567-89ab-cdef-0123-456789abcdef')).toBe('index, follow');
   });
 
   it('marks unknown routes as non-indexable', () => {

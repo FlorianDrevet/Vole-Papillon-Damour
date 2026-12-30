@@ -85,7 +85,7 @@ if (!string.IsNullOrWhiteSpace(applicationInsightsConnectionString))
         .WithTracing(tracing => tracing
             .AddSource(BookScanTelemetry.ActivitySourceName)
             .AddSource(BookRecommendationTelemetry.ActivitySourceName))
-        .WithMetrics(metrics => metrics.AddMeter(BookScanTelemetry.MeterName));
+        .WithMetrics(metrics => metrics.AddMeter(BookScanTelemetry.MeterName, MediaNoticeTelemetry.MeterName));
 }
 
 builder.Services
@@ -147,6 +147,7 @@ app.UseAccountAdministrationController();
 app.UseBookController();
 app.UseMemberAccountController();
 app.UseCheckoutPassageController();
+app.UseMediaCatalogController();
 app.UseRareBookController();
 app.UseBibliographicReferenceController();
 app.UseBookAdministrationController();

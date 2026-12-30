@@ -1327,6 +1327,387 @@ namespace Vole_Papillon_Damour.Infrastructure.Migrations
                     b.ToTable("ManualRequesters", (string)null);
                 });
 
+            modelBuilder.Entity("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaCatalogChange", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<Guid>("EditionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("Stamp")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EditionId");
+
+                    b.HasIndex("Stamp");
+
+                    b.ToTable("MediaCatalogChanges", (string)null);
+                });
+
+            modelBuilder.Entity("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaDiscrepancy", b =>
+                {
+                    b.Property<Guid>("SaleMovementId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte>("Kind")
+                        .HasColumnType("tinyint");
+
+                    b.Property<int>("OriginalQuantity")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("ReconciliationMovementId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("RemainingQuantity")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("ResolvedEditionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint");
+
+                    b.HasKey("SaleMovementId");
+
+                    b.HasIndex("ReconciliationMovementId");
+
+                    b.HasIndex("ResolvedEditionId");
+
+                    b.HasIndex("Status", "SaleMovementId");
+
+                    b.ToTable("MediaDiscrepancies", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_MediaDiscrepancies_Quantity", "[OriginalQuantity] > 0 AND [RemainingQuantity] >= 0 AND [RemainingQuantity] <= [OriginalQuantity]");
+                        });
+                });
+
+            modelBuilder.Entity("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaEdition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Artist")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .UseCollation("Latin1_General_100_CI_AI");
+
+                    b.Property<string>("CatalogueNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .UseCollation("Latin1_General_100_CI_AI");
+
+                    b.Property<string>("Colour")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Country")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte?>("Diameter")
+                        .HasColumnType("tinyint");
+
+                    b.Property<int?>("DiscCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Distributor")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("EditionType")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<byte>("Kind")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("Label")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Languages")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<byte?>("Material")
+                        .HasColumnType("tinyint");
+
+                    b.Property<int?>("OtherDiameterMm")
+                        .HasColumnType("int");
+
+                    b.Property<string>("OtherMaterial")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal?>("OtherRpm")
+                        .HasPrecision(8, 3)
+                        .HasColumnType("decimal(8,3)");
+
+                    b.Property<string>("OtherTitle")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Provenance")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte>("Publication")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("Region")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<int?>("ReleaseYear")
+                        .HasColumnType("int");
+
+                    b.Property<byte?>("Speed")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("Subtitles")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .UseCollation("Latin1_General_100_CI_AI");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedBy");
+
+                    b.HasIndex("UpdatedBy");
+
+                    b.HasIndex("Artist", "Id");
+
+                    b.HasIndex("CatalogueNumber", "Id");
+
+                    b.HasIndex("Title", "Id");
+
+                    b.ToTable("MediaEditions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_MediaEditions_Format", "([Kind] = 1 AND [Speed] IS NULL AND [Diameter] IS NULL AND [Material] IS NULL) OR ([Kind] = 2 AND [Speed] IS NOT NULL AND [Diameter] IS NOT NULL AND [Material] IS NOT NULL AND [Speed] BETWEEN 0 AND 5 AND [Diameter] BETWEEN 0 AND 4 AND [Material] BETWEEN 0 AND 3)");
+
+                            t.HasCheckConstraint("CK_MediaEditions_Kind", "[Kind] IN (1, 2)");
+
+                            t.HasCheckConstraint("CK_MediaEditions_Physical", "([DiscCount] IS NULL OR [DiscCount] > 0) AND ([ReleaseYear] IS NULL OR [ReleaseYear] BETWEEN 1 AND 9999)");
+
+                            t.HasCheckConstraint("CK_MediaEditions_Publication", "[Publication] IN (0, 1, 2)");
+                        });
+                });
+
+            modelBuilder.Entity("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaIdentifier", b =>
+                {
+                    b.Property<Guid>("EditionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Gtin")
+                        .IsUnicode(false)
+                        .HasColumnType("char(13)");
+
+                    b.HasKey("EditionId", "Gtin");
+
+                    b.HasIndex("Gtin");
+
+                    b.ToTable("MediaIdentifiers", (string)null);
+                });
+
+            modelBuilder.Entity("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaMovement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("Author")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("CheckoutPassageId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("EditionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("FairId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte>("Kind")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("RelatedMovementId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("RequestedQuantity")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("ScanSessionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte>("Type")
+                        .HasColumnType("tinyint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Author");
+
+                    b.HasIndex("CheckoutPassageId");
+
+                    b.HasIndex("EditionId", "OccurredAt");
+
+                    b.HasIndex("OccurredAt", "Id");
+
+                    b.HasIndex("RelatedMovementId", "Type")
+                        .IsUnique()
+                        .HasFilter("[RelatedMovementId] IS NOT NULL");
+
+                    b.HasIndex("ScanSessionId", "OccurredAt");
+
+                    b.HasIndex("FairId", "OccurredAt", "Id");
+
+                    b.ToTable("MediaMovements", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_MediaMovements_Kind", "[Kind] IN (1, 2)");
+
+                            t.HasCheckConstraint("CK_MediaMovements_Quantity", "([Type] = 1 AND [Quantity] > 0) OR ([Type] IN (2, 5) AND [Quantity] < 0) OR ([Type] = 3) OR ([Type] = 4 AND [Quantity] <= 0) OR ([Type] = 6 AND [Quantity] >= 0) OR ([Type] = 7 AND [Quantity] > 0)");
+                        });
+                });
+
+            modelBuilder.Entity("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaPilot", b =>
+                {
+                    b.Property<Guid>("FairId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("NoticesEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("PublicEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint");
+
+                    b.HasKey("FairId");
+
+                    b.HasIndex("UpdatedBy");
+
+                    b.ToTable("MediaPilots", (string)null);
+                });
+
+            modelBuilder.Entity("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaPilotWindow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ClosedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("FairId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("OpenedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FairId")
+                        .IsUnique()
+                        .HasFilter("[ClosedAt] IS NULL");
+
+                    b.ToTable("MediaPilotWindows", (string)null);
+                });
+
+            modelBuilder.Entity("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaScanReceipt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Deducted")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("EditionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<int>("Missing")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("WindowId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WindowId");
+
+                    b.ToTable("MediaScanReceipts", (string)null);
+                });
+
+            modelBuilder.Entity("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaStock", b =>
+                {
+                    b.Property<Guid>("EditionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint");
+
+                    b.HasKey("EditionId");
+
+                    b.ToTable("MediaStocks", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_MediaStocks_Quantity", "[Quantity] >= 0");
+                        });
+                });
+
             modelBuilder.Entity("Vole_Papillon_Damour.Domain.MemberCardAggregate.MemberCard", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1969,6 +2350,7 @@ namespace Vole_Papillon_Damour.Infrastructure.Migrations
                         .HasDefaultValue(0);
 
                     b.Property<int>("ScannedCount")
+                        .IsConcurrencyToken()
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
                         .HasDefaultValue(0);
@@ -2281,6 +2663,29 @@ namespace Vole_Papillon_Damour.Infrastructure.Migrations
                     b.ToTable("OutboxMessages", (string)null);
                 });
 
+            modelBuilder.Entity("Vole_Papillon_Damour.Infrastructure.Services.MediaNotices.MediaNoticeQuota", b =>
+                {
+                    b.Property<string>("Source")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<DateTime?>("BlockedUntil")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DayCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DayUtc")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("NextAllowedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Source");
+
+                    b.ToTable("MediaNoticeQuotas", (string)null);
+                });
+
             modelBuilder.Entity("Vole_Papillon_Damour.Domain.ActualityAggregate.SocialPostImport", b =>
                 {
                     b.HasOne("Vole_Papillon_Damour.Domain.ActualityAggregate.Actuality", null)
@@ -2584,6 +2989,134 @@ namespace Vole_Papillon_Damour.Infrastructure.Migrations
                     b.HasOne("Vole_Papillon_Damour.Domain.ManualRequestAggregate.ManualRequester", null)
                         .WithMany()
                         .HasForeignKey("RequesterId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaCatalogChange", b =>
+                {
+                    b.HasOne("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaEdition", null)
+                        .WithMany()
+                        .HasForeignKey("EditionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaDiscrepancy", b =>
+                {
+                    b.HasOne("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaMovement", null)
+                        .WithMany()
+                        .HasForeignKey("ReconciliationMovementId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaEdition", null)
+                        .WithMany()
+                        .HasForeignKey("ResolvedEditionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaMovement", null)
+                        .WithOne()
+                        .HasForeignKey("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaDiscrepancy", "SaleMovementId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaEdition", b =>
+                {
+                    b.HasOne("Vole_Papillon_Damour.Domain.UserAggregate.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Vole_Papillon_Damour.Domain.UserAggregate.User", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaIdentifier", b =>
+                {
+                    b.HasOne("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaEdition", null)
+                        .WithMany()
+                        .HasForeignKey("EditionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaMovement", b =>
+                {
+                    b.HasOne("Vole_Papillon_Damour.Domain.UserAggregate.User", null)
+                        .WithMany()
+                        .HasForeignKey("Author")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Vole_Papillon_Damour.Domain.CheckoutPassageAggregate.CheckoutPassage", null)
+                        .WithMany()
+                        .HasForeignKey("CheckoutPassageId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaEdition", null)
+                        .WithMany()
+                        .HasForeignKey("EditionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Vole_Papillon_Damour.Domain.AssoEventsAggregate.AssoEvents", null)
+                        .WithMany()
+                        .HasForeignKey("FairId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaMovement", null)
+                        .WithMany()
+                        .HasForeignKey("RelatedMovementId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Vole_Papillon_Damour.Domain.ScanSessionAggregate.ScanSession", null)
+                        .WithMany()
+                        .HasForeignKey("ScanSessionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaPilot", b =>
+                {
+                    b.HasOne("Vole_Papillon_Damour.Domain.AssoEventsAggregate.AssoEvents", null)
+                        .WithMany()
+                        .HasForeignKey("FairId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Vole_Papillon_Damour.Domain.UserAggregate.User", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaPilotWindow", b =>
+                {
+                    b.HasOne("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaPilot", null)
+                        .WithMany()
+                        .HasForeignKey("FairId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaScanReceipt", b =>
+                {
+                    b.HasOne("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaPilotWindow", null)
+                        .WithMany()
+                        .HasForeignKey("WindowId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaStock", b =>
+                {
+                    b.HasOne("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaEdition", null)
+                        .WithOne()
+                        .HasForeignKey("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaStock", "EditionId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

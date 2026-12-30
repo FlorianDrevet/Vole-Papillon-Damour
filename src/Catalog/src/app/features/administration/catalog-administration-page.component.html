@@ -8,6 +8,8 @@
         <span class="admin-sidebar-status">Espace sécurisé</span>
       </div>
 
+      @if (isAdministrator()) { <a class="admin-nav-item" routerLink="/administration/medias">DVD et disques</a> }
+
       @for (group of navGroups(); track group.label) {
         <div class="admin-nav-group">
           <span class="admin-nav-label">{{ group.label }}</span>

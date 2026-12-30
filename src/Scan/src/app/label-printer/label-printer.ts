@@ -12,6 +12,7 @@ export type LabelPrinterTransport = 'ble' | 'serial';
 export interface LabelJob {
   // ISBN-13 ou code interne (EAN-13), RG-175 / RG-170.
   code: string;
+  format?: 'media';
   // Prix ferme : uniquement pour un livre rare (RG-179). Null pour un ordinaire.
   price: string | null;
   copies: number;
@@ -44,7 +45,10 @@ export const LABEL_PRINTER = new InjectionToken<LabelPrinter>('LABEL_PRINTER');
 export const MAX_LABEL_COPIES = 50;
 
 export function validateLabelJob(job: LabelJob): string | null {
-  if (!isEan13(job.code)) {
+  if (job.format === 'media' && (!/^VPD-M-[0-9A-F]{32}$/.test(job.code) || job.price !== null)) {
+    return 'Référence de support ou prix invalide.';
+  }
+  if (job.format !== 'media' && !isEan13(job.code)) {
     return 'Code invalide : une étiquette ne porte qu\'un ISBN-13 ou un code interne.';
   }
 

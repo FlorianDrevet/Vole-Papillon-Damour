@@ -83,6 +83,20 @@ public sealed class ScanSession : AggregateRoot<ScanSessionId>
         }
     }
 
+    public void RecordDelayedScan(bool kept, DateTime clientScanAt, DateTime syncAt)
+    {
+        if (Status == ScanSessionStatus.InProgress)
+        {
+            RecordScan(kept, clientScanAt, syncAt);
+            return;
+        }
+        if (Status != ScanSessionStatus.Completed || EndedAt is null || clientScanAt < StartedAt || clientScanAt > EndedAt)
+            throw new InvalidOperationException("The scan is outside the session.");
+        LastSyncAt = DomainTime.RequireUtc(syncAt, nameof(syncAt));
+        ScannedCount++;
+        if (kept) KeptCount++; else RejectedCount++;
+    }
+
     public bool RemoveScan(bool kept, DateTime correctedAt)
     {
         var utcCorrectedAt = DomainTime.RequireUtc(correctedAt, nameof(correctedAt));

@@ -69,6 +69,9 @@ import {isInternalCode} from '../label-printer/ean13';
 import {LABEL_PRINTER, LabelPrinter} from '../label-printer/label-printer';
 import {ScanSessionSummaryService} from '../scan-session-summary.service';
 import {parseMemberCredential} from '../offline/scan-member-card';
+import {MediaCashSelection} from '../media/media-scan-panel.component';
+import {MediaScanService} from '../media/media-scan.service';
+import {MediaKind, MediaScanAction, mediaCode} from '../media/media-scan.model';
 
 export type ScanScreen =
   | 'home'
@@ -107,6 +110,7 @@ interface CashScanItem {
   publisher: string | null;
   publicationYear: number | null;
   isRare: boolean;
+  media?: {kind: MediaKind; windowId: string; note?: string};
   quantityAvailable: number;
   quantityAnnounced: number;
   catalogSnapshot?: {book: ScanCatalogBook | null; generatedAt: string};
@@ -235,6 +239,8 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
   private pendingSyncOptions: ScanSyncOptions | null = null;
   private lastValidatedSaleIds: string[] = [];
   private lastValidatedRareSales: ScanRareSaleReference[] = [];
+  private lastValidatedMediaSales: {id: string; windowId: string; at: number}[] = [];
+  mediaPanel: {destination: 'tri' | 'cash'; raw: string} | null = null;
   private sessionEnding = false;
   private sessionEnded = false;
   private sessionCloseCompleted = false;
@@ -273,6 +279,7 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
     @Optional() private readonly bookPhotoService: BookPhotoService | null = null,
     @Optional() @Inject(LABEL_PRINTER) private readonly labelPrinter: LabelPrinter | null = null,
     @Optional() private readonly scanCatalogLookup: ScanCatalogLookupService | null = null,
+    @Optional() private readonly mediaService: MediaScanService | null = null,
   ) {
     // The isolated component tests do not provide the local workflow. Keeping
     // them on the scan surface preserves the old direct-lookup test harness;
@@ -662,7 +669,7 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
   }
 
   get canCancelLastSale(): boolean {
-    return this.lastValidatedSaleIds.length > 0 || this.lastValidatedRareSales.length > 0;
+    return this.lastValidatedSaleIds.length > 0 || this.lastValidatedRareSales.length > 0 || this.lastValidatedMediaSales.some(s => Date.now() - s.at <= 30_000);
   }
 
   get activeBook(): ScanCatalogBook | null {
@@ -1077,6 +1084,32 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
     }
   }
 
+  openMedia(destination: 'tri' | 'cash', raw = ''): void {
+    if (!this.mediaService) return;
+    this.stopCamera();
+    this.mediaPanel = {destination, raw};
+    this.refreshView();
+  }
+
+  closeMedia(): void {
+    this.mediaPanel = null;
+    this.refreshView();
+    this.startCameraIfNeeded(true);
+    this.trySync();
+  }
+
+  addMediaToCash(selection: MediaCashSelection): void {
+    const edition = selection.edition;
+    this.cashItems = [...this.cashItems, {
+      id: createScanClientId(), isbn13: edition?.id ?? null, title: edition?.title ?? selection.note ?? 'Article non identifié',
+      authors: edition?.artist ?? null, publisher: null, publicationYear: edition?.releaseYear ?? null,
+      isRare: false, quantityAvailable: edition?.quantity ?? 0, quantityAnnounced: 0,
+      media: {kind: selection.kind, windowId: selection.windowId, note: selection.note},
+    }];
+    this.cashMessage = null;
+    this.refreshView();
+  }
+
   async lookup(rawInput: string, destination: ScanDestination = this.destinationForScreen()): Promise<void> {
     if (destination === 'tri' && this.accountSwitchPrompt) {
       return;
@@ -1094,6 +1127,10 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
     }
 
     const normalizedIsbn = normalizeBookCode(rawInput);
+    if (this.mediaService && !normalizedIsbn && mediaCode(rawInput) && (destination === 'tri' || destination === 'cash')) {
+      this.openMedia(destination, rawInput);
+      return;
+    }
     const lookupVersion = ++this.lookupVersion;
     this.labelPrintStatus = null;
     this.labelPrintStatusIsError = false;
@@ -2356,15 +2393,16 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
     const items = [...this.cashItems];
     const count = items.length;
     const ordinaryIsbns = items
-      .filter(item => !item.isRare)
+      .filter(item => !item.isRare && !item.media)
       .map(item => item.isbn13)
       .filter((isbn13): isbn13 is string => isbn13 !== null && isbn13.length > 0);
     const rareItems = items.filter(item => item.isRare);
+    const mediaItems = items.filter(item => item.media);
     const rareBookIds = rareItems
       .map(item => item.rareBookId)
       .filter((id): id is string => id !== null && id !== undefined && id.length > 0);
 
-    if (!this.scanWorkflow && !this.scanRareCash) {
+    if (!this.scanWorkflow && !this.scanRareCash && !this.mediaService) {
       this.cashMessage = `${count} livre${count > 1 ? 's' : ''} dans la vente.`;
       this.cashItems = [];
       this.scanPassageAssociation?.clear();
@@ -2372,7 +2410,7 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
       return;
     }
 
-    if (ordinaryIsbns.length !== items.filter(item => !item.isRare).length || (
+    if (ordinaryIsbns.length !== items.filter(item => !item.isRare && !item.media).length || (
       rareBookIds.length !== rareItems.length && rareItems.length > 0
     )) {
       this.cashMessage = 'Une ligne de caisse ne possède pas l’identifiant attendu. Retirez-la puis rescanez le livre.';
@@ -2382,11 +2420,12 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
 
     this.lastValidatedSaleIds = [];
     this.lastValidatedRareSales = [];
+    this.lastValidatedMediaSales = [];
 
     let saleEntries: Awaited<ReturnType<ScanWorkflowService['recordCashSales']>> = [];
     let rareSaleEntries: Awaited<ReturnType<ScanRareCashService['recordSales']>> = [];
     const associationState = this.cashAssociationState;
-    const checkoutPassageId = associationState.kind === 'anonymous'
+    const checkoutPassageId = associationState.kind === 'anonymous' && mediaItems.length === 0
       ? null
       : createScanClientId();
     const occurredAt = new Date();
@@ -2420,7 +2459,14 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
           rareBookId: entry.rareBookId,
           occurredAt: entry.occurredAt,
         }));
-      const associationCommitted = checkoutPassageId !== null && this.scanPassageAssociation
+      if (mediaItems.length && !this.mediaService) throw new Error('La caisse des supports est indisponible.');
+      for (const item of mediaItems) {
+        const id = await this.mediaService!.queue({windowId: item.media!.windowId, action: MediaScanAction.Sale,
+          editionId: item.isbn13 ?? undefined, kind: item.media!.kind, note: item.media!.note,
+          checkoutPassageId: checkoutPassageId!});
+        this.lastValidatedMediaSales.push({id, windowId: item.media!.windowId, at: occurredAt.getTime()});
+      }
+      const associationCommitted = associationState.kind !== 'anonymous' && checkoutPassageId !== null && this.scanPassageAssociation
         ? await this.scanPassageAssociation.commit(checkoutPassageId, occurredAt)
         : false;
       this.cashItems = [];
@@ -2437,8 +2483,10 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
     } catch (error: unknown) {
       const ordinaryItemsPersisted = saleEntries.length > 0;
       const rareItemsPersisted = rareSaleEntries.length > 0;
-      if (ordinaryItemsPersisted || rareItemsPersisted) {
-        this.cashItems = items.filter(item => item.isRare
+      const mediaPersisted = this.lastValidatedMediaSales.length;
+      if (ordinaryItemsPersisted || rareItemsPersisted || mediaPersisted) {
+        let mediaIndex = 0;
+        this.cashItems = items.filter(item => item.media ? mediaIndex++ >= mediaPersisted : item.isRare
           ? !rareItemsPersisted
           : !ordinaryItemsPersisted);
         this.cashMessage = 'Une partie de la vente a été enregistrée localement ; les lignes restantes sont conservées à l’écran.';
@@ -2460,7 +2508,7 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
   }
 
   async cancelLastSale(): Promise<void> {
-    if ((!this.scanWorkflow && !this.scanRareCash) || !this.canCancelLastSale) {
+    if ((!this.scanWorkflow && !this.scanRareCash && !this.mediaService) || !this.canCancelLastSale) {
       return;
     }
 
@@ -2488,8 +2536,16 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
           }
         }
       }
+      if (this.mediaService) {
+        for (const sale of this.lastValidatedMediaSales) {
+          if (Date.now() - sale.at > 30_000) { expiredCount++; continue; }
+          await this.mediaService.queue({windowId: sale.windowId, action: MediaScanAction.Void, saleId: sale.id, note: 'Annulation de la dernière vente'});
+          remoteCancelledCount++;
+        }
+      }
       this.lastValidatedSaleIds = [];
       this.lastValidatedRareSales = [];
+      this.lastValidatedMediaSales = [];
       const totalCancelled = cancelledCount + remoteCancelledCount;
       this.cashMessage = totalCancelled > 0
         ? `${totalCancelled} vente${totalCancelled > 1 ? 's' : ''} ${remoteCancelledCount > 0 ? 'corrigée' : 'annulée'}${totalCancelled > 1 ? 's' : ''}${remoteCancelledCount > 0 ? ' dans la file locale ou sur le serveur.' : ' localement.'}`
@@ -2701,11 +2757,7 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
       return;
     }
 
-    const keyIsScanCharacter = /^[0-9Xx-]$/.test(event.key) || (
-      this.destinationForScreen() === 'cash' &&
-      this.isAwaitingCashMemberCredential &&
-      /^[A-Za-z0-9._-]$/.test(event.key)
-    );
+    const keyIsScanCharacter = /^[A-Za-z0-9._-]$/.test(event.key);
     if (keyIsScanCharacter) {
       this.scannerBuffer += event.key;
       this.lastScannerKeyAt = now;
@@ -2888,7 +2940,7 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
 
   private resumeCamera(): void {
     if (
-      !this.isCameraDestinationActive() ||
+      !this.isCameraDestinationActive() || this.mediaPanel !== null ||
       !this.authAvailable ||
       !this.isAuthenticated
     ) {
@@ -2929,7 +2981,7 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
   }
 
   private restartContinuousCamera(destination: ScanDestination): void {
-    if (this.screen !== destination) {
+    if (this.screen !== destination || this.mediaPanel) {
       return;
     }
 
@@ -2949,7 +3001,7 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
       this.isAwaitingCashMemberCredential &&
       this.scanPassageAssociation !== null &&
       parseMemberCredential(rawValue) !== null;
-    const recognized = normalizeBookCode(rawValue) !== null || memberCredential;
+    const recognized = normalizeBookCode(rawValue) !== null || memberCredential || (this.mediaService !== null && mediaCode(rawValue) !== null);
     this.recordCameraDecode(recognized);
     this.cameraActive = false;
     this.cameraFocusStatus = 'idle';

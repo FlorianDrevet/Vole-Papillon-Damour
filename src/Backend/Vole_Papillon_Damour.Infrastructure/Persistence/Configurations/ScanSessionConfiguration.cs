@@ -57,6 +57,7 @@ public sealed class ScanSessionConfiguration : IEntityTypeConfiguration<ScanSess
             .HasDefaultValue(ScanSessionStatus.InProgress)
             .IsRequired();
         builder.Property(session => session.ScannedCount)
+            .IsConcurrencyToken()
             .HasDefaultValue(0)
             .IsRequired();
         builder.Property(session => session.KeptCount)

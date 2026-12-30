@@ -13,6 +13,8 @@ import {SimilarBooksComponent} from './features/book-detail/similar-books/simila
 import {ForYouSectionComponent} from './features/home/for-you/for-you-section.component';
 import {CatalogHomePageComponent} from './features/home/catalog-home-page.component';
 import {LegalPageComponent} from './features/legal/legal-page.component';
+import {MediaDetailComponent} from './features/unified-catalog/media-detail.component';
+import {UnifiedCatalogComponent} from './features/unified-catalog/unified-catalog.component';
 import {CatalogSearchPageComponent} from './features/search/catalog-search-page.component';
 import {CatalogWorkPageComponent} from './features/work/catalog-work-page.component';
 import {BookCardComponent} from './shared/book-card/book-card.component';
@@ -50,6 +52,8 @@ registerLocaleData(localeFr);
     AppComponent,
     CatalogHomePageComponent,
     CatalogSearchPageComponent,
+    UnifiedCatalogComponent,
+    MediaDetailComponent,
     CatalogBookDetailPageComponent,
     SimilarBooksComponent,
     ForYouSectionComponent,

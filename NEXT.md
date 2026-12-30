@@ -13,6 +13,18 @@
 
 ---
 
+### Pilote DVD et disques — 2026-12-29
+
+Les cinq lots du [plan](docs/bourse-aux-livres/plan/09-dvd-vinyles.md) sont regroupés dans la [PR #460](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/460). Les fiches, le stock, la Scanette hors ligne, l’administration, les notices à la demande et le catalogue public sont raccordés. Aucun enrichissement Worker n’est planifié. Les activations du pilote sont fermées par défaut.
+
+La recette Aspire locale avec les comptes Keycloak a vérifié les droits, la création et le tri, le rejeu, la caisse concurrente sur le dernier exemplaire, les écarts, leur rapprochement et leur annulation, la publication et les notices. La commande reproductible est `rtk proxy pwsh -NoProfile -File tools/Test-LocalMediaPilot.ps1` avec un AppHost local isolé. Elle crée une bourse de recette et conserve ses journaux. Elle ferme ses activations et masque ses fiches à la fin.
+
+Les tests .NET hors catégorie SqlServerIntegration et les tests Scan passent. Catalog conserve trois échecs de tests de compte reproduits sur `main`. Les builds Scan et Catalog passent. La consultation responsive est vérifiée à 390 et 1440 px. La recette physique sur deux appareils, l’imprimante et le p95 sur des dons réels restent à faire.
+
+Aucun déploiement n’a été effectué. Avant ouverture, appliquer les migrations additives avec Books, déployer les clients compatibles et activer une seule bourse. Valider ensuite le stock et les droits des fournisseurs avant d’ouvrir le public ou UPCitemdb.
+
+---
+
 ### Incident API Container Apps — 2026-12-11
 
 L'API de production est joignable sur son FQDN ACA : `/health` et `/actuality/latest`
@@ -1068,6 +1080,14 @@ git pull
 | Docker | pour les images | — |
 
 ## En cours
+
+### DVD et disques — lot DVD-V1 — 2026-12-29
+
+Le socle interne ajoute les fiches physiques, le stock versionné, les mouvements et
+les écarts. La branche `feat/dvd-vinyles-socle` porte la migration additive et les
+accès authentifiés. La Scanette, la caisse et les écrans d’administration restent
+à raccorder dans les lots suivants. Voir [le socle](docs/bourse-aux-livres/technique/12-socle-dvd-vinyles.md)
+et le [plan](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/459).
 
 ### Azure DEV — erreurs récentes et latence — 2026-12-11
 
@@ -2702,6 +2722,9 @@ DKIM. La réputation du domaine d'envoi reste à construire et le cycle d'e-mail
 
 ## État hors dépôt
 
+Le lot DVD-V1 n’a fait l’objet d’aucun déploiement ni d’aucune activation de pilote.
+Aucun fournisseur ou traitement Worker n’a été ajouté.
+
 **La section qui justifie ce fichier.** Tout ce qui a été fait à la main, ou qui existe
 dans Azure sans être déductible du dépôt.
 
@@ -2972,6 +2995,7 @@ Une ligne par session de travail. Le plus récent en haut.
 
 | Date | Machine | Ce qui a avancé |
 |---|---|---|
+| 2026-12-29 | Windows — `VPD-dvd-vinyles-socle` | Socle DVD-V1 des fiches, du stock et des écarts. Accès internes authentifiés, migration additive et tests ciblés. Aucun déploiement ni traitement Worker ajouté. |
 | 2026-12-14 | Windows — `Vole-Papillon-Damour-azure-errors-20261211` | **Rebase et livraison Azure erreurs/performance.** Résolution des conflits de #440 en conservant la correction de clôture de sessions arrivée dans `main` via #442; aucun doublon code/test. Après rebase : Application 887/887, Blob 1/1, Catalog 81/81, build Catalog et Graphify réussis. L’utilisateur a refusé la hausse CPU; fusion/rollout attendent les contrôles CI. |
 | 2026-12-11 | Windows — `Vole-Papillon-Damour-azure-errors-20261211` | **Erreurs Azure DEV et latence.** Triage read-only du workbook/App Insights (7 jours); la fermeture des sessions a été corrigée séparément par la PR #442. La PR #440 retire le contrôle Blob redondant et borne le SSR à 6 s pour livres/œuvres/livres similaires. Après rebase : Application 887/887, Blob ciblé 1/1, Catalog ciblé 81/81, build Catalog et Graphify réussis. Aucun changement de ressources, secret ou déploiement à ce stade. [PR #440](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/440) ouverte vers `main`. |
 | 2026-12-07 | Windows — `VPD-book-discard` | **Recherche Scan — jeter un exemplaire.** Ajout d’une action confirmée réservée au rôle Tri, d’un mouvement `Discard` idempotent à quantité `-1` et de la mise à jour du stock affiché; le compteur des ventes reste inchangé et la réimpression d’étiquette est conservée. Builds API et Scan réussis; tests automatisés, contrôle navigateur authentifié et essai imprimante non exécutés. Graphify et `git diff --check` réussis. Aucun changement Azure ou déploiement. [PR #433](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/433) ouverte vers `main`. |

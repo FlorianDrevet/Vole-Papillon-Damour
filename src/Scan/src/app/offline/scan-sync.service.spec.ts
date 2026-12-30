@@ -19,6 +19,8 @@ import {
   ScanSessionResponse,
 } from './scan-offline.model';
 import {ScanSyncService} from './scan-sync.service';
+import {ScanAuthService} from '../auth/scan-auth.service';
+import {MediaScanService} from '../media/media-scan.service';
 import {ScanVerdictService} from './scan-verdict.service';
 import {ScanWorkflowService} from './scan-workflow.service';
 import {clearScanCatalogForTest} from './scan-test.utils';
@@ -70,6 +72,8 @@ describe('ScanSyncService', () => {
         ScanVerdictService,
         ScanWorkflowService,
         ScanSyncService,
+        {provide: ScanAuthService, useValue: null},
+        {provide: MediaScanService, useValue: null},
         {provide: ScanRareBookService, useValue: rareBookService},
         {provide: ScanApiService, useValue: api},
       ],

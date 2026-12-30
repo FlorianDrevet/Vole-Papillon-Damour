@@ -14,6 +14,10 @@ on:
         type: boolean
         # Deployed API environments do not migrate on startup; keep schema rollout safe by default.
         default: true
+      enable_recommendations_recovery:
+        description: Enable recommendations and Worker recovery with the development memory allocation
+        type: boolean
+        default: false
 
 permissions:
   id-token: write
@@ -123,24 +127,41 @@ jobs:
       - name: Roll API and worker onto the shared tag
         run: |
           set -euo pipefail
-          az containerapp update \
-            --name "$API_CONTAINER_APP" \
-            --resource-group "$RESOURCE_GROUP" \
-            --image "$API_IMAGE" \
-            --output none
-          az containerapp update \
-            --name "$WORKER_CONTAINER_APP" \
-            --resource-group "$RESOURCE_GROUP" \
-            --image "$WORKER_IMAGE" \
-            --output none
+          if [ "${{ inputs.enable_recommendations_recovery }}" = "true" ]; then
+            az containerapp update \
+              --name "$API_CONTAINER_APP" \
+              --resource-group "$RESOURCE_GROUP" \
+              --image "$API_IMAGE" \
+              --set-env-vars "Recommendations__Enabled=true" \
+              --output none
+            # Keep the allocation aligned with main.dev.bicepparam.
+            az containerapp update \
+              --name "$WORKER_CONTAINER_APP" \
+              --resource-group "$RESOURCE_GROUP" \
+              --image "$WORKER_IMAGE" \
+              --cpu 0.5 --memory 1.0Gi \
+              --set-env-vars "Recommendations__Enabled=true" "Recommendations__RecoveryEnabled=true" \
+              --output none
+          else
+            az containerapp update \
+              --name "$API_CONTAINER_APP" \
+              --resource-group "$RESOURCE_GROUP" \
+              --image "$API_IMAGE" \
+              --output none
+            az containerapp update \
+              --name "$WORKER_CONTAINER_APP" \
+              --resource-group "$RESOURCE_GROUP" \
+              --image "$WORKER_IMAGE" \
+              --output none
+          fi
 
       - name: Report the shared rollout
         run: |
           set -euo pipefail
           API_STATUS=$(az containerapp show --name "$API_CONTAINER_APP" --resource-group "$RESOURCE_GROUP" \
-            --query '{state:properties.runningStatus,revision:properties.latestRevisionName,image:properties.template.containers[0].image}' --output json)
+            --query '{state:properties.runningStatus,revision:properties.latestRevisionName,readyRevision:properties.latestReadyRevisionName,image:properties.template.containers[0].image}' --output json)
           WORKER_STATUS=$(az containerapp show --name "$WORKER_CONTAINER_APP" --resource-group "$RESOURCE_GROUP" \
-            --query '{state:properties.runningStatus,revision:properties.latestRevisionName,image:properties.template.containers[0].image}' --output json)
+            --query "{state:properties.runningStatus,revision:properties.latestRevisionName,readyRevision:properties.latestReadyRevisionName,image:properties.template.containers[0].image,recovery:properties.template.containers[0].env[?name=='Recommendations__RecoveryEnabled'].value,recommendations:properties.template.containers[0].env[?name=='Recommendations__Enabled'].value,memory:properties.template.containers[0].resources.memory}" --output json)
           {
             echo "### Books runtime deployed"
             echo ""

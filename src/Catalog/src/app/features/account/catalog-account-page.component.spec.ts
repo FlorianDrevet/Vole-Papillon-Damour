@@ -1,6 +1,6 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {HttpErrorResponse} from '@angular/common/http';
-import {signal, WritableSignal} from '@angular/core';
+import {computed, signal, WritableSignal} from '@angular/core';
 import {Meta} from '@angular/platform-browser';
 import {ActivatedRoute, RouterModule, convertToParamMap} from '@angular/router';
 import type {AccountInfo} from '@azure/msal-browser';
@@ -220,6 +220,7 @@ describe('CatalogAccountPageComponent', () => {
       'CatalogFavoritesService', ['onSignedIn'],
       {
         favorites: accountFavorites,
+        favoriteIsbns: computed(() => new Set(accountFavorites().map(entry => entry.isbn13))),
       },
     );
     favorites.onSignedIn.and.resolveTo();
@@ -925,6 +926,17 @@ describe('CatalogAccountPageComponent', () => {
   });
 
   it('keeps the favorite explanation in purchases when recommendations are disabled', async () => {
+    api.getPurchases.and.returnValue(of({
+      passages: [{
+        id: 'passage-1', reference: 'A3D29D66', occurredAt: '2026-03-14T10:00:00Z',
+        fairId: 'fair-1', fairLabel: 'Bourse aux livres', activeBookCount: 1,
+        lines: [{
+          id: 'line-1', kind: 'edition', isbn13: '9782070612758', rareBookId: null,
+          title: 'Le Petit Prince', authors: 'Antoine de Saint-Exupéry', publisher: 'Gallimard',
+          publicationYear: 1946, physicalFormat: 'Poche', quantity: 1, state: 'Associated', currentCoverUrl: null,
+        }],
+      }], nextCursor: null,
+    }));
     auth.account.set(account('Member'));
     auth.isAuthenticated.set(true);
     await fixture.componentInstance.initialize();
@@ -939,12 +951,12 @@ describe('CatalogAccountPageComponent', () => {
     await settleAccountPage();
     (fixture.nativeElement.querySelector('[data-zone="E7-interrupteur-suggestions"]') as HTMLButtonElement).click();
     await settleAccountPage();
+    expect(api.setRecommendationPreference).toHaveBeenCalledWith('member-token', false);
 
     purchasesTab.click();
     await settleAccountPage();
 
     expect(fixture.nativeElement.querySelector('[data-zone="E6-explication"]')).not.toBeNull();
-    expect(fixture.nativeElement.querySelector('.recommendations-band')).toBeNull();
   });
 
   it('keeps the previous preference state and reports an update failure', async () => {

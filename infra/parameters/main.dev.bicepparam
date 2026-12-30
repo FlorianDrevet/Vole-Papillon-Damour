@@ -203,8 +203,8 @@ param containerAppCatalogHealthProbes = {
 }
 
 param containerAppWorkerContainerRuntime = {
-  cpuCores: '0.25'
-  memoryGi: '0.5Gi'
+  cpuCores: '0.5'
+  memoryGi: '1.0Gi'
 }
 // This Worker is deployed as a Container App without trigger-specific scale
 // rules. Keep one replica available so queue, Durable, and timer triggers keep
@@ -323,8 +323,8 @@ param socialImportAccessTokenIssuedAt = readEnvironmentVariable('INSTAGRAM_ACCES
 param titleGenerationEnabled = readEnvironmentVariable('TITLE_GENERATION_ENABLED', 'false') == 'true'
 param titleGenerationAccountName = readEnvironmentVariable('TITLE_GENERATION_ACCOUNT_NAME', '')
 param titleGenerationDeploymentName = readEnvironmentVariable('TITLE_GENERATION_DEPLOYMENT_NAME', 'actuality-title')
-param recommendationsEnabled = readEnvironmentVariable('RECOMMENDATIONS_ENABLED', 'false') == 'true'
-param recommendationsRecoveryEnabled = readEnvironmentVariable('RECOMMENDATIONS_RECOVERY_ENABLED', 'false') == 'true'
+param recommendationsEnabled = readEnvironmentVariable('RECOMMENDATIONS_ENABLED', 'true') == 'true'
+param recommendationsRecoveryEnabled = readEnvironmentVariable('RECOMMENDATIONS_RECOVERY_ENABLED', 'true') == 'true'
 param fairDigestEnabled = readEnvironmentVariable('FAIR_DIGEST_ENABLED', 'false') == 'true'
 param recommendationsEmbeddingModelVersion = readEnvironmentVariable('RECOMMENDATIONS_EMBEDDING_MODEL_VERSION', 'text-embedding-3-small-v1')
 param embeddingCostUsdPerMillionTokens = '0.02'

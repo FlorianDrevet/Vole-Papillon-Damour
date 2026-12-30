@@ -23,6 +23,7 @@ using Vole_Papillon_Damour.Domain.ManualRequestAggregate;
 using Vole_Papillon_Damour.Domain.IsbndbAggregate;
 using Vole_Papillon_Damour.Domain.FavoriteBookAggregate;
 using Vole_Papillon_Damour.Domain.FairDigestAggregate;
+using Vole_Papillon_Damour.Domain.MediaCatalogAggregate;
 
 namespace Vole_Papillon_Damour.Application.Common.Interfaces.Persistence;
 
@@ -47,6 +48,15 @@ public interface IProjectDbContext
     DbSet<BookGenre> BookGenres => throw new NotSupportedException();
     DbSet<BookAnnouncement> BookAnnouncements { get; }
     DbSet<BookMovement> BookMovements { get; }
+    DbSet<MediaEdition> MediaEditions => throw new NotSupportedException();
+    DbSet<MediaIdentifier> MediaIdentifiers => throw new NotSupportedException();
+    DbSet<MediaStock> MediaStocks => throw new NotSupportedException();
+    DbSet<MediaMovement> MediaMovements => throw new NotSupportedException();
+    DbSet<MediaDiscrepancy> MediaDiscrepancies => throw new NotSupportedException();
+    DbSet<MediaPilot> MediaPilots => throw new NotSupportedException();
+    DbSet<MediaPilotWindow> MediaPilotWindows => throw new NotSupportedException();
+    DbSet<MediaScanReceipt> MediaScanReceipts => throw new NotSupportedException();
+    Task<IReadOnlyList<MediaChangePosition>> ReadMediaChangesAsync(byte[] after, int take, CancellationToken cancellationToken) => throw new NotSupportedException();
     DbSet<ScanSession> ScanSessions { get; }
     DbSet<AssociationSettings> AssociationSettings { get; }
     DbSet<Watchlist> Watchlists { get; }

@@ -1,4 +1,6 @@
 <main class="scan-shell">
+  <app-media-scan-panel *ngIf="mediaPanel as panel" [destination]="panel.destination" [raw]="panel.raw" [session]="session"
+    (selected)="addMediaToCash($event)" (closed)="closeMedia()"></app-media-scan-panel>
   <input
     id="camera-input"
     class="visually-hidden"
@@ -238,6 +240,7 @@
         <ng-container *ngTemplateOutlet="statusStrip"></ng-container>
 
         <div class="tri-body">
+          <button *ngIf="!localScan && !metadata && !mediaPanel" type="button" class="dock-action" (click)="openMedia('tri')">Trier un DVD ou un disque</button>
           <p *ngIf="catalogLookupMessage" class="scan-feedback" role="status">
             {{ catalogLookupMessage }}
           </p>
@@ -797,6 +800,7 @@
         </header>
         <ng-container *ngTemplateOutlet="statusStrip"></ng-container>
         <div *ngIf="cameraActive" #cameraSlot class="camera-slot camera-slot-band"></div>
+        <button type="button" class="dock-action" (click)="openMedia('cash')">Ajouter un DVD ou un disque</button>
 
         <p *ngIf="errorMessage" class="cash-scan-feedback cash-scan-feedback-error" role="alert" aria-live="polite">
           {{ errorMessage }}
@@ -815,7 +819,11 @@
 
         <section class="cash-items" role="region" aria-label="Livres de la vente" aria-live="polite">
           <ng-container *ngFor="let item of cashItems">
-            <article *ngIf="!item.isRare" class="cash-item">
+            <article *ngIf="item.media" class="cash-item">
+              <div class="cash-item-copy"><h2>{{ item.title }}</h2><p>{{ item.media.kind === 1 ? 'DVD' : 'Disque' }}</p></div>
+              <button type="button" class="cash-remove" [attr.aria-label]="'Retirer ' + item.title" (click)="removeCashItem(item.id)">Retirer</button>
+            </article>
+            <article *ngIf="!item.isRare && !item.media" class="cash-item">
               <div class="cash-item-copy">
                 <h2 *ngIf="item.title; else cashMissingBookTitle">{{ item.title }}</h2>
                 <ng-template #cashMissingBookTitle>

@@ -1,0 +1,35 @@
+<ng-container *ngIf="enabled === false"><app-catalog-search-page></app-catalog-search-page></ng-container>
+<section *ngIf="enabled === true" class="unified-catalog page-width">
+  <h1>Catalogue de la bourse</h1>
+  <form (ngSubmit)="submit()" class="filters">
+    <label>Rechercher <input name="search" [(ngModel)]="search" maxlength="100" placeholder="Titre, auteur, artiste ou référence"></label>
+    <label>Support <select name="kind" [(ngModel)]="kind" (ngModelChange)="speed = ''">
+      <option value="">Tous les supports</option><option value="0">Livres</option><option value="1">DVD</option><option value="2">Disques</option>
+    </select></label>
+    <label *ngIf="kind === '2'">Vitesse <select name="speed" [(ngModel)]="speed"><option value="">Toutes</option>
+      <option *ngFor="let s of speeds; index as i" [value]="i">{{ s }}</option></select></label>
+    <label>Tri <select name="sort" [(ngModel)]="sort"><option value="recent">Arrivées récentes</option><option value="oldest">Arrivées anciennes</option></select></label>
+    <label class="check"><input type="checkbox" name="exhausted" [(ngModel)]="exhausted"> Inclure les épuisés</label>
+    <button type="submit" [disabled]="loading">Rechercher</button>
+  </form>
+  <p><a routerLink="/recherche" [queryParams]="{q: search || null}">Recherche avancée des livres</a></p>
+  <p *ngIf="loading" role="status">Recherche en cours…</p>
+  <p *ngIf="failed" role="alert">La recherche est momentanément indisponible.</p>
+  <p *ngIf="!loading && !failed && page?.items?.length === 0" role="status">Aucun résultat.</p>
+  <div class="cards" *ngIf="!loading">
+    <a *ngFor="let item of page?.items" class="card" [routerLink]="[item.kind === 0 ? '/livres' : '/medias', item.id]">
+      <div class="cover" [class.disc]="item.kind === 2" aria-hidden="true">
+        <img *ngIf="item.coverUrl && item.kind === 0" [catalogCover]="item.coverUrl" alt="" loading="lazy">
+        <span *ngIf="!item.coverUrl || item.kind !== 0">{{ support(item.kind) }}</span>
+      </div>
+      <div><small>{{ support(item.kind) }}<ng-container *ngIf="item.year"> · {{ item.year }}</ng-container></small>
+        <h2>{{ item.title }}</h2><p *ngIf="item.subtitle">{{ item.subtitle }}</p>
+        <p *ngIf="item.edition">{{ item.edition }}</p>
+        <p class="availability">{{ item.available ? 'Disponible maintenant' : 'Épuisé' }}</p>
+      </div>
+    </a>
+  </div>
+  <nav aria-label="Pagination"><button type="button" [disabled]="!canBack || loading" (click)="back()">Précédent</button>
+    <button type="button" [disabled]="!page?.nextCursor || loading" (click)="next()">Suivant</button></nav>
+</section>
+<p *ngIf="enabled === null" class="page-width" role="status">Chargement du catalogue…</p>

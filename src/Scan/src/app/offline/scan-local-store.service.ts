@@ -37,6 +37,8 @@ import {
   LegacyScanOutboxEntry,
 } from './scan-local-store-migration';
 import {ScanTelemetryService} from './scan-telemetry.service';
+import {mediaCode} from '../media/media-scan.model';
+import type {MediaCachePage, MediaEdition, MediaOutboxEntry} from '../media/media-scan.model';
 import {createScanClientId} from './scan-client-id';
 import {
   projectCatalogBooksForLocalChanges,
@@ -51,6 +53,83 @@ export class ScanLocalStoreService {
   private database: IDBDatabase | null = null;
 
   constructor(private readonly telemetry: ScanTelemetryService = new ScanTelemetryService()) {}
+
+  async getMediaState<T>(key: string): Promise<T | null> {
+    const record = await this.runRequest<{key: string; value: T}>(scanStoreNames.session, 'readonly', store => store.get(key));
+    return record?.value ?? null;
+  }
+
+  async setMediaState<T>(key: string, value: T): Promise<void> {
+    await this.runRequest(scanStoreNames.session, 'readwrite', store => store.put({key, value}));
+  }
+
+  async listMediaOutbox(): Promise<MediaOutboxEntry[]> {
+    return await this.runRequest<MediaOutboxEntry[]>(scanStoreNames.mediaOutbox, 'readonly', store => store.getAll()) ?? [];
+  }
+
+  async putMediaOutbox(entry: MediaOutboxEntry, projection?: MediaEdition): Promise<void> {
+    await this.runTransaction([scanStoreNames.mediaOutbox, scanStoreNames.media], 'readwrite', stores => {
+      stores[scanStoreNames.mediaOutbox].put(entry);
+      if (projection) stores[scanStoreNames.media].put(mediaCacheRecord(projection));
+    });
+  }
+
+  async applyMediaCache(page: MediaCachePage, previous: string | null): Promise<void> {
+    await this.runTransaction([scanStoreNames.media, scanStoreNames.session], 'readwrite', stores => {
+      const session = stores[scanStoreNames.session];
+      const cursor = session.get('media-cache-cursor');
+      cursor.onsuccess = () => {
+        if ((cursor.result?.value ?? null) !== previous) return;
+        for (const id of page.removed) stores[scanStoreNames.media].delete(id);
+        for (const item of page.items) stores[scanStoreNames.media].put(mediaCacheRecord(item));
+        session.put({key: 'media-cache-cursor', value: page.cursor});
+      };
+    });
+  }
+
+  async acknowledgeMedia(entry: MediaOutboxEntry, editionId: string | null): Promise<void> {
+    await this.runTransaction([scanStoreNames.mediaOutbox, scanStoreNames.media, scanStoreNames.session], 'readwrite', stores => {
+      stores[scanStoreNames.mediaOutbox].delete(entry.operationId);
+      if (entry.request.action !== 1 || !editionId) return;
+      stores[scanStoreNames.session].put({key: 'media-map:' + entry.operationId, value: editionId});
+      if (editionId === entry.operationId) return;
+      const media = stores[scanStoreNames.media];
+      const local = media.get(entry.operationId);
+      local.onsuccess = () => {
+        if (!local.result) return;
+        const reference = 'VPD-M-' + editionId.replace(/-/g, '').toUpperCase();
+        media.delete(entry.operationId);
+        media.put(mediaCacheRecord({...local.result, id: editionId, reference}));
+      };
+    });
+  }
+
+  async searchMediaCache(raw: string): Promise<MediaEdition[]> {
+    const search = raw.trim().toLowerCase();
+    if (!search || search.length > 100) return [];
+    const result = new Map<string, MediaEdition>();
+    await this.runTransaction([scanStoreNames.media], 'readonly', stores => {
+      const media = stores[scanStoreNames.media];
+      const code = mediaCode(raw);
+      if (code) {
+        const index = media.index(code.startsWith('VPD-M-') ? 'reference' : 'gtins');
+        const request = index.getAll(code, 21);
+        request.onsuccess = () => (request.result as MediaEdition[]).forEach(item => result.set(item.id, item));
+        return;
+      }
+      for (const key of ['searchTitle', 'searchArtist', 'searchCatalogueNumber']) {
+        const request = media.index(key).openCursor(IDBKeyRange.bound(search, search + '\uffff'));
+        request.onsuccess = () => {
+          const cursor = request.result;
+          if (!cursor || result.size >= 21) return;
+          const item = cursor.value as MediaEdition;
+          result.set(item.id, item);
+          cursor.continue();
+        };
+      }
+    });
+    return [...result.values()].slice(0, 20);
+  }
 
   async requestPersistentStorage(): Promise<PersistentStorageStatus> {
     const available = typeof indexedDB !== 'undefined';
@@ -2128,6 +2207,13 @@ export class ScanLocalStoreService {
         if (!database.objectStoreNames.contains(scanStoreNames.rareSales)) {
           database.createObjectStore(scanStoreNames.rareSales, {keyPath: 'clientGestureId'});
         }
+        if (!database.objectStoreNames.contains(scanStoreNames.media)) {
+          const media = database.createObjectStore(scanStoreNames.media, {keyPath: 'id'});
+          media.createIndex('gtins', 'gtins', {multiEntry: true});
+          for (const key of ['reference', 'searchTitle', 'searchArtist', 'searchCatalogueNumber']) media.createIndex(key, key);
+        }
+        if (!database.objectStoreNames.contains(scanStoreNames.mediaOutbox))
+          database.createObjectStore(scanStoreNames.mediaOutbox, {keyPath: 'operationId'});
         if (!database.objectStoreNames.contains(scanStoreNames.passageAssociations)) {
           database.createObjectStore(scanStoreNames.passageAssociations, {keyPath: 'checkoutPassageId'});
         }
@@ -2425,4 +2511,9 @@ function normalizeCloseRequest(record: RawScanSessionCloseRequest): ScanSessionC
     requestedAt: record.requestedAt,
     startedAt: record.startedAt,
   };
+}
+
+function mediaCacheRecord(item: MediaEdition) {
+  return {...item, gtins: item.gtins ?? [], searchTitle: item.title.toLowerCase(),
+    searchArtist: (item.artist ?? '').toLowerCase(), searchCatalogueNumber: (item.catalogueNumber ?? '').toLowerCase()};
 }

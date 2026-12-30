@@ -21,6 +21,7 @@ import {
 } from './scan-offline.model';
 import {ScanWorkflowService} from './scan-workflow.service';
 import {ScanRareBookService} from '../rare-books/scan-rare-book.service';
+import {MediaScanService} from '../media/media-scan.service';
 
 export interface CatalogSyncSummary {
   booksReceived: number;
@@ -83,6 +84,7 @@ export class ScanSyncService {
     private readonly workflow: ScanWorkflowService,
     @Optional() private readonly scanAuth: ScanAuthService | null,
     @Optional() private readonly rareBookService: ScanRareBookService | null,
+    @Optional() private readonly mediaService: MediaScanService | null = null,
   ) {}
 
   async syncCatalog(): Promise<CatalogSyncSummary> {
@@ -132,6 +134,17 @@ export class ScanSyncService {
 
   private async syncPendingActionsInternal(): Promise<PendingActionsSyncSummary> {
     const transfer = await this.flushOutboxInternal();
+    if (this.mediaService) {
+      const sessions = await this.getSessionDescriptors();
+      const media = await this.mediaService.flush(async id => {
+        const session = sessions.get(id);
+        if (!session || this.belongsToDifferentAccount(session)) return null;
+        return session.remoteSessionId ?? (await this.openRemoteSession(session)).scanSessionId;
+      });
+      transfer.sent += media.sent;
+      transfer.remaining += media.remaining;
+      transfer.stoppedOnError ||= media.remaining > 0;
+    }
     if (this.scanAuth?.authState.status === 'unauthenticated') {
       return {
         outbox: transfer,
@@ -711,7 +724,8 @@ export class ScanSyncService {
         session.clientSessionId,
         'Livre sans décision mis de côté avant la clôture de la session.',
       );
-      if (await this.store.countBlockingOutboxEntriesForSession(session.clientSessionId) > 0) {
+      if (await this.store.countBlockingOutboxEntriesForSession(session.clientSessionId) > 0 ||
+          await this.mediaService?.hasBlockingSession(session.clientSessionId)) {
         continue;
       }
 

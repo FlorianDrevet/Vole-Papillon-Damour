@@ -5,6 +5,7 @@ export const CATALOG_ADMIN_SECTIONS = [
   'not-found',
   'manual-requests',
   'catalogue',
+  'medias',
   'isbn-queue',
   'isbn-not-found',
   'isbndb-absent',

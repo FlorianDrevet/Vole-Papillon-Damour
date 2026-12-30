@@ -36,6 +36,7 @@ par leurs identifiants (`RG-nn`, `ENF-nn`, `Q-nn`).
 | [`revue.md`](revue.md) | **Défauts relevés `R-nn`** à corriger dans les documents ci-dessus |
 | [`10-identite-et-droits.md`](10-identite-et-droits.md) | Entra External ID, rôles applicatifs, suppression de l'authentification maison |
 | [`11-observabilite.md`](11-observabilite.md) | Traces, mesures, alertes, journalisation, débogage — et ce qu'on ne journalise jamais |
+| [`12-socle-dvd-vinyles.md`](12-socle-dvd-vinyles.md) | Fiches physiques, stock, mouvements, écarts et accès internes des DVD et disques |
 
 ## Conventions
 

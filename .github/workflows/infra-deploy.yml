@@ -16,9 +16,9 @@ on:
         type: boolean
         default: true
       recommendations_recovery_enabled:
-        description: Let the Worker relaunch interrupted and stuck recommendation jobs (keep off until the memory is measured on Azure)
+        description: Let the Worker relaunch interrupted and stuck recommendation jobs
         type: boolean
-        default: false
+        default: true
 
 permissions:
   id-token: write
@@ -117,6 +117,27 @@ jobs:
             echo "CATALOG_IMAGE=$(read_image "$CATALOG_CONTAINER_APP")"
             echo "WORKER_IMAGE=$(read_image "$WORKER_CONTAINER_APP")"
           } >> "$GITHUB_ENV"
+
+      - name: Measure Worker memory before enabling recovery
+        if: inputs.recommendations_recovery_enabled
+        run: |
+          set -euo pipefail
+          worker_id=$(az containerapp show --name "$WORKER_CONTAINER_APP" --resource-group "$RESOURCE_GROUP" --query id --output tsv)
+          memory_limit=$(az containerapp show --name "$WORKER_CONTAINER_APP" --resource-group "$RESOURCE_GROUP" \
+            --query 'properties.template.containers[0].resources.memory' --output tsv)
+          peaks=$(az monitor metrics list --resource "$worker_id" --metric WorkingSetBytes --interval PT1H --offset 24h \
+            --aggregation Maximum --filter "revisionName eq '*' and podName eq '*'" \
+            --query 'value[0].timeseries[].{dimensions:metadatavalues, peak:max(data[?maximum != null].maximum[])}' --output json)
+          if ! jq -e 'any(.[]; .peak != null)' <<< "$peaks" > /dev/null; then
+            echo "No Worker memory measurement available for the last 24 hours." >&2
+            exit 1
+          fi
+          {
+            echo "Worker memory peaks over 24h in bytes (replica limit: $memory_limit)"
+            echo '```json'
+            echo "$peaks"
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Preview the changes
         if: inputs.mode == 'what-if'

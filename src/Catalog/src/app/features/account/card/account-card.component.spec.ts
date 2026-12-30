@@ -30,9 +30,9 @@ describe('AccountCardComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(AccountCardComponent);
+    const loadCard = spyOn(fixture.componentInstance, 'loadCard').and.callThrough();
     fixture.detectChanges();
-    await fixture.whenStable();
-    await new Promise(resolve => setTimeout(resolve, 25));
+    if (loadCard.calls.any()) await loadCard.calls.mostRecent().returnValue;
     fixture.detectChanges();
     return fixture;
   }
@@ -54,7 +54,7 @@ describe('AccountCardComponent', () => {
     const qr = fixture.nativeElement.querySelector('[role="img"]') as HTMLElement;
     expect(qr.getAttribute('aria-label')).toContain('LUNE-4271');
     expect(qr.querySelector('svg')).not.toBeNull();
-    expect(fixture.nativeElement.textContent).toContain('Code de secours : LUNE-4271');
+    expect(fixture.nativeElement.textContent.replace(/\s+/g, ' ')).toContain('Code de secours : LUNE-4271');
     expect(fixture.nativeElement.textContent).not.toContain('@');
   });
 
@@ -77,12 +77,13 @@ describe('AccountCardComponent', () => {
     expect(api.rotateCard).not.toHaveBeenCalled();
 
     const confirm = fixture.nativeElement.querySelector('[data-testid="confirm-rotate-card"]') as HTMLButtonElement;
+    const rotation = spyOn(fixture.componentInstance, 'confirmRotation').and.callThrough();
     confirm.click();
-    await fixture.whenStable();
+    await rotation.calls.mostRecent().returnValue;
     fixture.detectChanges();
 
     expect(api.rotateCard).toHaveBeenCalledOnceWith('member-token');
-    expect(fixture.nativeElement.textContent).toContain('Code de secours : AUBE-5932');
+    expect(fixture.nativeElement.textContent.replace(/\s+/g, ' ')).toContain('Code de secours : AUBE-5932');
   });
 
   it('renders a placeholder instead of a QR on the server', async () => {
