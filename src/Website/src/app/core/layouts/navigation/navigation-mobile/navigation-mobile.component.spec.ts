@@ -46,6 +46,16 @@ describe('NavigationMobileComponent books site link', () => {
     expect(fixture.nativeElement.querySelector('.books-site-crumb')?.classList.contains('truncate')).toBeTrue();
   });
 
+  it('keeps the launch badge in normal case at the start of the books link', () => {
+    const link = fixture.nativeElement.querySelector('.books-site-mobile-link') as HTMLAnchorElement;
+    const badge = link.querySelector('.books-site-badge');
+
+    expect(link.classList.contains('normal-case')).toBeTrue();
+    expect(badge).not.toBeNull();
+    expect(badge?.classList.contains('absolute')).toBeFalse();
+    expect(link.firstElementChild).toBe(badge);
+  });
+
   it('puts a books site card first in the open menu and closes the menu when it is clicked', () => {
     fixture.componentInstance.toggle();
     fixture.detectChanges();

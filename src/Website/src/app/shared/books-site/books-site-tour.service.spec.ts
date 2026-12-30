@@ -180,16 +180,20 @@ describe('BooksSiteTourService', () => {
     expect(service.playing()).toBeFalse();
   });
 
-  it('shows the hint only after dismissing an automatic tour', () => {
-    const automatic = createHarness().service;
-    automatic.open('auto');
-    automatic.close('dismiss');
-    expect(automatic.hintVisible()).toBeTrue();
+  it('shows the hint after dismissing an automatic tour', () => {
+    const {service} = createHarness();
+    service.open('auto');
+    service.close('dismiss');
 
-    const manual = createHarness().service;
-    manual.open('manual');
-    manual.close('dismiss');
-    expect(manual.hintVisible()).toBeFalse();
+    expect(service.hintVisible()).toBeTrue();
+  });
+
+  it('does not show the hint after dismissing a manual tour', () => {
+    const {service} = createHarness();
+    service.open('manual');
+    service.close('dismiss');
+
+    expect(service.hintVisible()).toBeFalse();
   });
 
   it('dismisses the hint when Escape is pressed', () => {
