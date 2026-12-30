@@ -1,5 +1,13 @@
 # Maquette de référence du site des livres
 
+## Recherche des supports
+
+Les écrans P04 à P06 proposent **Livres · DVD · Vinyles**, avec Livres sélectionné à l’ouverture.
+Le sélecteur conserve la saisie. Les DVD et vinyles présentent leurs résultats séparément,
+avec la disponibilité et, pour les disques, le filtre de vitesse. Le choix « Inclure les épuisés »
+permet de voir les fiches publiées sans stock. Ouvrir une carte puis revenir conserve le support.
+Les exemples de médias sont fictifs. Les variantes mobiles importent les mêmes écrans.
+
 **Point de départ de toute évolution de livres.volepapillondamour.fr.** Elle reproduit le
 site déployé le 28 décembre 2026 (commit `28abd68`), à 1440 et 390 px : 75 écrans et états.
 

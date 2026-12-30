@@ -6,6 +6,8 @@ export enum MediaScanAction { Create = 1, Keep, Reject, Sale, Void }
 export enum DiscSpeed { Unknown, Rpm33, Rpm45, Rpm78, Rpm16, Other }
 export enum DiscDiameter { Unknown, Cm17, Cm25, Cm30, Other }
 export enum DiscMaterial { Unknown, Vinyl, Shellac, Other }
+export enum MediaPhysicalCondition { Good = 1, Worn, Damaged }
+export enum MediaCompleteness { Complete = 1, Incomplete }
 
 export interface DvdDetails {
   discCount?: number | null;
@@ -52,13 +54,18 @@ export interface MediaEdition {
   gtins?: readonly string[];
 }
 
-export interface MediaPilotFair {
+export interface MediaFair {
   id: string;
   name: string;
   dateStart: string;
-  windowId: string | null;
-  noticesEnabled: boolean;
-  publicEnabled: boolean;
+  isOpen: boolean;
+  opensAt?: string | null;
+  closesAt?: string | null;
+}
+
+export function mediaFairIsOpen(fair: MediaFair, now = Date.now()): boolean {
+  if (!fair.opensAt || !fair.closesAt) return fair.isOpen;
+  return Date.parse(fair.opensAt) <= now && now < Date.parse(fair.closesAt);
 }
 
 export interface MediaPage<T> { items: T[]; page: number; pageSize: number; hasMore: boolean; }
@@ -71,7 +78,10 @@ export interface MediaNoticeResult { status: number; candidates: MediaNoticeCand
 
 export interface MediaScanRequest {
   operationId: string;
-  windowId: string;
+  windowId?: string;
+  fairId?: string;
+  condition?: MediaPhysicalCondition;
+  completeness?: MediaCompleteness;
   occurredAt: string;
   action: MediaScanAction;
   editionId?: string;

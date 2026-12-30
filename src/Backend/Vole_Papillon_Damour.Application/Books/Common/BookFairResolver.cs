@@ -48,13 +48,15 @@ internal static class BookFairResolver
     public static bool IsOpen(AssoEvents assoEvent, DateTime instantUtc)
     {
         var openAtUtc = BookFairSchedule.GetOpeningInstant(assoEvent).UtcDateTime;
-        var closeAtUtc = BookFairSchedule.GetClosingInstant(assoEvent)?.UtcDateTime
-            ?? NextParisMidnightUtc(assoEvent.DateStart);
+        var closeAtUtc = GetClosingInstantUtc(assoEvent);
 
         return openAtUtc < closeAtUtc &&
                openAtUtc <= instantUtc &&
                instantUtc < closeAtUtc;
     }
+
+    public static DateTime GetClosingInstantUtc(AssoEvents assoEvent) =>
+        BookFairSchedule.GetClosingInstant(assoEvent)?.UtcDateTime ?? NextParisMidnightUtc(assoEvent.DateStart);
 
     private static DateTime NextParisMidnightUtc(DateTimeOffset dateStart)
     {

@@ -1,5 +1,5 @@
 <section class="page-width media-detail">
-  <a routerLink="/catalogue">← Retour au catalogue</a>
+  <a [routerLink]="backUrl">← Retour à la recherche</a>
   <p *ngIf="loading" role="status">Chargement de la fiche…</p>
   <p *ngIf="!loading && !details" role="alert">Cette fiche est introuvable.</p>
   <article *ngIf="details as d">

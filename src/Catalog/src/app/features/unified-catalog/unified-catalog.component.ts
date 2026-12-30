@@ -1,56 +1,103 @@
-import {ChangeDetectorRef, Component, OnDestroy, OnInit} from '@angular/core';
+import {afterNextRender, ChangeDetectorRef, Component, DOCUMENT, inject, Injector, OnDestroy, OnInit} from '@angular/core';
 import {HttpClient, HttpParams} from '@angular/common/http';
 import {ActivatedRoute, Router} from '@angular/router';
-import {Subject, catchError, of, switchMap, takeUntil} from 'rxjs';
+import {Subject, catchError, map, merge, of, switchMap, takeUntil} from 'rxjs';
 import {environment} from '../../../environments/environment';
 
-interface CatalogItem { kind: 0 | 1 | 2; id: string; title: string; subtitle: string | null; year: number | null;
-  edition: string | null; coverUrl: string | null; speed: number | null; available: boolean; }
-interface CatalogPage { items: CatalogItem[]; nextCursor: string | null; mediaEnabled: boolean; }
-const speeds = ['Inconnue', '33⅓ tours', '45 tours', '78 tours', '16⅔ tours', 'Autre'];
+interface MediaItem {
+  id: string;
+  kind: number;
+  title: string;
+  releaseYear: number | null;
+  artist: string | null;
+  label: string | null;
+  catalogueNumber: string | null;
+  speed: number | null;
+  available: boolean;
+}
 
-@Component({selector: 'app-unified-catalog', standalone: false, templateUrl: './unified-catalog.component.html',
-  styleUrl: './unified-catalog.component.scss'})
+interface MediaPage {
+  items: MediaItem[];
+  page: number;
+  hasMore: boolean;
+}
+
+@Component({
+  selector: 'app-unified-catalog',
+  standalone: false,
+  templateUrl: './unified-catalog.component.html',
+  styleUrl: './unified-catalog.component.scss',
+})
 export class UnifiedCatalogComponent implements OnInit, OnDestroy {
+  readonly speeds = ['Inconnue', '33⅓ tours', '45 tours', '78 tours', '16⅔ tours', 'Autre'];
   private readonly destroyed = new Subject<void>();
-  private readonly previous: (string | null)[] = [];
-  private readonly loads = new Subject<HttpParams>();
-  page: CatalogPage | null = null; enabled: boolean | null = null; loading = true; failed = false;
-  search = ''; kind = ''; speed = ''; sort = 'recent'; exhausted = false; cursor: string | null = null;
-  readonly speeds = speeds;
-  constructor(private readonly http: HttpClient, private readonly route: ActivatedRoute, private readonly router: Router, private readonly cdr: ChangeDetectorRef) {}
+  private readonly retries = new Subject<void>();
+  private readonly injector = inject(Injector);
+  private readonly document = inject(DOCUMENT);
+  page: MediaPage | null = null;
+  loading = true;
+  failed = false;
+  search = '';
+  support = '1';
+  speed = '';
+  exhausted = false;
+  currentPage = 1;
+
+  constructor(private readonly http: HttpClient, private readonly route: ActivatedRoute,
+    private readonly router: Router, private readonly cdr: ChangeDetectorRef) {}
+
   ngOnInit(): void {
-    this.loads.pipe(switchMap(params => {
-      this.loading = true; this.failed = false;
-      return this.http.get<CatalogPage>(environment.apiUrl.replace(/\/$/, '') + '/catalog/items', {params})
+    merge(this.route.queryParamMap, this.retries.pipe(map(() => this.route.snapshot.queryParamMap))).pipe(switchMap(params => {
+      this.search = params.get('q') ?? '';
+      this.support = params.get('support') === '2' ? '2' : '1';
+      this.speed = this.support === '2' ? params.get('vitesse') ?? '' : '';
+      this.exhausted = params.get('includeExhausted') === 'true';
+      this.currentPage = Math.max(1, Number(params.get('page')) || 1);
+      this.loading = true;
+      this.failed = false;
+      let request = new HttpParams().set('kind', this.support).set('page', this.currentPage)
+        .set('pageSize', 24).set('includeExhausted', this.exhausted);
+      if (this.search) request = request.set('search', this.search);
+      if (this.speed) request = request.set('speed', this.speed);
+      return this.http.get<MediaPage>(environment.apiUrl.replace(/\/$/, '') + '/catalog/media', {params: request})
         .pipe(catchError(() => of(null)));
     }), takeUntil(this.destroyed)).subscribe(page => {
-      this.loading = false; this.failed = !page; this.page = page; this.enabled = page?.mediaEnabled ?? false; this.cdr.markForCheck();
+      this.page = page;
+      this.failed = !page;
+      this.loading = false;
+      this.cdr.markForCheck();
+      const fragment = this.route.snapshot.fragment;
+      if (page && fragment && /^media-[0-9a-f-]{36}$/i.test(fragment)) {
+        afterNextRender(() => {
+          const result = this.document.getElementById(fragment);
+          result?.focus({preventScroll: true});
+          result?.scrollIntoView({block: 'nearest'});
+        }, {injector: this.injector});
+      }
     });
-    this.route.queryParamMap.pipe(takeUntil(this.destroyed)).subscribe(p => {
-      this.search = p.get('q') ?? ''; this.kind = p.get('support') ?? ''; this.speed = p.get('vitesse') ?? '';
-      this.sort = p.get('tri') === 'oldest' ? 'oldest' : 'recent'; this.exhausted = p.get('epuise') === '1';
-      this.cursor = p.get('cursor');
-      let params = new HttpParams().set('sort', this.sort).set('includeExhausted', this.exhausted).set('pageSize', 25);
-      if (this.search) params = params.set('search', this.search);
-      if (this.kind) params = params.set('kind', this.kind);
-      if (this.speed && this.kind === '2') params = params.set('speed', this.speed);
-      if (this.cursor) params = params.set('cursor', this.cursor);
-      this.loads.next(params);
-    });
   }
-  ngOnDestroy(): void { this.destroyed.next(); this.destroyed.complete(); }
-  submit(): void { this.previous.length = 0; this.navigate(null); }
-  next(): void {
-    if (!this.page?.nextCursor) return;
-    this.previous.push(this.cursor); this.navigate(this.page.nextCursor);
+
+  submit(page = 1): void {
+    void this.router.navigate(['/recherche'], {queryParams: {
+      q: this.search.trim() || null,
+      support: this.support,
+      vitesse: this.support === '2' ? this.speed || null : null,
+      includeExhausted: this.exhausted ? 'true' : null,
+      page: page > 1 ? page : null,
+    }});
   }
-  back(): void { this.navigate(this.previous.pop() ?? null); }
-  get canBack(): boolean { return this.cursor !== null; }
-  private navigate(cursor: string | null): void {
-    void this.router.navigate(['/catalogue'], {queryParams: {q: this.search.trim() || null, support: this.kind || null,
-      vitesse: this.kind === '2' ? this.speed || null : null, tri: this.sort === 'recent' ? null : this.sort,
-      epuise: this.exhausted ? '1' : null, cursor}});
+
+  retry(): void {
+    this.retries.next();
   }
-  support(kind: number): string { return ['Livre', 'DVD', 'Disque'][kind] ?? ''; }
+
+  returnTo(itemId: string): string {
+    return this.router.url.split('#')[0] + '#media-' + itemId;
+  }
+
+  ngOnDestroy(): void {
+    this.destroyed.next();
+    this.destroyed.complete();
+    this.retries.complete();
+  }
 }

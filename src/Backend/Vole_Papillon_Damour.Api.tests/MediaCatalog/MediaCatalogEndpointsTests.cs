@@ -13,6 +13,12 @@ public sealed class MediaCatalogEndpointsTests
 {
     [Theory]
     [InlineData("/scan/media/operations", "ScanVolunteer")]
+    [InlineData("/scan/media/fairs", "ScanVolunteer")]
+    [InlineData("/scan/media/standard/operations", "ScanVolunteer")]
+    [InlineData("/scan/media/standard/notices", "Tri")]
+    [InlineData("/administration/media/preparations", "Administration")]
+    [InlineData("/administration/media/preparations/{id:guid}/release", "Administration")]
+    [InlineData("/administration/media/preparations/{id:guid}/change", "Administration")]
     [InlineData("/scan/media/cache", "ScanVolunteer")]
     [InlineData("/administration/media/pilots/{fairId:guid}", "Administration")]
     [InlineData("/scan/media/pilots", "ScanVolunteer")]

@@ -9,7 +9,6 @@ import {CatalogAuthService} from '../../core/catalog-auth.service';
 
 interface Page<T> { items: T[]; page: number; hasMore: boolean; }
 interface Fair { id: string; name: string; dateStart: string; }
-interface Pilot { fairId: string; windowId: string | null; internalEnabled: boolean; noticesEnabled: boolean; publicEnabled: boolean; }
 interface Edition {
   id: string; reference: string; kind: number; title: string; releaseYear: number | null;
   artist: string | null; label: string | null; catalogueNumber: string | null;
@@ -26,7 +25,8 @@ interface Disc {
 interface Provenance { field: number; source: number; noticeId: string; fetchedAt: string; }
 interface Details { edition: Edition; dvd: Dvd | null; disc: Disc | null; gtins: string[]; provenance: Provenance[]; }
 interface Discrepancy { saleMovementId: string; kind: number; editionId: string | null; remainingQuantity: number; status: number; note: string | null; occurredAt: string; }
-interface Movement { id: string; kind: number; editionId: string | null; type: number; quantity: number; note: string | null; occurredAt: string; }
+interface Movement { id: string; kind: number; editionId: string | null; type: number; quantity: number; note: string | null; occurredAt: string;
+  editionTitle: string | null; fairName: string | null; }
 
 const blankDvd = (): Dvd => ({discCount: null, distributor: null, languages: null, subtitles: null, region: null, releaseYear: null});
 const blankDisc = (): Disc => ({speed: 0, diameter: 0, material: 0, artist: null, label: null, catalogueNumber: null,
@@ -36,19 +36,21 @@ const blankDisc = (): Disc => ({speed: 0, diameter: 0, material: 0, artist: null
 @Component({selector: 'app-media-admin', standalone: true, imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './media-admin.component.html', styleUrl: './media-admin.component.scss'})
 export class MediaAdminComponent implements OnInit {
-  readonly tabs = [{id: 'stock' as const, label: 'Fonds'}, {id: 'pilot' as const, label: 'Pilote'},
+  readonly tabs = [{id: 'stock' as const, label: 'Fonds'}, {id: 'preparations' as const, label: 'Préparations'},
     {id: 'count' as const, label: 'Comptage'}, {id: 'journal' as const, label: 'Journal'}, {id: 'discrepancies' as const, label: 'Écarts'}];
   readonly speeds = ['Inconnue', '33⅓ tours', '45 tours', '78 tours', '16⅔ tours', 'Autre'];
   readonly diameters = ['Inconnu', '17 cm', '25 cm', '30 cm', 'Autre'];
   readonly materials = ['Inconnue', 'Vinyle', 'Gomme-laque', 'Autre'];
-  tab: 'stock' | 'pilot' | 'count' | 'journal' | 'discrepancies' = 'stock';
+  readonly movementLabels = ['', 'Entrée', 'Retrait', 'Correction', 'Vente', 'Rapprochement', 'Annulation', 'Rejet', 'Préparation', 'Mise en rayon', 'Préparation annulée'];
+  tab: 'stock' | 'preparations' | 'count' | 'journal' | 'discrepancies' = 'stock';
   busy = false; error = ''; message = ''; ready = false;
   page = 1; hasMore = false; search = ''; kind: number | null = null;
   editions: Edition[] = []; fairs: Fair[] = []; fairPage = 1; fairHasMore = false;
-  fairId = ''; filterFairId = ''; pilot: Pilot | null = null;
+  filterFairId = ''; selectedPreparation = ''; destinationFairId = ''; preparationNote = '';
+  private readonly preparationOperations = new Map<string, {operationId: string; newPreparationId?: string}>();
   resolveSearch = ''; resolutionMatches: Edition[] = []; resolutionKind: number | null = null;
   private original: Details | null = null; publication = 0;
-  movements: Movement[] = []; discrepancies: Discrepancy[] = [];
+  movements: Movement[] = []; preparations: Movement[] = []; discrepancies: Discrepancy[] = [];
   editing = false; editionId = ''; title = ''; editKind = 1; gtins = ''; dvd = blankDvd(); disc = blankDisc();
   countEdition: Edition | null = null; physicalCount = 0; countNote = '';
   stockQuantity = 0; stockExpected = 0; note = ''; resolveEdition = ''; selectedDiscrepancy = '';
@@ -91,46 +93,61 @@ export class MediaAdminComponent implements OnInit {
         params['fairId'] = this.filterFairId;
         const p = await this.request<Page<Edition>>('GET', '/administration/media', undefined, params);
         this.editions = p.items; this.hasMore = p.hasMore;
-      } else if (this.tab === 'pilot') {
-        await this.loadFairsCore();
       } else {
         if (!this.fairs.length) await this.loadFairsCore();
         const path = this.tab === 'journal' ? 'movements' : this.tab;
         const p = await this.request<Page<Movement | Discrepancy>>('GET', '/administration/media/' + path, undefined, params);
         this.hasMore = p.hasMore;
         if (this.tab === 'journal') this.movements = p.items as Movement[];
+        if (this.tab === 'preparations') this.preparations = p.items as Movement[];
         if (this.tab === 'discrepancies') this.discrepancies = p.items as Discrepancy[];
       }
     });
   }
   async movePage(delta: number): Promise<void> { this.page = Math.max(1, this.page + delta); await this.load(); }
   private async loadFairsCore(): Promise<void> {
-    const p = await this.request<Page<Fair>>('GET', '/administration/media/pilots', undefined, {page: this.fairPage, pageSize: 25});
+    const p = await this.request<Page<Fair>>('GET', '/administration/media/fairs', undefined, {page: this.fairPage, pageSize: 25});
     this.fairs = p.items; this.fairHasMore = p.hasMore;
-    if (this.tab === 'pilot') {
-      if (!this.fairs.some(f => f.id === this.fairId)) this.fairId = this.fairs[0]?.id ?? '';
-      this.pilot = this.fairId ? await this.request<Pilot>('GET', '/administration/media/pilots/' + this.fairId) : null;
-    }
   }
   async moveFairPage(delta: number): Promise<void> {
     this.fairPage = Math.max(1, this.fairPage + delta); await this.run(() => this.loadFairsCore());
   }
   async selectFair(): Promise<void> {
-    if (this.tab === 'pilot') await this.run(async () => {
-      this.pilot = await this.request<Pilot>('GET', '/administration/media/pilots/' + this.fairId);
-    });
-    else { this.page = 1; this.countEdition = null; await this.load(); }
+    this.page = 1; this.countEdition = null; await this.load();
   }
-  async savePilot(): Promise<void> {
-    if (!this.pilot) return;
+  async releasePreparation(id: string): Promise<void> {
+    const key = 'release:' + id;
+    const operation = this.preparationOperations.get(key) ?? {operationId: crypto.randomUUID()};
+    this.preparationOperations.set(key, operation);
+    let completed = false;
     await this.run(async () => {
-      this.pilot = await this.request<Pilot>('PUT', '/administration/media/pilots/' + this.fairId, this.pilot);
-      this.message = 'Réglages enregistrés.';
+      await this.request('POST', '/administration/media/preparations/' + id + '/release', operation);
+      this.preparationOperations.delete(key); completed = true;
     });
+    if (completed) { this.selectedPreparation = ''; await this.load(); this.message = 'Mise en rayon enregistrée.'; this.cdr.markForCheck(); }
+  }
+  async changePreparation(id: string): Promise<void> {
+    if (!this.preparationNote.trim()) return;
+    const note = this.preparationNote.trim();
+    const key = JSON.stringify([id, this.destinationFairId, note]);
+    const operation = this.preparationOperations.get(key) ?? {operationId: crypto.randomUUID(),
+      ...(this.destinationFairId ? {newPreparationId: crypto.randomUUID()} : {})};
+    this.preparationOperations.set(key, operation);
+    let completed = false;
+    await this.run(async () => {
+      await this.request('POST', '/administration/media/preparations/' + id + '/change', {
+        ...operation, destinationFairId: this.destinationFairId || null, note});
+      this.preparationOperations.delete(key); completed = true;
+    });
+    if (completed) { this.selectedPreparation = ''; await this.load(); this.message = 'Préparation mise à jour.'; this.cdr.markForCheck(); }
   }
   newEdition(): void {
     this.editionId = ''; this.title = ''; this.editKind = 1; this.gtins = ''; this.dvd = blankDvd(); this.disc = blankDisc();
     this.note = ''; this.original = null; this.publication = 0; this.editing = true; this.error = ''; this.message = '';
+  }
+  async openEdition(id: string): Promise<void> {
+    this.tab = 'stock'; this.page = 1;
+    await this.editEdition(id);
   }
   async editEdition(id: string): Promise<void> {
     await this.run(async () => {

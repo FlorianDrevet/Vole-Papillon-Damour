@@ -1,0 +1,18 @@
+.catalog-support-selector { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0; }
+.catalog-support-selector button { border: 1px solid #695988; border-radius: 2rem; background: transparent; color: #43366b; padding: .45rem .9rem; font: inherit; cursor: pointer; }
+.catalog-support-selector button[aria-pressed="true"] { background: #43366b; color: white; }
+.catalog-support-selector button:focus-visible, .media-preview button:focus-visible { outline: 2px solid #43366b; outline-offset: 3px; }
+html[data-catalog-support="dvd"] .results-section .results-toolbar,
+html[data-catalog-support="vinyles"] .results-section .results-toolbar,
+html[data-catalog-support="dvd"] .results-section aside,
+html[data-catalog-support="vinyles"] .results-section aside,
+html[data-catalog-support="dvd"] .results-section .results-column,
+html[data-catalog-support="vinyles"] .results-section .results-column { display: none; }
+.media-preview[hidden] { display: none; }
+.media-preview { padding: 1rem 0 3rem; }
+.media-preview .media-preview-filters, .media-preview .media-preview-cards { display: flex; flex-wrap: wrap; gap: 1rem; }
+.media-preview .media-preview-cards { margin-top: 1.5rem; }
+.media-preview .media-preview-card { border: 1px solid #d5cfdf; border-radius: .75rem; background: white; padding: 1rem; text-align: left; font: inherit; cursor: pointer; max-width: 20rem; }
+.media-preview .media-preview-cover { display: grid; place-items: center; min-height: 7rem; border-radius: .5rem; background: #eeeaf5; color: #43366b; }
+.media-preview .media-preview-card h2 { font-size: 1.15rem; }
+@media (max-width: 480px) { .media-preview .media-preview-card { width: 100%; max-width: none; } }

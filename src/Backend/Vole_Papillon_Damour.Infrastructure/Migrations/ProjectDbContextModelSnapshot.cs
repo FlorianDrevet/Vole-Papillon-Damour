@@ -1607,7 +1607,7 @@ namespace Vole_Papillon_Damour.Infrastructure.Migrations
                         {
                             t.HasCheckConstraint("CK_MediaMovements_Kind", "[Kind] IN (1, 2)");
 
-                            t.HasCheckConstraint("CK_MediaMovements_Quantity", "([Type] = 1 AND [Quantity] > 0) OR ([Type] IN (2, 5) AND [Quantity] < 0) OR ([Type] = 3) OR ([Type] = 4 AND [Quantity] <= 0) OR ([Type] = 6 AND [Quantity] >= 0) OR ([Type] = 7 AND [Quantity] > 0)");
+                            t.HasCheckConstraint("CK_MediaMovements_Quantity", "([Type] = 1 AND [Quantity] > 0) OR ([Type] IN (2, 5) AND [Quantity] < 0) OR ([Type] = 3) OR ([Type] = 4 AND [Quantity] <= 0) OR ([Type] = 6 AND [Quantity] >= 0) OR ([Type] IN (7, 8, 9, 10) AND [Quantity] > 0)");
                         });
                 });
 
@@ -1678,7 +1678,7 @@ namespace Vole_Papillon_Damour.Infrastructure.Migrations
                     b.Property<int>("Missing")
                         .HasColumnType("int");
 
-                    b.Property<Guid>("WindowId")
+                    b.Property<Guid?>("WindowId")
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
@@ -3108,8 +3108,7 @@ namespace Vole_Papillon_Damour.Infrastructure.Migrations
                     b.HasOne("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaPilotWindow", null)
                         .WithMany()
                         .HasForeignKey("WindowId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("Vole_Papillon_Damour.Domain.MediaCatalogAggregate.MediaStock", b =>

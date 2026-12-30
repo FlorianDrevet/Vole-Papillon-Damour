@@ -11,10 +11,10 @@ public sealed class GetMediaCacheQueryHandler(IProjectDbContext db)
 {
     public async Task<ErrorOr<MediaCachePage>> Handle(GetMediaCacheQuery query, CancellationToken cancellationToken)
     {
-        if (query.WindowId == Guid.Empty || query.PageSize is <= 0 or > 100 ||
+        if ((!query.Standard && query.WindowId == Guid.Empty) || query.PageSize is <= 0 or > 100 ||
             (query.Cursor is not null && (query.Cursor.Length != 16 || !query.Cursor.All(Uri.IsHexDigit))))
             return MediaQueries.Invalid();
-        if (!await db.MediaPilotWindows.AnyAsync(w => w.Id == query.WindowId && w.ClosedAt == null, cancellationToken))
+        if (!query.Standard && !await db.MediaPilotWindows.AnyAsync(w => w.Id == query.WindowId && w.ClosedAt == null, cancellationToken))
             return Error.Forbidden("Media.PilotClosed", "Le pilote est suspendu.");
 
         var after = query.Cursor is null ? new byte[8] : Convert.FromHexString(query.Cursor);

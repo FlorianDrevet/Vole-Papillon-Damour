@@ -110,7 +110,7 @@ interface CashScanItem {
   publisher: string | null;
   publicationYear: number | null;
   isRare: boolean;
-  media?: {kind: MediaKind; windowId: string; note?: string};
+  media?: {kind: MediaKind; fairId: string; note?: string};
   quantityAvailable: number;
   quantityAnnounced: number;
   catalogSnapshot?: {book: ScanCatalogBook | null; generatedAt: string};
@@ -239,7 +239,7 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
   private pendingSyncOptions: ScanSyncOptions | null = null;
   private lastValidatedSaleIds: string[] = [];
   private lastValidatedRareSales: ScanRareSaleReference[] = [];
-  private lastValidatedMediaSales: {id: string; windowId: string; at: number}[] = [];
+  private lastValidatedMediaSales: {id: string; fairId: string; at: number}[] = [];
   mediaPanel: {destination: 'tri' | 'cash'; raw: string} | null = null;
   private sessionEnding = false;
   private sessionEnded = false;
@@ -1104,7 +1104,7 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
       id: createScanClientId(), isbn13: edition?.id ?? null, title: edition?.title ?? selection.note ?? 'Article non identifié',
       authors: edition?.artist ?? null, publisher: null, publicationYear: edition?.releaseYear ?? null,
       isRare: false, quantityAvailable: edition?.quantity ?? 0, quantityAnnounced: 0,
-      media: {kind: selection.kind, windowId: selection.windowId, note: selection.note},
+      media: {kind: selection.kind, fairId: selection.fairId, note: selection.note},
     }];
     this.cashMessage = null;
     this.refreshView();
@@ -2461,10 +2461,10 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
         }));
       if (mediaItems.length && !this.mediaService) throw new Error('La caisse des supports est indisponible.');
       for (const item of mediaItems) {
-        const id = await this.mediaService!.queue({windowId: item.media!.windowId, action: MediaScanAction.Sale,
+        const id = await this.mediaService!.queue({fairId: item.media!.fairId, action: MediaScanAction.Sale,
           editionId: item.isbn13 ?? undefined, kind: item.media!.kind, note: item.media!.note,
           checkoutPassageId: checkoutPassageId!});
-        this.lastValidatedMediaSales.push({id, windowId: item.media!.windowId, at: occurredAt.getTime()});
+        this.lastValidatedMediaSales.push({id, fairId: item.media!.fairId, at: occurredAt.getTime()});
       }
       const associationCommitted = associationState.kind !== 'anonymous' && checkoutPassageId !== null && this.scanPassageAssociation
         ? await this.scanPassageAssociation.commit(checkoutPassageId, occurredAt)
@@ -2539,7 +2539,7 @@ export class ScannerComponent implements OnInit, DoCheck, AfterViewChecked, OnDe
       if (this.mediaService) {
         for (const sale of this.lastValidatedMediaSales) {
           if (Date.now() - sale.at > 30_000) { expiredCount++; continue; }
-          await this.mediaService.queue({windowId: sale.windowId, action: MediaScanAction.Void, saleId: sale.id, note: 'Annulation de la dernière vente'});
+          await this.mediaService.queue({fairId: sale.fairId, action: MediaScanAction.Void, saleId: sale.id, note: 'Annulation de la dernière vente'});
           remoteCancelledCount++;
         }
       }

@@ -3,14 +3,15 @@
     <div><p class="eyebrow">{{ destination === 'tri' ? 'Tri' : 'Caisse' }}</p><h1 id="media-title">DVD et disques</h1></div>
     <button type="button" class="secondary" (click)="closed.emit()" aria-label="Fermer">Fermer</button>
   </header>
-  <label>Bourse pilote
-    <select [(ngModel)]="fairId" (ngModelChange)="changeFair()">
+  <label>Bourse
+    <select [(ngModel)]="fairId" (ngModelChange)="changeFair()" [disabled]="session?.mode === 'NextFair' && !!session?.targetAssoEventsId">
       <option value="">Choisir une bourse</option>
       <option *ngFor="let fair of fairs" [value]="fair.id">{{ fair.name }}</option>
     </select>
   </label>
-  <p *ngIf="!fairs.length" role="status">Aucune bourse pilote active. Vérifiez la connexion ou demandez à l’administration.</p>
-  <ng-container *ngIf="windowId">
+  <button *ngIf="fairHasMore" type="button" class="secondary" [disabled]="busy" (click)="moreFairs()">Afficher d’autres bourses</button>
+  <p *ngIf="!fairs.length" role="status">Aucune bourse disponible. Vérifiez la connexion.</p>
+  <ng-container *ngIf="selectedFairId">
     <form class="search" (ngSubmit)="lookup()">
       <label>Code, titre, artiste ou référence
         <input name="search" [(ngModel)]="search" maxlength="100" autocomplete="off" autofocus>
@@ -36,7 +37,7 @@
           <option [ngValue]="Kind.Dvd">DVD</option><option [ngValue]="Kind.Disc">Disque</option>
         </select>
       </label>
-      <details *ngIf="destination === 'tri' && fair?.noticesEnabled">
+      <details *ngIf="destination === 'tri' && (kind !== Kind.Dvd || !!code.trim())">
         <summary>Rechercher une notice</summary>
         <p>Renseignez le support et un code, une référence ou le titre et l’artiste avant la recherche.</p>
         <button type="button" class="secondary" [disabled]="busy || !kind" (click)="findNotices()">Chercher les notices</button>
@@ -100,10 +101,13 @@
       <p>{{ item.quantity }} disponible(s) dans la dernière copie du stock.</p>
       <div class="actions">
         <ng-container *ngIf="destination === 'tri'">
-          <button *ngIf="session?.mode !== 'NextFair'" type="button" (click)="sort(true)">Ajouter un exemplaire</button>
-          <button *ngIf="session?.mode !== 'NextFair'" type="button" class="secondary" (click)="sort(false)">Écarter cet exemplaire</button>
-          <p *ngIf="session?.mode === 'NextFair'">Mettez cet article de côté pour le prochain tri en « Disponible maintenant ».</p>
-          <button *ngIf="session?.mode === 'NextFair'" type="button" (click)="closed.emit()">Terminer</button>
+          <label>État <select [(ngModel)]="condition"><option *ngFor="let c of conditions" [ngValue]="c.id">{{ c.label }}</option></select></label>
+          <label>Complétude <select [(ngModel)]="completeness"><option [ngValue]="Completeness.Complete">Complet</option><option [ngValue]="Completeness.Incomplete">Incomplet</option></select></label>
+          <button type="button" [disabled]="completeness !== Completeness.Complete" (click)="sort(true)">{{ session?.mode === 'NextFair' ? 'Préparer pour la bourse' : 'Ajouter un exemplaire' }}</button>
+          <button type="button" class="secondary" (click)="rejecting = !rejecting">Écarter cet exemplaire</button>
+          <div *ngIf="rejecting"><label>Motif du retrait <input [(ngModel)]="rejectionNote" maxlength="500"></label>
+            <button type="button" [disabled]="!rejectionNote.trim()" (click)="sort(false)">Confirmer le retrait</button></div>
+          <p *ngIf="session?.mode === 'NextFair'">Cet exemplaire sera disponible après sa mise en rayon.</p>
           <button type="button" class="secondary" (click)="print()">Imprimer l’étiquette</button>
         </ng-container>
         <button *ngIf="destination === 'cash'" type="button" (click)="addToCash()">Ajouter au panier</button>

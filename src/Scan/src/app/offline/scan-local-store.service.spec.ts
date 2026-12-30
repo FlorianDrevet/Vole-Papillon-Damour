@@ -19,6 +19,7 @@ import {
 import {ScanLocalStoreService} from './scan-local-store.service';
 import {clearScanCatalogForTest} from './scan-test.utils';
 import {ScanTelemetryService} from './scan-telemetry.service';
+import {MediaEdition, MediaKind, MediaScanAction} from '../media/media-scan.model';
 
 describe('ScanLocalStoreService', () => {
   let service: ScanLocalStoreService;
@@ -47,6 +48,25 @@ describe('ScanLocalStoreService', () => {
     for (const entry of await service.listPassageAssociations()) {
       await service.deletePassageAssociation(entry.checkoutPassageId);
     }
+  });
+
+  it('keeps unsynced media private to its owner and separates cache cursors', async () => {
+    const id = crypto.randomUUID();
+    const owner = 'owner-' + id;
+    const other = 'other-' + id;
+    const edition: MediaEdition = {id, reference: 'VPD-M-' + id.replace(/-/g, '').toUpperCase(),
+      kind: MediaKind.Dvd, title: 'Private ' + id, releaseYear: null, artist: null, label: null,
+      catalogueNumber: null, speed: null, diameter: null, material: null, discCount: 1, publication: 0, quantity: 0};
+    const entry = {operationId: id, ownerId: owner, queuedAt: new Date().toISOString(), status: 'pending' as const,
+      request: {operationId: id, occurredAt: new Date().toISOString(), action: MediaScanAction.Create}};
+    await service.putMediaOutbox(entry, edition);
+    expect(await service.searchMediaCache(edition.title, owner)).toEqual([jasmine.objectContaining({id})]);
+    expect(await service.searchMediaCache(edition.title, other)).toEqual([]);
+    await service.applyMediaCache({items: [edition], removed: [], cursor: '0000000000000001', hasMore: false}, null, owner);
+    expect(await service.searchMediaCache(edition.title, other)).toEqual([]);
+    expect(await service.getMediaState('media-standard-cache-cursor:' + other)).toBeNull();
+    await service.acknowledgeMedia(entry, null);
+    await service.applyMediaCache({items: [], removed: [id], cursor: '0000000000000002', hasMore: false}, '0000000000000001', owner);
   });
 
   it('round-trips session and catalog synchronization state', async () => {

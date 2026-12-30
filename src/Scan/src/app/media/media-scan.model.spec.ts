@@ -1,6 +1,12 @@
-import {mediaCode, orderMediaOutbox, MediaOutboxEntry} from './media-scan.model';
+import {mediaCode, mediaFairIsOpen, orderMediaOutbox, MediaOutboxEntry} from './media-scan.model';
 
 describe('media scan', () => {
+  it('rechecks cached fair opening hours at the time of sale', () => {
+    const fair = {id: 'fair', name: 'Bourse', dateStart: '', isOpen: true,
+      opensAt: '2026-12-30T09:00:00Z', closesAt: '2026-12-30T17:00:00Z'};
+    expect(mediaFairIsOpen(fair, Date.parse('2026-12-30T10:00:00Z'))).toBeTrue();
+    expect(mediaFairIsOpen(fair, Date.parse('2026-12-30T17:00:00Z'))).toBeFalse();
+  });
   it('normalizes UPC and preserves references while leaving ISBN and member cards to their routes', () => {
     expect(mediaCode('012345678905')).toBe('0012345678905');
     expect(mediaCode('0012345678905')).toBe('0012345678905');

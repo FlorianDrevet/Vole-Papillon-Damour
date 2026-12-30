@@ -3,16 +3,13 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Vole_Papillon_Damour.Application.Common.Interfaces.Persistence;
 using Vole_Papillon_Damour.Domain.MediaCatalogAggregate;
-using Vole_Papillon_Damour.Domain.ScanSessionAggregate.ValueObjects;
 
 namespace Vole_Papillon_Damour.Application.MediaCatalog.Queries;
 
 internal static class PublicMediaQueries
 {
     internal static IQueryable<MediaEditionSummary> Visible(IProjectDbContext db) =>
-        MediaQueries.Summaries(db).Where(e => e.Publication == MediaPublication.Published &&
-            !db.MediaMovements.Any(m => m.EditionId == e.Id && m.ScanSessionId != null &&
-                db.ScanSessions.Any(s => s.Id == m.ScanSessionId && s.Status == ScanSessionStatus.InProgress)));
+        MediaQueries.Summaries(db).Where(e => e.Publication == MediaPublication.Published);
 
     internal static PublicMediaItem Item(MediaEditionSummary e) => new(e.Id, e.Reference, e.Kind, e.Title,
         e.ReleaseYear, e.Artist, e.Label, e.CatalogueNumber, e.Speed, e.Diameter, e.Material, e.DiscCount, e.Quantity > 0);
@@ -28,16 +25,18 @@ public sealed class SearchPublicMediaQueryHandler(IProjectDbContext db)
             (query.Kind.HasValue && !Enum.IsDefined(query.Kind.Value)) ||
             (query.Speed.HasValue && !Enum.IsDefined(query.Speed.Value))) return MediaQueries.Invalid();
         var size = Math.Min(query.PageSize, 60);
-        if (!await db.MediaPilots.AnyAsync(p => p.PublicEnabled, cancellationToken))
-            return new MediaPage<PublicMediaItem>([], query.Page, size, false);
-
         var items = PublicMediaQueries.Visible(db);
         if (query.Kind is { } kind) items = items.Where(e => e.Kind == kind);
         if (query.Speed is { } speed) items = items.Where(e => e.Kind == MediaKind.Disc && e.Speed == speed);
         if (!query.IncludeExhausted) items = items.Where(e => e.Quantity > 0);
         if (!string.IsNullOrEmpty(search))
-            items = items.Where(e => e.Title.Contains(search) || (e.Artist != null && e.Artist.Contains(search)) ||
-                (e.CatalogueNumber != null && e.CatalogueNumber.Contains(search)));
+        {
+            if (MediaReference.TryParse(search, out var id)) items = items.Where(e => e.Id == id);
+            else if (MediaGtin.TryCreate(search, out var gtin))
+                items = items.Where(e => db.MediaIdentifiers.Any(i => i.EditionId == e.Id && i.Gtin == gtin.Value));
+            else items = items.Where(e => e.Title.Contains(search) || (e.Artist != null && e.Artist.Contains(search)) ||
+                (e.Label != null && e.Label.Contains(search)) || (e.CatalogueNumber != null && e.CatalogueNumber.Contains(search)));
+        }
         var page = await items.OrderBy(e => e.Title).ThenBy(e => e.Kind).ThenBy(e => e.Id)
             .Skip((query.Page - 1) * size).Take(size + 1).ToListAsync(cancellationToken);
         return new MediaPage<PublicMediaItem>(page.Take(size).Select(PublicMediaQueries.Item).ToArray(),
@@ -50,7 +49,7 @@ public sealed class GetPublicMediaQueryHandler(IProjectDbContext db)
 {
     public async Task<ErrorOr<PublicMediaDetails>> Handle(GetPublicMediaQuery query, CancellationToken cancellationToken)
     {
-        if (query.Id == Guid.Empty || !await db.MediaPilots.AnyAsync(p => p.PublicEnabled, cancellationToken))
+        if (query.Id == Guid.Empty)
             return Error.NotFound("Media.NotFound", "La fiche est introuvable.");
         var summary = await PublicMediaQueries.Visible(db).SingleOrDefaultAsync(e => e.Id == query.Id, cancellationToken);
         if (summary is null) return Error.NotFound("Media.NotFound", "La fiche est introuvable.");

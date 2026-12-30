@@ -13,6 +13,18 @@
 
 ---
 
+### DVD et vinyles en fonctionnement courant — 2026-12-30
+
+Le [plan définitif](docs/bourse-aux-livres/plan/10-dvd-vinyles-version-definitive.md) est implémenté
+dans une PR dédiée. La recherche propose **Livres · DVD · Vinyles**, avec Livres par défaut.
+Les préparations sont mises en rayon depuis l’administration et les anciens gestes restent rejouables.
+Le Worker ne reçoit aucune nouvelle tâche d’enrichissement des médias.
+
+La recette locale Aspire et Keycloak couvre les droits, le tri, le report, la mise en rayon, la vente,
+la publication et la reprise historique avec `tools/Test-LocalMediaStandard.ps1`. Les vérifications
+sur caméra, imprimante, deux appareils et dons réels restent à effectuer avant la mise en service.
+Voir la [procédure](docs/bourse-aux-livres/technique/13-medias-version-definitive.md).
+
 ### Pilote DVD et disques — 2026-12-29
 
 Les cinq lots du [plan](docs/bourse-aux-livres/plan/09-dvd-vinyles.md) sont regroupés dans la [PR #460](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/460). Les fiches, le stock, la Scanette hors ligne, l’administration, les notices à la demande et le catalogue public sont raccordés. Aucun enrichissement Worker n’est planifié. Les activations du pilote sont fermées par défaut.
