@@ -15,15 +15,24 @@
 
 ### DVD et vinyles en fonctionnement courant — 2026-12-30
 
-Le [plan définitif](docs/bourse-aux-livres/plan/10-dvd-vinyles-version-definitive.md) est implémenté
-dans une PR dédiée. La recherche propose **Livres · DVD · Vinyles**, avec Livres par défaut.
+Le [plan définitif](docs/bourse-aux-livres/plan/10-dvd-vinyles-version-definitive.md) a été fusionné
+dans la [PR #463](https://github.com/FlorianDrevet/Vole-Papillon-Damour/pull/463). La recherche propose
+**Livres · DVD · Vinyles**, avec Livres par défaut.
 Les préparations sont mises en rayon depuis l’administration et les anciens gestes restent rejouables.
 Le Worker ne reçoit aucune nouvelle tâche d’enrichissement des médias.
 
 La recette locale Aspire et Keycloak couvre les droits, le tri, le report, la mise en rayon, la vente,
 la publication et la reprise historique avec `tools/Test-LocalMediaStandard.ps1`. Les vérifications
-sur caméra, imprimante, deux appareils et dons réels restent à effectuer avant la mise en service.
+sur caméra, imprimante, deux appareils et dons réels restent à effectuer sur le terrain.
 Voir la [procédure](docs/bourse-aux-livres/technique/13-medias-version-definitive.md).
+
+Le commit `bb78917` est déployé sur Azure dans `rg-vpd-dev`. Les workflows
+[API et Worker](https://github.com/FlorianDrevet/Vole-Papillon-Damour/actions/runs/52781701710),
+[Catalog](https://github.com/FlorianDrevet/Vole-Papillon-Damour/actions/runs/52782896744) et
+[Scan](https://github.com/FlorianDrevet/Vole-Papillon-Damour/actions/runs/52782904894) ont réussi.
+La migration SQL a été appliquée. Les quatre révisions sont prêtes et en cours d’exécution.
+L’API, la recherche publique et Scan répondent en HTTP 200. La récupération des recommandations
+du Worker reste activée. Aucun enrichissement média en arrière-plan n’a été ajouté.
 
 ### Pilote DVD et disques — 2026-12-29
 
