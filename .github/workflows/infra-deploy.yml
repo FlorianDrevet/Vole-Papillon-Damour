@@ -125,13 +125,19 @@ jobs:
           worker_id=$(az containerapp show --name "$WORKER_CONTAINER_APP" --resource-group "$RESOURCE_GROUP" --query id --output tsv)
           memory_limit=$(az containerapp show --name "$WORKER_CONTAINER_APP" --resource-group "$RESOURCE_GROUP" \
             --query 'properties.template.containers[0].resources.memory' --output tsv)
-          peak=$(az monitor metrics list --resource "$worker_id" --metric WorkingSetBytes --interval PT1H --offset 24h \
-            --aggregation Maximum --query 'max(value[0].timeseries[].data[?maximum != null].maximum[])' --output tsv)
-          if [ -z "$peak" ] || [ "$peak" = "None" ]; then
+          peaks=$(az monitor metrics list --resource "$worker_id" --metric WorkingSetBytes --interval PT1H --offset 24h \
+            --aggregation Maximum --filter "revisionName eq '*' and podName eq '*'" \
+            --query 'value[0].timeseries[].{dimensions:metadatavalues, peak:max(data[?maximum != null].maximum[])}' --output json)
+          if ! jq -e 'any(.[]; .peak != null)' <<< "$peaks" > /dev/null; then
             echo "No Worker memory measurement available for the last 24 hours." >&2
             exit 1
           fi
-          echo "Worker memory peak over 24h: $peak bytes (replica limit: $memory_limit)" | tee -a "$GITHUB_STEP_SUMMARY"
+          {
+            echo "Worker memory peaks over 24h in bytes (replica limit: $memory_limit)"
+            echo '```json'
+            echo "$peaks"
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Preview the changes
         if: inputs.mode == 'what-if'
