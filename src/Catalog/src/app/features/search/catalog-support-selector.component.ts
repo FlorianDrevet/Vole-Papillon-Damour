@@ -13,6 +13,8 @@ import {ActivatedRoute, Router} from '@angular/router';
     </div>
   `,
   styles: [`
+    /* Masqué pendant la refonte du sélecteur de supports. */
+    :host { display: none; }
     .support-selector { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .75rem; }
     button { border: 1px solid currentColor; border-radius: 2rem; background: transparent; color: inherit;
       padding: .45rem .9rem; cursor: pointer; font: inherit; }
