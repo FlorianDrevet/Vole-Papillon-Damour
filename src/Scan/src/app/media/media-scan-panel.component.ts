@@ -132,20 +132,26 @@ export class MediaScanPanelComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   async lookup(): Promise<void> {
-    if (!this.selectedFairId || !this.search.trim()) return;
+    if (this.busy || !this.selectedFairId || !this.search.trim()) return;
     this.busy = true;
     this.error = '';
     this.message = '';
     this.creating = this.unknownSale = false;
     this.selectedEdition = null;
     this.code = mediaCode(this.search) ?? '';
+    this.results = [];
     try {
       this.results = await this.media.searchLocal(this.search);
-      if (this.results.length) this.message = 'Résultats du cache local. Vérifiez la disponibilité à la caisse.';
-      else if (navigator.onLine) {
+      if (this.results.length) {
+        if (!navigator.onLine) this.message = 'Stock de la dernière synchronisation.';
+      } else if (navigator.onLine) {
         this.results = (await this.media.search(this.search)).items;
       }
-      if (!this.results.length) this.message = 'Aucune fiche correspondante dans le stock.';
+      if (this.code && this.results.length === 1) this.select(this.results[0]);
+      if (!this.results.length) {
+        this.message = 'Aucune fiche correspondante dans le stock.';
+        if (this.destination === 'tri' && this.code && !this.code.startsWith('VPD-M-')) this.startCreate();
+      }
     } catch {
       this.message = 'Recherche en ligne indisponible. Vous pouvez saisir une fiche.';
     } finally { this.busy = false; this.cdr.markForCheck(); }
@@ -155,6 +161,8 @@ export class MediaScanPanelComponent implements OnInit, AfterViewInit, OnDestroy
     this.selectedEdition = item;
     this.creating = this.unknownSale = false;
     this.error = '';
+    this.condition = MediaPhysicalCondition.Good;
+    this.completeness = MediaCompleteness.Complete;
     this.rejecting = false; this.rejectionNote = '';
   }
 
@@ -163,6 +171,7 @@ export class MediaScanPanelComponent implements OnInit, AfterViewInit, OnDestroy
     this.unknownSale = false;
     this.selectedEdition = null;
     this.kind = null;
+    if (this.code.startsWith('VPD-M-')) this.code = '';
     this.title = this.code ? '' : this.search.trim();
     this.artist = this.label = this.catalogueNumber = this.distributor = this.otherMaterial = '';
     this.languages = this.subtitles = this.region = this.country = this.editionType = this.colour = this.otherTitle = '';
@@ -171,8 +180,25 @@ export class MediaScanPanelComponent implements OnInit, AfterViewInit, OnDestroy
     this.error = ''; this.notices = []; this.noticeMessage = ''; this.noticeCandidate = null;
   }
 
+  chooseKind(kind: MediaKind): void {
+    if (this.busy || this.kind === kind) return;
+    this.kind = kind;
+    this.notices = [];
+    this.noticeMessage = '';
+    this.noticeCandidate = null;
+    if (this.code && navigator.onLine) void this.findNotices();
+  }
+
+  editionLine(item: MediaEdition): string {
+    const format = item.kind === MediaKind.Dvd ? 'DVD' : 'Disque';
+    return [format, item.artist, item.label, item.catalogueNumber, item.releaseYear,
+      item.speed ? this.speeds[item.speed]?.label : null,
+      item.diameter ? this.diameters[item.diameter]?.label : null,
+      item.discCount && item.discCount > 1 ? `${item.discCount} disques` : null].filter(Boolean).join(' · ');
+  }
+
   async findNotices(): Promise<void> {
-    if (!this.selectedFairId || !this.kind) return;
+    if (this.busy || !this.selectedFairId || !this.kind) return;
     this.busy = true; this.notices = []; this.noticeMessage = '';
     try {
       const result = await this.media.notices(this.kind, this.code, this.catalogueNumber, this.title, this.artist);
@@ -215,6 +241,7 @@ export class MediaScanPanelComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   async create(): Promise<void> {
+    if (this.busy) return;
     if (!this.selectedFairId || !this.kind || !this.title.trim()) { this.error = 'Choisissez un support et saisissez un titre.'; return; }
     const gtin = this.code ? mediaCode(this.code) : null;
     if (this.code && (!gtin || gtin.startsWith('VPD-M-'))) { this.error = 'Le code commercial est invalide.'; return; }
@@ -241,6 +268,7 @@ export class MediaScanPanelComponent implements OnInit, AfterViewInit, OnDestroy
     const fields = this.snapshot();
     const matchingNotice = this.kind === MediaKind.Dvd ? this.noticeCandidate?.dvd : this.noticeCandidate?.disc;
     const provenance = matchingNotice ? this.noticeCandidate!.provenance.filter(p => this.noticeSnapshot[p.field] === fields[p.field]) : [];
+    this.busy = true;
     try {
       await this.media.queue({fairId: this.selectedFairId, action: MediaScanAction.Create, title: item.title,
         ...(this.kind === MediaKind.Dvd ? {dvd} : {disc}), gtins: [...item.gtins!],
@@ -248,19 +276,22 @@ export class MediaScanPanelComponent implements OnInit, AfterViewInit, OnDestroy
       this.select(item);
       this.message = 'Fiche interne enregistrée sur cet appareil.';
     } catch { this.error = 'La fiche n’a pas pu être conservée sur cet appareil.'; }
-    this.cdr.markForCheck();
+    finally { this.busy = false; this.cdr.markForCheck(); }
   }
 
   async sort(kept: boolean): Promise<void> {
+    if (this.busy) return;
     if (!this.selectedFairId || !this.selectedEdition || !this.session) { this.error = 'Ouvrez une session de tri.'; return; }
     if (kept && this.completeness !== MediaCompleteness.Complete) { this.error = 'Un exemplaire incomplet doit être écarté.'; return; }
     if (!kept && !this.rejectionNote.trim()) { this.error = 'Indiquez le motif du retrait.'; return; }
+    this.busy = true;
     try {
       await this.media.queue({fairId: this.selectedFairId, action: kept ? MediaScanAction.Keep : MediaScanAction.Reject,
         editionId: this.selectedEdition.id, kind: this.selectedEdition.kind,
         ...(kept ? {condition: this.condition, completeness: this.completeness} : {note: this.rejectionNote.trim()})}, this.session.clientSessionId);
       this.closed.emit();
-    } catch { this.error = 'Le geste n’a pas pu être conservé. Réessayez.'; this.cdr.markForCheck(); }
+    } catch { this.error = 'Le geste n’a pas pu être conservé. Réessayez.'; }
+    finally { this.busy = false; this.cdr.markForCheck(); }
   }
 
   addToCash(): void {

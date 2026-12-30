@@ -5,6 +5,17 @@ import {MediaNoticeCandidate, MediaKind} from './media-scan.model';
 import {MediaScanService} from './media-scan.service';
 
 describe('MediaScanPanelComponent', () => {
+  it('uses the scanned code to open its single matching edition', async () => {
+    const media = jasmine.createSpyObj<MediaScanService>('MediaScanService', ['searchLocal']);
+    const edition = {id: 'edition', title: 'Une traversée', kind: MediaKind.Dvd} as NonNullable<MediaScanPanelComponent['selectedEdition']>;
+    media.searchLocal.and.resolveTo([edition]);
+    const panel = new MediaScanPanelComponent(media, {markForCheck() {}} as ChangeDetectorRef, {} as LabelPrinter);
+    panel.fairs = [{id: 'fair', name: 'Bourse', dateStart: '', isOpen: true}];
+    panel.fairId = 'fair';
+    panel.search = '4006381333931';
+    await panel.lookup();
+    expect(panel.selectedEdition).toBe(edition);
+  });
   it('keeps provenance only for fields left unchanged when saving a notice', async () => {
     const media = jasmine.createSpyObj<MediaScanService>('MediaScanService', ['queue']);
     media.queue.and.resolveTo('operation');

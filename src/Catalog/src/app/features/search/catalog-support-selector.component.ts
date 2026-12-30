@@ -13,10 +13,9 @@ import {ActivatedRoute, Router} from '@angular/router';
     </div>
   `,
   styles: [`
-    /* Masqué pendant la refonte du sélecteur de supports. */
-    :host { display: none; }
+    :host { display: block; }
     .support-selector { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .75rem; }
-    button { border: 1px solid currentColor; border-radius: 2rem; background: transparent; color: inherit;
+    button { border: 1px solid #695988; border-radius: 2rem; background: transparent; color: #43366b;
       padding: .45rem .9rem; cursor: pointer; font: inherit; }
     button[aria-pressed="true"] { background: #43366b; color: white; border-color: #43366b; }
     button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

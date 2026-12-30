@@ -24,6 +24,7 @@ import {
 } from '../../core/catalog.models';
 import {CatalogSearchPageComponent} from './catalog-search-page.component';
 import {CatalogSupportSelectorComponent} from './catalog-support-selector.component';
+import {UnifiedCatalogComponent} from '../unified-catalog/unified-catalog.component';
 import {BookCardComponent} from '../../shared/book-card/book-card.component';
 import {CatalogRareBookCardComponent} from '../../shared/rare-book-card/rare-book-card.component';
 import {CatalogAuthPromptComponent} from '../../shared/components/auth-prompt/catalog-auth-prompt.component';
@@ -161,6 +162,7 @@ describe('CatalogSearchPageComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [
         CatalogSearchPageComponent,
+        UnifiedCatalogComponent,
         CatalogCoverDirective,
         BookCardComponent,
         CatalogRareBookCardComponent,
@@ -182,6 +184,24 @@ describe('CatalogSearchPageComponent', () => {
   });
 
   afterEach(() => TestBed.inject(HttpTestingController).verify({ignoreCancelled: true}));
+
+  it('uses the normal desktop and mobile search forms for vinyl results', async () => {
+    fixture.componentRef.setInput('mediaSearch', true);
+    routeParams.next(convertToParamMap({q: 'jazz', support: '2', vitesse: '3'}));
+    fixture.detectChanges();
+    const request = TestBed.inject(HttpTestingController).expectOne(req =>
+      req.url.endsWith('/catalog/media') && req.params.get('kind') === '2' && req.params.get('speed') === '3');
+    request.flush({items: [], page: 1, hasMore: false});
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector<HTMLInputElement>('#catalog-search-desktop')?.value).toBe('jazz');
+    expect(page.querySelector<HTMLInputElement>('#catalog-search-mobile')?.value).toBe('jazz');
+    expect(page.querySelector('#media-results-title')?.textContent?.trim()).toBe('Vinyles');
+    expect(page.querySelector('.filters-panel')).toBeNull();
+    expect(api.search).not.toHaveBeenCalled();
+  });
 
   it('offers list and grid controls and makes the grid view the default', async () => {
     api.search.and.returnValue(of(response));

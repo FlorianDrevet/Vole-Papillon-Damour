@@ -1,43 +1,35 @@
-<section class="search-toolbar search-toolbar--desktop" aria-label="Recherche dans le catalogue">
-  <div class="page-width">
-    <form class="search-form" (ngSubmit)="submit()">
-      <label class="visually-hidden" for="media-search">Votre recherche</label>
-      <input id="media-search" name="search" [(ngModel)]="search" maxlength="100"
-        [placeholder]="support === '1' ? 'Titre, code ou référence' : 'Titre, artiste ou référence'">
-      <button class="search-submit" type="submit">Rechercher</button>
-    </form>
-    <app-catalog-support-selector [query]="search" [support]="support"></app-catalog-support-selector>
+<section class="media-results" aria-labelledby="media-results-title" [attr.aria-busy]="loading">
+  <h1 id="media-results-title">{{ support === '1' ? 'DVD' : 'Vinyles' }}</h1>
+  <div class="media-filters" aria-label="Filtres du catalogue" role="group">
+    <label *ngIf="support === '2'">Vitesse
+      <select [ngModel]="speed" (ngModelChange)="speed = $event; submit()">
+        <option value="">Toutes</option>
+        <option *ngFor="let label of speeds; index as i" [value]="i">{{ label }}</option>
+      </select>
+    </label>
+    <label>
+      <input type="checkbox" [ngModel]="exhausted" (ngModelChange)="exhausted = $event; submit()">
+      Inclure les épuisés
+    </label>
   </div>
-</section>
-<section class="unified-catalog page-width">
-  <h1>{{ support === '1' ? 'DVD' : 'Vinyles' }}</h1>
-  <form class="filters" (ngSubmit)="submit()">
-    <label *ngIf="support === '2'">Vitesse <select name="speed" [(ngModel)]="speed">
-      <option value="">Toutes</option>
-      <option *ngFor="let label of speeds; index as i" [value]="i">{{ label }}</option>
-    </select></label>
-    <label class="check"><input type="checkbox" name="exhausted" [(ngModel)]="exhausted"> Inclure les épuisés</label>
-    <button type="submit">Appliquer les filtres</button>
-  </form>
   <p *ngIf="loading" role="status">Recherche en cours…</p>
-  <p *ngIf="failed" role="alert">La recherche est momentanément indisponible.
-    <button type="button" (click)="retry()">Réessayer</button></p>
-  <p *ngIf="!loading && !failed && page?.items?.length === 0" role="status">Aucun résultat pour ce support.</p>
-  <div class="cards" *ngIf="!loading">
-    <a *ngFor="let item of page?.items" class="card" [id]="'media-' + item.id"
+  <div *ngIf="failed" class="media-error" role="alert">
+    <p>La recherche est momentanément indisponible.</p>
+    <button type="button" (click)="retry()">Réessayer</button>
+  </div>
+  <div class="media-cards" *ngIf="!loading && !failed">
+    <p *ngIf="page?.items?.length === 0" role="status">Aucun résultat pour ce support.</p>
+    <a *ngFor="let item of page?.items" class="media-card" [id]="'media-' + item.id"
       [routerLink]="['/medias', item.id]" [queryParams]="{returnTo: returnTo(item.id)}">
-      <div class="cover" [class.disc]="item.kind === 2" aria-hidden="true">{{ item.kind === 1 ? 'DVD' : 'Vinyles' }}</div>
-      <div>
-        <small>{{ item.kind === 1 ? 'DVD' : 'Vinyles' }}<ng-container *ngIf="item.speed !== null"> · {{ speeds[item.speed] }}</ng-container></small>
-        <h2>{{ item.title }}</h2>
-        <p *ngIf="item.artist || item.label">{{ item.artist || item.label }}</p>
-        <p *ngIf="item.catalogueNumber">{{ item.catalogueNumber }}</p>
-        <p class="availability">{{ item.available ? 'Disponible maintenant' : 'Épuisé' }}</p>
-      </div>
+      <span class="media-cover" aria-hidden="true">{{ item.kind === 1 ? 'DVD' : 'Vinyles' }}</span>
+      <h2>{{ item.title }}</h2>
+      <p>{{ editionLine(item) }}</p>
+      <p>{{ item.available ? 'Disponible' : 'Épuisé' }}</p>
     </a>
   </div>
-  <nav aria-label="Pagination">
+  <nav *ngIf="currentPage > 1 || page?.hasMore" aria-label="Pagination" class="media-pagination">
     <button type="button" [disabled]="currentPage <= 1 || loading" (click)="submit(currentPage - 1)">Précédent</button>
+    <span>Page {{ currentPage }}</span>
     <button type="button" [disabled]="!page?.hasMore || loading" (click)="submit(currentPage + 1)">Suivant</button>
   </nav>
 </section>

@@ -1,11 +1,11 @@
-<section class="media-admin">
+<section class="page-width media-admin">
   <a routerLink="/administration/overview">← Administration</a>
   <h1>DVD et disques</h1>
   <p>Fiches, stock, préparations et mouvements.</p>
   <ng-container *ngIf="ready; else loginView">
-    <nav aria-label="Gestion des supports">
-      <button *ngFor="let t of tabs" type="button" [class.active]="tab === t.id" (click)="changeTab(t.id)">{{ t.label }}</button>
-    </nav>
+    <div class="media-admin-tabs" role="group" aria-label="Gestion des supports">
+      <button *ngFor="let t of tabs" type="button" [attr.aria-pressed]="tab === t.id" (click)="changeTab(t.id)">{{ t.label }}</button>
+    </div>
     <p *ngIf="error" role="alert">{{ error }}</p><p *ngIf="message" role="status">{{ message }}</p>
     <fieldset [disabled]="busy">
       <ng-container *ngIf="tab === 'stock'">
@@ -15,7 +15,15 @@
             <label>Support <select name="kind" [(ngModel)]="kind"><option [ngValue]="null">Tous</option><option [ngValue]="1">DVD</option><option [ngValue]="2">Disque</option></select></label>
             <button>Rechercher</button><button type="button" (click)="newEdition()">Créer une fiche</button>
           </form>
-          <ul><li *ngFor="let e of editions"><button type="button" (click)="editEdition(e.id)">{{ e.title }} · {{ e.kind === 1 ? 'DVD' : 'Disque' }} · {{ e.quantity }} en stock</button></li></ul>
+          <ul class="media-editions">
+            <li *ngFor="let e of editions">
+              <button type="button" (click)="editEdition(e.id)">
+                <strong>{{ e.title }}</strong>
+                <span>{{ e.kind === 1 ? 'DVD' : 'Disque' }} · {{ e.quantity }} en stock</span>
+              </button>
+            </li>
+          </ul>
+          <p *ngIf="!busy && !editions.length && !error" role="status">Aucune fiche correspondante.</p>
         </ng-container>
         <ng-template #form>
           <form class="edition-form" (ngSubmit)="saveEdition()">
