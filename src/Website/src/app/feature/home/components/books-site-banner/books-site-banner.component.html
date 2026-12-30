@@ -1,0 +1,29 @@
+@if (active()) {
+  <section class="grid grid-cols-1 items-center gap-10 bg-paper-2 px-shell py-[76px] min-[1200px]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] min-[1200px]:gap-[72px] max-[767px]:gap-9 max-[767px]:pb-16 max-[767px]:pt-14" data-zone="E3-encart">
+    <div class="flex flex-col items-start gap-5">
+      <span class="h-[3px] w-16 rounded-full bg-vpd-brand" aria-hidden="true"></span>
+      <h2 class="font-serif text-[34px] font-medium leading-[1.05] tracking-[-.01em] text-ink-2 min-[768px]:text-[46px]">Le catalogue de la bourse aux livres est en ligne.</h2>
+      <p class="max-w-[44ch] text-base leading-[1.625] text-slate-2 min-[768px]:text-[17px]">{{ text() }}</p>
+      <div class="mt-1 flex flex-wrap gap-3 max-[767px]:w-full max-[767px]:flex-col">
+        <app-pill-button class="max-[767px]:flex max-[767px]:w-full max-[767px]:flex-col" data-zone="E3-cta" [href]="booksSiteUrl" target="_blank" variant="blue">
+          Ouvrir le site des livres
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17 17 7M9 7h8v8"/>
+          </svg>
+          <span class="sr-only">(nouvel onglet)</span>
+        </app-pill-button>
+        <button type="button" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-mist px-7 py-[15px] text-[15px] font-semibold text-blue transition hover:bg-blue/5 max-[767px]:w-full" data-zone="E3-revoir-visite" (click)="openTour()">Faire la visite guidée</button>
+      </div>
+    </div>
+
+    <div class="overflow-hidden rounded-[6px] bg-white shadow-[0_34px_60px_-30px_rgba(4,29,48,.6)] rotate-[1.2deg]" aria-hidden="true">
+      <div class="flex h-[34px] items-center gap-2.5 border-b border-line px-3.5 text-xs text-slate-2">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">
+          <path d="M12 6.5C10 5 7 4.5 3 4.8v13.4c4-.3 7 .2 9 1.8 2-1.6 5-2.1 9-1.8V4.8c-4-.3-7 .2-9 1.7zM12 6.5v13.7"/>
+        </svg>
+        <span>livres.volepapillondamour.fr</span>
+      </div>
+      <img src="/images/bourse-livres/visite-1-ordinateur-fixe.v1.webp" width="800" height="500" alt="" loading="lazy" class="block h-auto w-full">
+    </div>
+  </section>
+}

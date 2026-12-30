@@ -7,6 +7,7 @@ import {RouterLink} from "@angular/router";
 import {MaxenceIntroComponent} from "./home/components/maxence-intro/maxence-intro.component";
 import {ActualityComponent} from './home/components/actuality/actuality.component';
 import {VpdEventSections} from './home/components/vpd-events/vpd-event-sections';
+import {BooksSiteBannerComponent} from './home/components/books-site-banner/books-site-banner.component';
 import {EventCardComponent} from "../shared/components/event-card/event-card.component";
 import {TimeLineComponent} from './maxence/history/components/time-line/time-line.component';
 import {HistoryContainerComponent} from './maxence/history/components/history-container/history-container.component';
@@ -84,6 +85,7 @@ import {TableauHalloweenComponent} from './tableau/halloween/tableau-halloween.c
     MaxenceIntroComponent,
     ActualityComponent,
     VpdEventSections,
+    BooksSiteBannerComponent,
     EventCardComponent,
     TimeLineComponent,
     HistoryContainerComponent,

@@ -1,6 +1,6 @@
 import { Component, computed, input, ChangeDetectionStrategy } from '@angular/core';
 
-export type PillButtonVariant = 'primary' | 'secondary' | 'secondary-dark' | 'ghost-dark';
+export type PillButtonVariant = 'primary' | 'secondary' | 'secondary-dark' | 'ghost-dark' | 'blue';
 
 /**
  * Bouton "pilule" du design system. Rendu en lien (routerLink ou href) si une
@@ -24,6 +24,7 @@ export class PillButtonComponent {
     secondary: 'border border-mist text-blue hover:bg-blue/5',
     'secondary-dark': 'border border-cyan/40 text-mist-2 hover:bg-cyan/10',
     'ghost-dark': 'bg-cyan/10 border border-cyan/25 text-mist-2 hover:bg-cyan/[.16]',
+    blue: 'bg-blue text-white hover:bg-blue-2',
   };
 
   readonly classes = computed(() => [

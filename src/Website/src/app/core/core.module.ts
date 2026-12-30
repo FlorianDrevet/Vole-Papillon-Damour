@@ -8,6 +8,7 @@ import { CarouselComponent } from './layouts/footer/components/carousel/carousel
 import {SharedModule} from "../shared/shared.module";
 import { TodayBannerComponent } from './layouts/today-banner/today-banner.component';
 import { TodayBannerHalloweenComponent } from './layouts/today-banner/today-banner-halloween.component';
+import {BooksSiteTourComponent} from './layouts/books-site-tour/books-site-tour.component';
 
 
 
@@ -18,11 +19,13 @@ import { TodayBannerHalloweenComponent } from './layouts/today-banner/today-bann
     NavigationMobileComponent,
     CarouselComponent,
     TodayBannerComponent,
+    BooksSiteTourComponent,
   ],
   exports: [
     FooterComponent,
     NavigationComponent,
     CarouselComponent,
+    BooksSiteTourComponent,
   ],
   imports: [
     CommonModule,

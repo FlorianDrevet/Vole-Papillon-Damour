@@ -4,6 +4,7 @@ const KNOWN_STATIC_ROUTE_PATHS = new Set([
   '/',
   '/prochaines-dates',
   '/recherche',
+  '/trouver-mon-prochain-livre',
   '/catalogue',
   '/livres-rares',
   '/administration',
