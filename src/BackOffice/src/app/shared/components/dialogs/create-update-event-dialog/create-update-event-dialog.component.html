@@ -32,8 +32,15 @@
           <mat-select formControlName="liveTheme">
             <mat-option value="Classic">Classique</mat-option>
             <mat-option value="Halloween">Halloween</mat-option>
+            <mat-option value="NewYear">Nouvel An</mat-option>
           </mat-select>
-          <mat-hint>Habille la page Événements, la fiche, le bandeau du site et le tableau sur téléphone. La projection ne change pas.</mat-hint>
+          <mat-hint>
+            @if (newEventForm.get('liveTheme')?.value === 'NewYear') {
+              Habille le bandeau du site et le tableau sur téléphone. La projection ne change pas.
+            } @else {
+              Habille la page Événements, la fiche, le bandeau du site et le tableau sur téléphone. La projection ne change pas.
+            }
+          </mat-hint>
         </mat-form-field>
       </div>
     }

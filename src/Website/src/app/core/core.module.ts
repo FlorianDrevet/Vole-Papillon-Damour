@@ -8,6 +8,7 @@ import { CarouselComponent } from './layouts/footer/components/carousel/carousel
 import {SharedModule} from "../shared/shared.module";
 import { TodayBannerComponent } from './layouts/today-banner/today-banner.component';
 import { TodayBannerHalloweenComponent } from './layouts/today-banner/today-banner-halloween.component';
+import { TodayBannerNewYearComponent } from './layouts/today-banner/today-banner-new-year.component';
 import {BooksSiteTourComponent} from './layouts/books-site-tour/books-site-tour.component';
 
 
@@ -33,6 +34,7 @@ import {BooksSiteTourComponent} from './layouts/books-site-tour/books-site-tour.
     RouterLinkActive,
     NgOptimizedImage,
     TodayBannerHalloweenComponent,
+    TodayBannerNewYearComponent,
     SharedModule
   ]
 })

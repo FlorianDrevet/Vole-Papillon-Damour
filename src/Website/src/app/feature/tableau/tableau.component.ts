@@ -24,6 +24,8 @@ export class TableauComponent implements OnInit {
   protected readonly connection = this.live.connection;
   protected readonly halloween = computed(() =>
     this.live.eventAsso()?.liveTheme === 'Halloween' && this.preferences.phone());
+  protected readonly newYear = computed(() =>
+    this.live.eventAsso()?.liveTheme === 'NewYear' && this.preferences.phone());
 
   ngOnInit(): void {
     this.route.paramMap

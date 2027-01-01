@@ -1,0 +1,71 @@
+// Bandeau du jour « Nouvel An », posé par-dessus today-banner-halloween (même structure).
+// Source visuelle : maquettes/sources/Bandeau.dc.html.
+app-today-banner-new-year { display: block; }
+
+.hb.hb-ny {
+  --night: #0a1030;
+  --slate: #212c63;
+  --pumpkin: #ffc94a;
+  --ember: #ffe08a;
+  --wax: #fbf3dc;
+  --lilac: #b7c0ea;
+}
+
+.hb.hb-ny .hb-ball { z-index: 1; flex: 0 0 34px; width: 34px; height: 31px; margin-top: 4px; }
+.hb.hb-ny .hb-k { font-weight: 500; }
+.hb.hb-ny .hb-name { flex: 0 1 auto; }
+.hb.hb-ny .last-chip { background: #ffc94a; box-shadow: 0 0 14px rgba(255,201,74,.45); color: #111538; }
+.hb.hb-ny .last-chip.chip-a, .hb.hb-ny .last-chip.chip-b { animation: ny-hb-chip .7s .15s cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes ny-hb-chip { 0% { transform: scale(.6); background: #212c63; } 40% { transform: scale(1.25); background: #fff0b8; box-shadow: 0 0 24px 6px rgba(255,220,130,.7); } 100% { transform: scale(1); } }
+.hb.hb-ny .follow { color: #111538; }
+
+// Décors
+.hb.hb-ny .hb-garland { position: absolute; top: 0; left: 0; width: 120px; height: 30px; }
+.hb.hb-ny .bulbs circle { animation: ny-hb-bulb 2.4s ease-in-out infinite; }
+.hb.hb-ny .bulbs circle:nth-child(2n) { animation-delay: -1.2s; }
+@keyframes ny-hb-bulb { 50% { opacity: .35; } }
+.hb.hb-ny .hb-year { position: absolute; top: 16px; left: 63%; color: #ffe08a; font-family: Fraunces, Georgia, serif; font-size: 24px; font-style: italic; font-weight: 900; line-height: 1; letter-spacing: -.01em; white-space: nowrap; text-shadow: 0 0 18px rgba(255,201,74,.65); animation: ny-hb-year 4.5s ease-in-out infinite; }
+@keyframes ny-hb-year { 50% { text-shadow: 0 0 30px rgba(255,201,74,.95); transform: translateY(-2px); } }
+.hb.hb-ny .hb-snow { position: absolute; bottom: -8px; left: 0; width: 200%; height: 22px; background: radial-gradient(2px 2px at 6% 40%, #fff, transparent), radial-gradient(2px 2px at 24% 20%, #dfe8ff, transparent), radial-gradient(2px 2px at 48% 45%, #fff, transparent), radial-gradient(2px 2px at 73% 25%, #dfe8ff, transparent), radial-gradient(60px 12px at 10% 60%, rgba(190,205,255,.16), transparent), radial-gradient(90px 14px at 35% 60%, rgba(190,205,255,.12), transparent), radial-gradient(70px 12px at 62% 60%, rgba(190,205,255,.15), transparent), radial-gradient(100px 14px at 85% 60%, rgba(190,205,255,.12), transparent); animation: hb-fog 30s linear infinite; }
+.hb.hb-ny .hb-disco { position: absolute; z-index: 2; top: 0; right: 62px; width: 12px; height: 24px; transform-origin: 50% 0; animation: ny-hb-swing 4s ease-in-out infinite alternate; }
+.hb.hb-ny .hb-disco i { position: absolute; top: 0; left: 5.5px; width: 1px; height: 10px; background: rgba(232,220,245,.5); }
+.hb.hb-ny .hb-disco svg { position: absolute; top: 8px; left: 0; width: 12px; }
+@keyframes ny-hb-swing { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+
+// Papillon d'arrivée et étoiles filantes : lignes droites, vitesse constante
+.hb.hb-ny .hb-runner { animation: ny-hb-run 2.8s linear both; }
+.hb.hb-ny .hb-runner vpd-papillon-fete { display: block; }
+@keyframes ny-hb-run { from { transform: translateX(-80px); } to { transform: translateX(calc(100vw + 60px)); } }
+.hb.hb-ny .hb-shooting vpd-etoile-filante { display: block; }
+.hb.hb-ny .hb-shooting-one { width: 30px; animation-duration: 1.3s; animation-timing-function: linear; animation-fill-mode: both; }
+.hb.hb-ny .hb-shooting-two { width: 22px; animation-duration: 1.5s; animation-delay: .15s; animation-timing-function: linear; animation-fill-mode: both; }
+@keyframes ny-hb-star1-a { from { transform: translate(calc(100vw + 40px), 34px) rotate(-179deg); } to { transform: translate(-60px, 8px) rotate(-179deg); } }
+@keyframes ny-hb-star1-b { from { transform: translate(calc(100vw + 40px), 34px) rotate(-179deg); } to { transform: translate(-60px, 8px) rotate(-179deg); } }
+@keyframes ny-hb-star2-a { from { transform: translate(-40px, 32px) rotate(-1deg); } to { transform: translate(calc(100vw + 40px), 6px) rotate(-1deg); } }
+@keyframes ny-hb-star2-b { from { transform: translate(-40px, 32px) rotate(-1deg); } to { transform: translate(calc(100vw + 40px), 6px) rotate(-1deg); } }
+@keyframes ny-hb-star1-mobile-a { from { transform: translate(calc(100vw + 40px), 34px) rotate(-177deg); } to { transform: translate(-60px, 8px) rotate(-177deg); } }
+@keyframes ny-hb-star1-mobile-b { from { transform: translate(calc(100vw + 40px), 34px) rotate(-177deg); } to { transform: translate(-60px, 8px) rotate(-177deg); } }
+@keyframes ny-hb-star2-mobile-a { from { transform: translate(-40px, 32px) rotate(-3deg); } to { transform: translate(calc(100vw + 40px), 6px) rotate(-3deg); } }
+@keyframes ny-hb-star2-mobile-b { from { transform: translate(-40px, 32px) rotate(-3deg); } to { transform: translate(calc(100vw + 40px), 6px) rotate(-3deg); } }
+
+// L'année est un décor : masquée avant de toucher l'horaire ou le lien
+@media (max-width: 1199.98px) {
+  .hb.hb-ny .hb-year { display: none; }
+}
+
+@media (max-width: 767.98px) {
+  .hb.hb-ny { flex-direction: column; align-items: stretch; gap: 6px; padding: 10px 8px 12px 14px; }
+  .hb.hb-ny .hb-first { flex: 0 0 auto; }
+  .hb.hb-ny .hb-second { min-height: 0; flex-wrap: nowrap; }
+  .hb.hb-ny .hb-ball { flex-basis: 30px; width: 30px; height: 27px; margin: 0; }
+  .hb.hb-ny .hb-schedule { display: inline; font-size: 13px; white-space: normal; }
+  .hb.hb-ny .hb-garland, .hb.hb-ny .hb-disco { display: none; }
+  .hb.hb-ny .hb-second { padding-right: 0; }
+  .hb.hb-ny .hb-runner { top: 20px; width: 40px; animation: ny-hb-run 2.2s linear both; }
+}
+
+@media (max-width: 359.98px) {
+  .hb.hb-ny .hb-second { gap: 6px; }
+  .hb.hb-ny .hb-last { gap: 6px; font-size: 12px; }
+  .hb.hb-ny .follow { gap: 4px; padding: 0 10px; font-size: 13px; }
+}

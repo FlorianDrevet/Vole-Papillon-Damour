@@ -1,0 +1,81 @@
+// Personnages du thème Nouvel An (maquettes Boule, Papillon, Etoile et Seau).
+vpd-boule-fete, vpd-papillon-fete, vpd-etoile-filante, vpd-seau-bulles, vpd-feu-artifice { display: block; }
+vpd-feu-artifice svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+vpd-boule-fete .bo svg{display:block;width:100%;height:100%;overflow:visible}
+vpd-boule-fete .bo .body{transform-origin:80px 140px;animation:fete-bo-breathe 4.2s ease-in-out infinite}
+@keyframes fete-bo-breathe{50%{transform:scale(1.02,.98)}}
+vpd-boule-fete .bo .eye{transform-box:fill-box;transform-origin:center;animation:fete-bo-blink 5.6s infinite}
+@keyframes fete-bo-blink{0%,91%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}
+vpd-boule-fete .bo .pupils{animation:fete-bo-glance 9s ease-in-out infinite}
+@keyframes fete-bo-glance{0%,28%,78%,100%{transform:translate(0,0)}34%,50%{transform:translate(-2.6px,0)}56%,72%{transform:translate(2.6px,0)}}
+vpd-boule-fete .bo .hat{transform-origin:96px 40px;animation:fete-bo-hat 4.2s ease-in-out infinite}
+@keyframes fete-bo-hat{50%{transform:rotate(4deg)}}
+vpd-boule-fete .bo .mouth{transform-box:fill-box;transform-origin:50% 0}
+vpd-boule-fete .bo .blower,vpd-boule-fete .bo .shut,vpd-boule-fete .bo .zz{display:none}
+vpd-boule-fete .bo-sourire .mouth{animation:fete-bo-smile 1.3s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes fete-bo-smile{30%{transform:scale(1.15,1.35)}}
+vpd-boule-fete .bo-rire .body{animation:fete-bo-shake .3s ease-in-out infinite alternate}
+@keyframes fete-bo-shake{from{transform:rotate(-3deg)}to{transform:rotate(3deg) translateY(-3px)}}
+vpd-boule-fete .bo-rire .mouth,vpd-boule-fete .bo-salut .mouth{display:none}
+vpd-boule-fete .bo-rire .blower,vpd-boule-fete .bo-salut .blower{display:inline}
+vpd-boule-fete .bo .roll{transform-origin:84px 108px;animation:fete-bo-roll .9s ease-in-out infinite alternate}
+@keyframes fete-bo-roll{from{transform:scaleX(.35)}to{transform:scaleX(1)}}
+vpd-boule-fete .bo-salut .body{animation:fete-bo-hop 1.1s infinite}
+@keyframes fete-bo-hop{0%,60%,100%{transform:translateY(0)}20%{transform:translateY(-14px) scale(.97,1.04)}40%{transform:translateY(0) scale(1.05,.95)}}
+vpd-boule-fete .bo-dort .open{display:none}
+vpd-boule-fete .bo-dort .shut,vpd-boule-fete .bo-dort .zz{display:inline}
+vpd-boule-fete .bo-dort .mouth{transform:scale(.45,.35)}
+vpd-boule-fete .bo-dort .hat{animation:none;transform:rotate(24deg)}
+vpd-boule-fete .bo .zz text{transform-box:fill-box;opacity:0;animation:fete-z-rise 4.5s ease-out infinite}
+vpd-boule-fete .bo .zz text:nth-child(2){animation-delay:1.5s}
+vpd-boule-fete .bo .zz text:nth-child(3){animation-delay:3s}
+@keyframes fete-z-rise{0%{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translate(16px,-42px) scale(1.25)}}
+
+vpd-papillon-fete .pp svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 14px rgba(255,224,138,.4))}
+vpd-papillon-fete .pp .float{animation:fete-pp-bob 2.4s ease-in-out infinite}
+@keyframes fete-pp-bob{50%{transform:translateY(-6px) rotate(3deg)}}
+vpd-papillon-fete .pp .wl{transform-origin:80px 62px;animation:fete-pp-flap .55s ease-in-out infinite alternate}
+vpd-papillon-fete .pp .wr{transform-origin:80px 62px;animation:fete-pp-flap .55s ease-in-out infinite alternate}
+@keyframes fete-pp-flap{from{transform:scaleX(1)}to{transform:scaleX(.45)}}
+vpd-papillon-fete .pp-course .wl,vpd-papillon-fete .pp-course .wr{animation-duration:.16s}
+vpd-papillon-fete .pp-course .float{animation:fete-pp-run .3s ease-in-out infinite alternate}
+@keyframes fete-pp-run{from{transform:translateY(-3px) rotate(14deg)}to{transform:translateY(3px) rotate(20deg)}}
+vpd-papillon-fete .pp .lamp{display:none}
+vpd-papillon-fete .pp-lanterne .lamp{display:inline;transform-origin:96px 78px;animation:fete-pp-swing 2.4s ease-in-out infinite}
+@keyframes fete-pp-swing{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+
+vpd-etoile-filante .et svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 8px rgba(255,224,138,.7))}
+vpd-etoile-filante .et .spin{transform-origin:76px 20px;animation:fete-et-spin 1.4s linear infinite}
+@keyframes fete-et-spin{to{transform:rotate(360deg)}}
+vpd-etoile-filante .et .trail{animation:fete-et-trail .22s ease-in-out infinite alternate}
+@keyframes fete-et-trail{to{opacity:.55}}
+vpd-etoile-filante .et-dort .spin{animation-duration:9s}
+vpd-etoile-filante .et-dort .trail{display:none}
+
+vpd-seau-bulles .se svg{display:block;width:100%;height:100%;overflow:visible}
+vpd-seau-bulles .se .bottle{transform-origin:88px 110px;animation:fete-se-sway 3.6s ease-in-out infinite}
+@keyframes fete-se-sway{50%{transform:rotate(-5deg)}}
+vpd-seau-bulles .se .cork{animation:fete-se-pop 5s cubic-bezier(.2,.8,.4,1) infinite}
+@keyframes fete-se-pop{0%,60%{transform:translate(0,0);opacity:1}66%{transform:translate(1px,-3px)}80%{transform:translate(34px,-44px) rotate(220deg);opacity:1}86%,94%{transform:translate(44px,-36px) rotate(300deg);opacity:0}100%{opacity:1}}
+vpd-seau-bulles .se .bub{opacity:0;animation:fete-se-bub 2.4s ease-out infinite}
+vpd-seau-bulles .se .bub:nth-of-type(2){animation-delay:.5s}vpd-seau-bulles .se .bub:nth-of-type(3){animation-delay:1.1s}vpd-seau-bulles .se .bub:nth-of-type(4){animation-delay:1.7s}
+@keyframes fete-se-bub{0%{opacity:0;transform:translate(0,0)}20%{opacity:1}100%{opacity:0;transform:translate(8px,-46px)}}
+
+.calm vpd-boule-fete *, .calm vpd-papillon-fete *, .calm vpd-etoile-filante *, .calm vpd-seau-bulles *,
+:root.calm vpd-boule-fete *, :root.calm vpd-papillon-fete *, :root.calm vpd-etoile-filante *, :root.calm vpd-seau-bulles * {
+  animation: none !important;
+  transition: none !important;
+}
+
+.paused vpd-boule-fete *, .paused vpd-papillon-fete *, .paused vpd-etoile-filante *, .paused vpd-seau-bulles *,
+:root.paused vpd-boule-fete *, :root.paused vpd-papillon-fete *, :root.paused vpd-etoile-filante *, :root.paused vpd-seau-bulles * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  vpd-boule-fete *, vpd-papillon-fete *, vpd-etoile-filante *, vpd-seau-bulles * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -3,6 +3,8 @@
 } @else if (visible() && today(); as today) {
   @if (halloween()) {
     <app-today-banner-halloween [today]="today" [stage]="stage() ?? 'today'" [label]="label()" [schedule]="schedule()" (close)="close()" />
+  } @else if (newYear()) {
+    <app-today-banner-new-year [today]="today" [stage]="stage() ?? 'today'" [label]="label()" [schedule]="schedule()" (close)="close()" />
   } @else {
   <!-- E5 : maquettes preview/E5-Desktop.html, preview/E5-Mobile.html, preview/E5-Etats.html -->
   <div role="region" [attr.aria-label]="stage() === 'upcoming' ? 'Prochain rendez-vous' : stage() === 'ongoing' ? 'Événement en cours' : 'Événement du jour'"

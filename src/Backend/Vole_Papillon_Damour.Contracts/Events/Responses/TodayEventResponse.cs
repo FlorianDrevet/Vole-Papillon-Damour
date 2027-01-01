@@ -17,6 +17,6 @@ public class TodayEventResponse
 
     public int? LastNumero { get; set; }
 
-    /// <summary><c>Classic</c> or <c>Halloween</c> for a loto; <c>null</c> otherwise.</summary>
+    /// <summary><c>Classic</c>, <c>Halloween</c> or <c>NewYear</c> for a loto; <c>null</c> otherwise.</summary>
     public string? LiveTheme { get; set; }
 }

@@ -1,0 +1,28 @@
+<div class="bo" [class.bo-idle]="mood === 'idle'" [class.bo-sourire]="mood === 'sourire'" [class.bo-rire]="mood === 'rire'" [class.bo-dort]="mood === 'dort'" [class.bo-salut]="mood === 'salut'" [style.width.px]="size" [style.height.px]="height" aria-hidden="true">
+  <svg viewBox="0 0 160 146" aria-hidden="true">
+    <defs><radialGradient [attr.id]="'boSkin-' + instanceId" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#fffdf4"/><stop offset=".55" stop-color="#f8e7b4"/><stop offset="1" stop-color="#d9a83c"/></radialGradient></defs>
+    <ellipse cx="80" cy="140" rx="48" ry="5" fill="#ffc94a" opacity=".2"/>
+    <g class="body">
+      <circle cx="80" cy="86" r="54" [attr.fill]="'url(#boSkin-' + instanceId + ')'"/>
+      <path d="M44 62 Q52 46 68 40" stroke="#ffffff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".7"/>
+      <g class="hat">
+        <path d="M74 38 L108 2 L118 50 Q96 50 74 38 Z" fill="#ff6f91"/>
+        <path d="M84 27 Q98 37 114 35 M95 16 Q102 21 111 20" stroke="#63e0c4" stroke-width="5" fill="none"/>
+        <circle cx="108" cy="3" r="7" fill="#ffc94a"/>
+      </g>
+      <g class="open">
+        <g class="eye"><ellipse cx="60" cy="80" rx="8" ry="11" fill="#111538"/></g>
+        <g class="eye"><ellipse cx="100" cy="80" rx="8" ry="11" fill="#111538"/></g>
+        <g class="pupils"><circle cx="63" cy="76" r="2.8" fill="#ffffff"/><circle cx="103" cy="76" r="2.8" fill="#ffffff"/></g>
+      </g>
+      <g class="shut" stroke="#111538" stroke-width="3.5" fill="none" stroke-linecap="round"><path d="M50 82 Q60 89 70 82"/><path d="M90 82 Q100 89 110 82"/></g>
+      <circle cx="46" cy="98" r="7" fill="#ff6f91" opacity=".45"/><circle cx="114" cy="98" r="7" fill="#ff6f91" opacity=".45"/>
+      <path class="mouth" d="M66 102 Q80 108 94 102 Q90 118 80 118 Q70 118 66 102 Z" fill="#111538"/>
+      <g class="blower">
+        <g class="roll"><path d="M84 108 L140 104 Q158 102 152 118 Q146 128 140 118 Q138 112 145 112" stroke="#63e0c4" stroke-width="9" fill="none" stroke-linecap="round"/></g>
+        <circle cx="80" cy="108" r="7" fill="#111538"/>
+      </g>
+    </g>
+    <g class="zz" font-family="Fraunces, Georgia, serif" font-style="italic" font-weight="700" fill="#b7c0ea"><text x="126" y="48" font-size="15">z</text><text x="126" y="48" font-size="18">z</text><text x="126" y="48" font-size="21">z</text></g>
+  </svg>
+</div>

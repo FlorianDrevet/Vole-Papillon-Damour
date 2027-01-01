@@ -10,6 +10,10 @@ describe('eventIdentity', () => {
     expect(eventIdentity({eventType: VpdEventEnum.Bingo, liveTheme: 'Classic'})).toBe('loto');
   });
 
+  it('uses the regular loto identity for a New Year loto (NA-06)', () => {
+    expect(eventIdentity({eventType: VpdEventEnum.Bingo, liveTheme: 'NewYear'})).toBe('loto');
+  });
+
   it('uses the books identity for a book exchange', () => {
     expect(eventIdentity({eventType: VpdEventEnum.Books})).toBe('books');
   });

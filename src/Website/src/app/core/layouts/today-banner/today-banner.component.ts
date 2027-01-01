@@ -37,6 +37,7 @@ export class TodayBannerComponent implements OnInit {
       && !this.photosDismissed();
   });
   protected readonly halloween = computed(() => this.today()?.liveTheme === 'Halloween');
+  protected readonly newYear = computed(() => this.today()?.liveTheme === 'NewYear');
   protected readonly stage = computed(() => {
     const today = this.today();
     return today === null ? null : todayBannerStage(today, new Date());

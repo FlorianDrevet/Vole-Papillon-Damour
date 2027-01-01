@@ -23,3 +23,11 @@
 - At CPU throttling ×4, the Bingo animation produced 159 sampled frame gaps; the maximum was 50 ms, with zero gaps over 50 ms and zero Long Tasks. Headless checks also confirmed hidden-page pause, reduced-motion/calm suppression, and no second ghost after same-page route navigation.
 - Website initial output is 1.73 MB raw / 412.65 KB estimated transfer, about 100 KB raw above the measured `origin/main` baseline and within RG-37's 150 KB allowance. The build has no new character-style warnings; remaining initial-bundle, classic-tableau/product-style, and CommonJS warnings are pre-existing.
 - `graphify update .` refreshed AST extraction; HTML visualization is blocked by Graphify's 9,278-node limit. Q1 about simplifying the classic theme remains open.
+
+## New Year theme (2027-01-01)
+
+- `LiveTheme.NewYear = 2` (JSON `"NewYear"`), no EF migration. Feature docs: `docs/features/loto-new-year-theme/`.
+- Shared logic lives in `feature/tableau/themed/themed-loto-board.ts` and `core/layouts/today-banner/themed-today-banner.ts`; Halloween and New Year extend them. `HalloweenFx`, `HalloweenPreferences` and the motion service are reused under their old names.
+- The New Year board is the `.hw.ny` / `.fx.fx-ny` CSS layer over `halloween-theme.scss`; the banner is `.hb.hb-ny`. Decor classes are new (today-banner styles define `.moon`, `.web`, `.star-1` globally).
+- The displayed year is the Paris year of the event's `dateStart` (`shared/events/event-year.ts`). Unlike Halloween, a won lot is struck through. Agenda, home and event pages keep the ordinary loto identity.
+- Not deployed on 2027-01-01. Order: API (no migrations), Website, BackOffice last (an older API silently stores `NewYear` as `Classic`). Visual captures are in the feature's `screenshots/`.

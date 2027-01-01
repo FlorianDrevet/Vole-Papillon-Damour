@@ -98,4 +98,15 @@ describe('CreateUpdateEventDialogComponent', () => {
     expect(booksFormData.has('LiveTheme')).toBeFalse();
     consoleLog.and.stub();
   });
+it('sends the New Year theme for a loto and adapts the hint', () => {
+    component.newEventForm.get('eventType')?.setValue(VpdEventEnum.Bingo);
+    component.newEventForm.get('liveTheme')?.setValue('NewYear');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Habille le bandeau du site et le tableau sur téléphone. La projection ne change pas.');
+    expect(fixture.nativeElement.textContent).not.toContain('Habille la page Événements');
+    const consoleLog = spyOn(console, 'log');
+    expect(((component as any).createFormData() as FormData).get('LiveTheme')).toBe('NewYear');
+    consoleLog.and.stub();
+  });
 });

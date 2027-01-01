@@ -55,6 +55,12 @@ public class AssoEventsTests
     }
 
     [Fact]
+    public void CreateFromString_WhenValueIsNewYear_ReturnsNewYear()
+    {
+        LiveTheme.CreateFromString("NewYear").Should().Be(new LiveTheme(LiveTheme.LiveThemeEnum.NewYear));
+    }
+
+    [Fact]
     public void AddBingoNumero_WhenNumeroIsNewAndBingoIsNotWon_AddsNumeroAndReturnsTrue()
     {
         var assoEvent = CreateEvent();
