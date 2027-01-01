@@ -1,0 +1,103 @@
+schemaVersion: 1
+memoryRoot: LLM-Memory
+vaultRoot: LLM-Memory
+landingPage: README.md
+index: index.md
+log: log.md
+format:
+  standardMarkdown: true
+  obsidianWikilinks: true
+  aliases: true
+  tags: true
+  callouts: true
+  mermaid: true
+  requiredPlugins: []
+  sharedObsidianFiles:
+    - .obsidian/appearance.json
+    - .obsidian/core-plugins.json
+    - .obsidian/graph.json
+  ignoredObsidianFiles:
+    - .obsidian/app.json
+    - .obsidian/workspace.json
+authority:
+  sourceStatuses:
+    - candidate
+  acceptedStatuses:
+    - accepted
+  proposalStatuses:
+    - draft
+    - proposed
+  retiredStatuses:
+    - superseded
+    - retired
+requiredMetadata:
+  - title
+  - id
+  - type
+  - status
+  - owner
+  - lastVerified
+  - sources
+requiredMetadataByType:
+  decision:
+    - description
+    - scope
+    - deciders
+    - origin
+    - supersedes
+  component: [description, scope]
+  architecture: [description, scope]
+  runbook: [description, scope]
+  glossary: [description, scope]
+  dat-chapter:
+    - mode
+# TODO(auteur): renseigner l'architecte approbateur et son suppléant (noms non connus à la date de l'installation).
+# Le contrôle check-diff échoue tant que approvers reste vide : c'est voulu.
+approvals:
+  decision: { roles: [architect], approvers: [florian.drevet@magellangroup.eu], deputies: [] }
+freshness:
+  decision: { warnAfterDays: 180, action: reverify }
+  component: { warnAfterDays: 180, action: propose-expiry }
+  architecture: { warnAfterDays: 180, action: propose-expiry }
+  runbook: { warnAfterDays: 180, action: propose-expiry }
+  glossary: { warnAfterDays: 180, action: propose-expiry }
+  dat-chapter: { warnAfterDays: 180, action: reverify }
+pageTypes:
+  - decision
+  - component
+  - architecture
+  - runbook
+  - glossary
+  - dat-chapter
+validatedRoots:
+  - LLM-Memory
+  - docs/dat
+validation:
+  linter: scripts/project-memory/lint.ps1
+  diffCheck: scripts/project-memory/check-diff.ps1
+  regressionTests: scripts/project-memory/test.ps1
+  writeBoundary: scripts/project-memory/write-update.ps1
+  reverify: scripts/project-memory/reverify.ps1
+writePolicy:
+  mode: pull-request-or-explicit-human-chat
+  acceptedEntriesRequireHumanReview: true
+  explicitChatApproval: true
+  indexAndLogUpdates: agent-bounded-writer
+  acceptedPageIdIsImmutable: true
+  approvalEvidence: memory-id-and-explicit-approval-verb
+  seedSource: user-supplied-list
+governance:
+  owners:
+    engineering: engineering-team
+    product: product-team
+    operations: operations-team
+  reviewMode: human-pull-request
+  ciProof: applicable-decisions-considered
+  reviewerRouting: configure-in-branch-policy
+  nativeCopilotMemory: optional-non-authoritative
+evolution:
+  currentMode: git-first-markdown
+  deferredProviders:
+    - local-index
+    - MCP
+    - managed-search

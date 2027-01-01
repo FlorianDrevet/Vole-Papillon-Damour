@@ -64,6 +64,23 @@ Graphify is the repository knowledge graph for corpus-level architecture and doc
 - Run `python -m graphify update .` after meaningful source changes when the graph is enabled.
 - Type `/graphify` in Copilot Chat for a full corpus build or refresh when the installed Graphify skill is available.
 
+## Project memory (décisions)
+
+When a task touches architecture, dependencies, security, operations,
+documented components, or a guarded source path:
+
+1. Read `LLM-Memory/manifest.yml`.
+2. Read `LLM-Memory/index.md`.
+3. Follow relevant accepted pages and verify their current sources.
+4. Run `pwsh -NoProfile -File scripts/project-memory/check-diff.ps1 -RepoRoot . -Mode Preflight`.
+
+At the end of a durable change, use the Project Memory Closeout agent. Record
+`memory-update: none` when no durable knowledge was created. Otherwise create a
+`draft` or `proposed` page through `write-update.ps1`, then run the linter.
+
+Accepted pages are normative only within their declared scope. Proposed and
+candidate pages are evidence to review, not rules to follow.
+
 ## Project Guardrails
 
 - TDD is mandatory for executable code; use `.github/test-debt.md` only for explicit, tracked exceptions.
