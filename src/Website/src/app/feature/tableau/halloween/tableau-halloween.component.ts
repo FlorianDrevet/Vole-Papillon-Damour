@@ -1,15 +1,11 @@
-import {AfterViewChecked, Component, effect, ElementRef, inject, Input, OnChanges, PLATFORM_ID, SimpleChanges, ViewChild, ChangeDetectionStrategy} from '@angular/core';
-import {isPlatformBrowser} from '@angular/common';
+import {Component, ChangeDetectionStrategy} from '@angular/core';
 import {RouterLink} from '@angular/router';
-import {LotoCell, LotoEventSnapshot, LotoTableauView} from '@vpd/ui';
-import {LiveTableauConnection} from '../../../shared/clients/sse-client.service';
-import {VpdEventModel} from '../../../shared/models/vpdEvent.model';
-import {HalloweenPreferences} from '../../../shared/components/mascots/halloween-preferences';
 import {VpdChaudronComponent} from './characters/vpd-chaudron.component';
 import {VpdCitrouilleComponent} from '../../../shared/components/mascots/vpd-citrouille.component';
 import {VpdFantomeComponent} from '../../../shared/components/mascots/vpd-fantome.component';
 import {VpdChauveSourisComponent} from '../../../shared/components/mascots/vpd-chauve-souris.component';
 import {HalloweenFx} from './halloween-fx';
+import {ThemedFlight, ThemedLotoBoard} from '../themed/themed-loto-board';
 
 const BAT_FLIGHTS: {duration: number; delay: number; frames: Keyframe[]}[] = [
   {duration: 1500, delay: 0, frames: [
@@ -105,140 +101,17 @@ function createEndCandies(): EndCandy[] {
   changeDetection: ChangeDetectionStrategy.Eager,
   providers: [HalloweenFx],
 })
-export class TableauHalloweenComponent implements OnChanges, AfterViewChecked {
-  private readonly platformId = inject(PLATFORM_ID);
-  protected readonly preferences = inject(HalloweenPreferences);
-  protected readonly fx = inject(HalloweenFx);
-  @Input({required: true}) view!: LotoTableauView;
-  @Input({required: true}) event!: VpdEventModel | null;
-  @Input({required: true}) connection!: LiveTableauConnection;
-  @ViewChild('fxLayer') private fxLayer?: ElementRef<HTMLElement>;
-
-  protected readonly tombTilts = [-2, 1.5, -1, 2, -1.5];
+export class TableauHalloweenComponent extends ThemedLotoBoard {
   protected readonly batSizes = [78, 54, 112, 40, 60];
   protected readonly candies = createCandies();
   protected readonly endCandies = createEndCandies();
-  protected finishedCandyPlayed = false;
-  private lastBatsKey: 'a' | 'b' | null = null;
-
-  constructor() {
-    effect(() => {
-      if (this.preferences.calm()) {
-        this.fx.cancelCurrent();
-      }
-      if (this.preferences.visible()) {
-        this.fx.resumeAnimations();
-      } else {
-        this.fx.pauseAnimations();
-      }
-    });
-  }
-
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['view'] && this.view?.phase === 'finished' && this.preferences.calm()) {
-      this.finishedCandyPlayed = true;
-    }
-    if (changes['event']) {
-      this.fx.accept(this.event as LotoEventSnapshot | null);
-    }
-  }
-
-  ngAfterViewChecked(): void {
-    const moment = this.fx.moment();
-    const key = this.fx.animationKey();
-    if (!isPlatformBrowser(this.platformId) || (moment?.kind !== 'numero' && moment?.kind !== 'bingo') || key === this.lastBatsKey) {
-      return;
-    }
-
-    this.lastBatsKey = key;
-    queueMicrotask(() => this.playBats(key));
-  }
-
-  protected toggleCalm(): void {
-    this.preferences.toggleCalm();
-    if (this.preferences.calm()) {
-      this.fx.cancelCurrent();
-      if (this.view?.phase === 'finished') {
-        this.finishedCandyPlayed = true;
-      }
-    }
-  }
-
-  protected markFinishedCandyPlayed(): void {
-    this.finishedCandyPlayed = true;
-  }
-
-  protected shouldShowFx(): boolean {
-    return this.view?.phase === 'playing'
-      && (this.fx.moment() !== null || this.fx.interrupting())
-      && (!this.view.intermission || this.shouldDeferIntermission());
-  }
-
-  protected shouldDeferIntermission(): boolean {
-    if (!this.view?.intermission) {
-      return false;
-    }
-    const moment = this.fx.moment();
-    return this.fx.interrupting() || moment?.kind === 'partie'
-      || (moment?.kind === 'line' && moment.endsPartie);
-  }
-
-  protected isUndoCell(value: number, key: 'a' | 'b'): boolean {
-    const moment = this.fx.moment();
-    return moment?.kind === 'undo' && moment.value === value && this.fx.animationKey() === key;
-  }
-
-  protected lineLotName(): string | null {
-    const moment = this.fx.moment();
-    return moment?.kind === 'line' ? moment.lotName : null;
-  }
-
-  protected isLineEndingPartie(): boolean {
-    const moment = this.fx.moment();
-    return moment?.kind === 'line' && moment.endsPartie;
-  }
-
-  protected displayCells(): LotoCell[] {
-    return this.fx.frozenCells() ?? this.view.cells;
-  }
-
-  protected shouldFadeCell(cell: LotoCell): boolean {
-    if (this.fx.frozenCells() === null || cell.state === 'idle') {
-      return false;
-    }
-    const moment = this.fx.moment();
-    return moment?.kind === 'partie'
-      || (moment?.kind === 'line' && moment.endsPartie && this.fx.momentPhase() === 'ghost');
-  }
 
   protected cellOutDelay(value: number): string {
     return `${.45 + .164 * ((value - 1) % 10)}s`;
   }
 
-  private playBats(key: 'a' | 'b'): void {
-    const moment = this.fx.moment();
-    if ((moment?.kind !== 'numero' && moment?.kind !== 'bingo')
-      || this.fx.animationKey() !== key || this.preferences.calm()) {
-      return;
-    }
-
-    const elements = this.fxLayer?.nativeElement.querySelectorAll<HTMLElement>('.bat');
-    if (!elements) {
-      return;
-    }
-
-    Array.from(elements).forEach((element, index) => {
-      const flight = BAT_FLIGHTS[index];
-      if (!flight || typeof element.animate !== 'function') {
-        return;
-      }
-      const animation = element.animate(flight.frames, {
-        duration: flight.duration,
-        delay: flight.delay,
-        easing: 'cubic-bezier(.42,0,.58,1)',
-        fill: 'both',
-      });
-      this.fx.registerAnimation(animation);
-    });
+  protected flight(index: number): ThemedFlight | null {
+    const flight = BAT_FLIGHTS[index];
+    return flight ? {...flight, easing: 'cubic-bezier(.42,0,.58,1)'} : null;
   }
 }

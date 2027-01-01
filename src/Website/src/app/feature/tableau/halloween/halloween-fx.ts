@@ -18,6 +18,8 @@ export class HalloweenFx {
   private freezeTimeout: ReturnType<typeof setTimeout> | undefined;
   private pendingMoment: LotoMoment | null = null;
 
+  protected readonly timings = {numeroMs: 1600, partieFreezeMs: 2000};
+
   readonly moment = signal<LotoMoment | null>(null);
   readonly frozenCells = signal<LotoCell[] | null>(null);
   readonly animationKey = signal<'a' | 'b'>('a');
@@ -141,7 +143,7 @@ export class HalloweenFx {
     this.momentPhase.set(moment.kind === 'partie' ? 'ghost' : 'main');
 
     if (moment.kind === 'partie') {
-      this.freezeTimeout = setTimeout(() => this.frozenCells.set(null), 2000);
+      this.freezeTimeout = setTimeout(() => this.frozenCells.set(null), this.timings.partieFreezeMs);
       this.phaseTimeout = setTimeout(() => this.momentPhase.set('announce'), 2200);
     } else if (moment.kind === 'line' && moment.endsPartie) {
       this.freezeTimeout = setTimeout(() => this.frozenCells.set(null), 6500);
@@ -154,7 +156,7 @@ export class HalloweenFx {
       this.moment.set(null);
       this.frozenCells.set(null);
       this.momentPhase.set('main');
-    }, durationOf(moment));
+    }, moment.kind === 'numero' ? this.timings.numeroMs : durationOf(moment));
   }
 
   private cancelAnimations(): void {
