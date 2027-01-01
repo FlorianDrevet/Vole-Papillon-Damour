@@ -27,7 +27,8 @@ internal static class LiveTableauTestData
     public static Partie CreatePartie(
         int index,
         PartieType.PartieTypeEnum partieType = PartieType.PartieTypeEnum.Standard,
-        int lineCount = 1)
+        int lineCount = 1,
+        bool pauseAfter = false)
     {
         var lineParties = Enumerable.Range(0, lineCount)
             .Select(lineIndex => LinePartie.Create(
@@ -40,7 +41,7 @@ internal static class LiveTableauTestData
             $"Partie {index}",
             new PartieType(partieType),
             index,
-            false,
+            pauseAfter,
             lineParties);
     }
 

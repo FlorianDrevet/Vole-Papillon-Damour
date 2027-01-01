@@ -23,6 +23,29 @@ public class AssoEventsLiveTableauTests
     }
 
     [Fact]
+    public void SetLivePaused_WhenTheValueChanges_ReturnsTrueWithoutMovingTheRevision()
+    {
+        var assoEvent = CreateEvent(DateStart, null, CreatePartie(0));
+
+        var paused = assoEvent.SetLivePaused(true);
+
+        paused.Should().BeTrue();
+        assoEvent.LivePaused.Should().BeTrue();
+        assoEvent.LiveRevision.Should().Be(0);
+    }
+
+    [Fact]
+    public void SetLivePaused_WithTheSameValue_ReturnsFalse()
+    {
+        var assoEvent = CreateEvent(DateStart, null, CreatePartie(0));
+
+        var changed = assoEvent.SetLivePaused(false);
+
+        changed.Should().BeFalse();
+        assoEvent.LivePaused.Should().BeFalse();
+    }
+
+    [Fact]
     public void GetLiveStatus_WithoutParties_IsNotStarted()
     {
         CreateEvent(DateStart, null).GetLiveStatus().Should().Be(LiveTableauStatus.NotStarted);

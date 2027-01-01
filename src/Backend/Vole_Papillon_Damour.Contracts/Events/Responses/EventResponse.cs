@@ -32,6 +32,9 @@ public class EventResponse
 
     /// <summary>Revision of the live tableau, sent as the SSE event id.</summary>
     public int LiveRevision { get; set; }
+
+    /// <summary>True while the pause screen is displayed on the live tableau.</summary>
+    public bool LivePaused { get; set; }
 }
 
 public class CreatePartiesResponse
