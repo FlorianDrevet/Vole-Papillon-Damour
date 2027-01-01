@@ -77,13 +77,21 @@ public sealed class SqlServerMigrationsIntegrationTests : IAsyncLifetime
         await context.GetService<IMigrator>().MigrateAsync("20261222151230_AddBookSimilarityFeatures");
 
         var code = ParseBookCode("9782070363735");
-        var fair = AssoEvents.Create("Bourse", null, new EventsType(EventsType.EventsTypeEnum.Books),
-            new DateTimeOffset(Now), null, null, null, null,
-            new Adresse(null, "Paris", "Rue de test", 75000), null, [], string.Empty);
+        // En SQL : le modèle actuel écrirait des colonnes que ce schéma n'a pas encore.
+        var fairId = AssoEventsId.CreateUnique();
+        await context.Database.ExecuteSqlRawAsync(
+            """
+            INSERT INTO [AssoEvents]
+                ([Id], [Name], [EventsType], [DateStart], [Description], [BingoHasBeenWon], [BingoNumeros],
+                 [CurrentPartieIndex], [Adresse_City], [Adresse_Road], [Adresse_CityCode])
+            VALUES ({0}, N'Bourse', {1}, {2}, N'', 0, N'', 0, N'Paris', N'Rue de test', 75000)
+            """,
+            fairId.Value,
+            (int)EventsType.EventsTypeEnum.Books,
+            new DateTimeOffset(Now));
         var session = ScanSession.Create(Volunteer, ScanMode.AvailableNow, null, Now);
         context.Users.Add(User.CreateFromExternalIdentity(Volunteer, "integration-volunteer", "volunteer@example.com", Now));
         context.Books.Add(Book.Create(code, Now));
-        context.AssoEvents.Add(fair);
         context.ScanSessions.Add(session);
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
@@ -91,7 +99,7 @@ public sealed class SqlServerMigrationsIntegrationTests : IAsyncLifetime
         await context.Database.MigrateAsync();
 
         (await context.Books.AnyAsync(book => book.Id == code)).Should().BeTrue();
-        (await context.AssoEvents.AnyAsync(item => item.Id == fair.Id)).Should().BeTrue();
+        (await context.AssoEvents.AnyAsync(item => item.Id == fairId)).Should().BeTrue();
         (await context.ScanSessions.AnyAsync(item => item.Id == session.Id)).Should().BeTrue();
         var edition = MediaEdition.CreateDvd(Guid.NewGuid(), "Film", new(), Volunteer, Now,
             [new(MediaMetadataField.Title, MediaNoticeSource.Bnf, "notice", Now)]);

@@ -15,7 +15,8 @@
 - [x] 2. Spécification technique et plan — [`02-technique.md`](02-technique.md)
 - [x] 3. Implémentation
 - [x] 4. Vérification à deux écrans simulés (Chromium, deux instances de l'API réelle sur SQLite,
-  authentification simulée). Restent à faire : un vrai téléphone, Entra et SQL Server.
+  authentification simulée). Migration appliquée sur SQL Server
+  par les tests d'intégration. Restent à faire : un vrai téléphone et Entra.
 
 La fiche du loto, porte d'entrée du téléphone, était écrasée à 48 px de large : `max-w-shell` prenait
 la valeur de l'espacement `shell` avec Tailwind 4. Corrigé ici (`max-w-shell-max`).
