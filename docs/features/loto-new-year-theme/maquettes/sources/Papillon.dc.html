@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Papillon de fête</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.pp svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 14px rgba(255,224,138,.4))}
+.pp .float{animation:pp-bob 2.4s ease-in-out infinite}
+@keyframes pp-bob{50%{transform:translateY(-6px) rotate(3deg)}}
+.pp .wl{transform-origin:80px 62px;animation:pp-flap .55s ease-in-out infinite alternate}
+.pp .wr{transform-origin:80px 62px;animation:pp-flap .55s ease-in-out infinite alternate}
+@keyframes pp-flap{from{transform:scaleX(1)}to{transform:scaleX(.45)}}
+.pp-course .wl,.pp-course .wr{animation-duration:.16s}
+.pp-course .float{animation:pp-run .3s ease-in-out infinite alternate}
+@keyframes pp-run{from{transform:translateY(-3px) rotate(14deg)}to{transform:translateY(3px) rotate(20deg)}}
+.pp .lamp{display:none}
+.pp-lanterne .lamp{display:inline;transform-origin:96px 78px;animation:pp-swing 2.4s ease-in-out infinite}
+@keyframes pp-swing{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+@media (prefers-reduced-motion: reduce){.pp *{animation:none !important}}
+</style>
+</helmet>
+<div class="{{cls}}" style="position: relative; width: {{w}}px; height: {{h}}px;">
+  <svg viewBox="0 0 160 124" aria-hidden="true">
+    <g class="float">
+      <g class="wl"><path d="M78 54 C70 32 52 14 30 11 C14 9 5 20 9 34 C13 48 34 58 77 59 Z" fill="#ffeec2" stroke="#10324d" stroke-width="1.8"></path>
+          <path d="M30 14 C16 12 9 21 12 33 C16 45 34 54 74 56" stroke="#e5702a" stroke-width="6" fill="none"></path>
+          <path d="M78 64 C62 66 44 74 39 88 C35 98 41 106 49 102 C51 111 55 117 59 115 C61 105 63 96 69 88 C75 80 78 72 78 66 Z" fill="#8cc7e6" stroke="#10324d" stroke-width="1.8"></path>
+          <circle cx="49" cy="93" r="5" fill="#e5702a"></circle><circle cx="15" cy="27" r="2.4" fill="#fffaf0"></circle><circle cx="14" cy="38" r="2" fill="#fffaf0"></circle></g>
+      <g class="wr"><g transform="matrix(-1 0 0 1 160 0)"><path d="M78 54 C70 32 52 14 30 11 C14 9 5 20 9 34 C13 48 34 58 77 59 Z" fill="#ffeec2" stroke="#10324d" stroke-width="1.8"></path>
+          <path d="M30 14 C16 12 9 21 12 33 C16 45 34 54 74 56" stroke="#e5702a" stroke-width="6" fill="none"></path>
+          <path d="M78 64 C62 66 44 74 39 88 C35 98 41 106 49 102 C51 111 55 117 59 115 C61 105 63 96 69 88 C75 80 78 72 78 66 Z" fill="#8cc7e6" stroke="#10324d" stroke-width="1.8"></path>
+          <circle cx="49" cy="93" r="5" fill="#e5702a"></circle><circle cx="15" cy="27" r="2.4" fill="#fffaf0"></circle><circle cx="14" cy="38" r="2" fill="#fffaf0"></circle></g></g>
+      <ellipse cx="80" cy="68" rx="5" ry="24" fill="#10324d"></ellipse>
+      <circle cx="80" cy="43" r="10" fill="#10324d"></circle>
+      <circle cx="76" cy="42" r="2.6" fill="#ffffff"></circle><circle cx="84" cy="42" r="2.6" fill="#ffffff"></circle>
+      <path d="M76 48 Q80 51 84 48" stroke="#ffffff" stroke-width="1.4" fill="none" stroke-linecap="round"></path>
+      <path d="M72 35 L84 8 L90 35 Q80 39 72 35 Z" fill="#ff6f91"></path>
+      <path d="M76 27 L87 29 M80 18 L85 19" stroke="#63e0c4" stroke-width="3"></path>
+      <circle cx="84" cy="8" r="4.5" fill="#ffc94a"></circle>
+      <g class="lamp"><path d="M96 78 L96 90" stroke="#fbf3dc" stroke-width="1.5"></path><circle cx="96" cy="104" r="20" fill="#ffc94a" opacity=".2"></circle><rect x="88" y="90" width="16" height="22" rx="7" fill="#ffd873"></rect><path d="M88 97 H104 M88 105 H104" stroke="#b0245f" stroke-width="1.4"></path></g>
+    </g>
+  </svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"int","default":180,"min":20,"max":400},"mood":{"editor":"enum","default":"coucou","options":["flotte", "coucou", "lanterne", "course"]},"$preview":{"width":180,"height":140}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var size = Number(this.props.size ?? 180);
+    var mood = this.props.mood ?? "coucou";
+    return { cls: "pp pp-" + mood, w: size, h: Math.round(size * 124 / 160) };
+  }
+}
+</script>
+</body>
+</html>

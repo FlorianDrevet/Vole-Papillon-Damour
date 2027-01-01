@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Démo du direct Nouvel An</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..900&amp;family=Libre+Franklin:wght@400;600;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+.demo{font-family:"Libre Franklin",system-ui,sans-serif;color:#fbf3dc}
+.phone{position:relative;width:390px;height:844px;padding:10px;border-radius:52px;background:#1b2040;box-shadow:0 0 0 1px #333b6b,0 40px 80px rgba(0,0,0,.55)}
+.screen{position:relative;width:390px;height:844px;overflow:hidden;border-radius:42px;background:#0a1030}
+.scroller{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.scroller::-webkit-scrollbar{display:none}
+.calm .deco,.calm .deco *{animation:none !important;transition:none !important}
+
+.fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:6}
+.bat{position:absolute;left:0;top:0;will-change:transform;animation-fill-mode:both;animation-timing-function:linear}
+.bat-1{animation-name:fly-1;animation-duration:1.5s}
+.bat-2{animation-name:fly-2;animation-duration:1.7s;animation-delay:.1s}
+.bat-3{animation-name:fly-3;animation-duration:1.15s;animation-delay:.22s;opacity:.95}
+.bat-4{animation-name:fly-4;animation-duration:1.8s;animation-delay:.32s;opacity:.7}
+.bat-5{animation-name:fly-5;animation-duration:1.5s;animation-delay:.42s}
+@keyframes fly-1{from{transform:translate(-110px,260px) rotate(-18.7deg)}to{transform:translate(480px,60px) rotate(-18.7deg)}}
+@keyframes fly-2{from{transform:translate(470px,330px) rotate(-166.9deg)}to{transform:translate(-130px,190px) rotate(-166.9deg)}}
+@keyframes fly-3{from{transform:translate(-160px,600px) rotate(-17.1deg) scale(1.15)}to{transform:translate(490px,400px) rotate(-17.1deg) scale(1.15)}}
+@keyframes fly-4{from{transform:translate(-70px,120px) rotate(-8.7deg)}to{transform:translate(450px,40px) rotate(-8.7deg)}}
+@keyframes fly-5{from{transform:translate(470px,160px) rotate(-166.7deg)}to{transform:translate(-120px,20px) rotate(-166.7deg)}}
+
+.candy{position:absolute;top:0;animation-name:candy-fall;animation-fill-mode:both}
+.candy-spin{animation-name:candy-spin;animation-timing-function:linear;animation-fill-mode:forwards}
+.candy svg{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+@keyframes candy-fall{0%{transform:translateY(-60px);opacity:1}80%{opacity:1}100%{transform:translateY(860px);opacity:0}}
+@keyframes candy-spin{from{transform:rotate(0)}to{transform:rotate(520deg)}}
+
+.pk-rise{position:absolute;bottom:-12px;animation:pk-rise 4.2s both}
+@keyframes pk-rise{
+0%{transform:translateY(120%);animation-timing-function:cubic-bezier(.2,.9,.3,1.25)}
+22%{transform:translateY(0)}
+84%{transform:translateY(0);animation-timing-function:cubic-bezier(.6,0,.9,.4)}
+100%{transform:translateY(130%)}}
+
+.ann-y{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:900;font-size:76px;line-height:1;color:#ffc94a;text-shadow:0 0 24px rgba(255,201,74,.6)}
+.banner-year{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:700;font-size:15px;color:#3a46a0}
+.banner{position:absolute;left:22px;right:22px;top:322px;padding:16px 20px 18px;border-radius:22px;background:#fbf3dc;color:#111538;box-shadow:0 22px 48px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:4px;animation:banner 4.2s both}
+.banner-title{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:900;font-size:34px;line-height:1;color:#b0245f;letter-spacing:-.01em}
+.banner-lot{font-size:17px;font-weight:700}
+@keyframes banner{
+0%{opacity:0;transform:translateY(18px) scale(.9)}
+9%{opacity:1;transform:translateY(-3px) scale(1.03)}
+15%{transform:translateY(0) scale(1)}
+86%{opacity:1;transform:translateY(0)}
+100%{opacity:0;transform:translateY(-10px)}}
+
+.ghost-fly{position:absolute;top:430px;left:0;animation:gh-cross 2.6s linear both}
+@keyframes gh-cross{from{transform:translate(-150px,0px)}to{transform:translate(440px,0px)}}
+.announce{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(18,10,28,.78);animation:ann 1.8s 2.2s both}
+.announce-card{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:0 32px}
+@keyframes ann{0%{opacity:0}14%{opacity:1}82%{opacity:1}100%{opacity:0}}
+.ann-k{font-family:Fraunces,Georgia,serif;font-style:italic;font-size:18px;color:#b7c0ea}
+.ann-t{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:40px;line-height:1.02;color:#fbf3dc}
+
+.fog{position:absolute;left:0;right:0;bottom:0;height:130px;pointer-events:none;z-index:4;overflow:hidden}
+.fog-a,.fog-b{position:absolute;bottom:-30px;left:0;width:200%;height:120px;background:radial-gradient(60px 40px at 10% 60%,rgba(190,205,255,.16),transparent),radial-gradient(90px 50px at 30% 70%,rgba(190,205,255,.13),transparent),radial-gradient(70px 40px at 55% 55%,rgba(190,205,255,.15),transparent),radial-gradient(100px 55px at 80% 70%,rgba(190,205,255,.12),transparent);animation:fog 40s linear infinite}
+.fog-b{bottom:-46px;opacity:.8;animation-duration:62s;animation-direction:reverse}
+@keyframes fog{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+.pause{position:relative;min-height:844px;padding:12px 16px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px}
+.sky{position:relative;height:250px;margin:0 -16px;overflow:hidden}
+.moon{position:absolute;top:34px;right:46px;width:120px;height:120px;border-radius:50%;background:#f6ecd2;box-shadow:0 0 60px 18px rgba(246,236,210,.16);animation:moon 7s ease-in-out infinite}
+@keyframes moon{50%{box-shadow:0 0 80px 26px rgba(246,236,210,.22)}}
+.witch{position:absolute;top:66px;left:0;width:96px;animation:witch 11s linear infinite}
+@keyframes witch{0%,52%{transform:translate(-120px,30px) rotate(-6.5deg)}86%,100%{transform:translate(440px,-34px) rotate(-6.5deg)}}
+.cauldron-wrap{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%)}
+.pause h1{margin:0;font-family:Fraunces,Georgia,serif;font-weight:900;font-size:64px;line-height:.95;letter-spacing:-.02em;color:#fbf3dc}
+.lede{margin:0;font-size:16px;line-height:1.45;color:#b7c0ea}
+.card{display:flex;flex-direction:column;gap:8px;padding:16px 18px;border-radius:18px;background:#141d48}
+.card-k{font-family:Fraunces,Georgia,serif;font-style:italic;font-size:16px;color:#b7c0ea}
+.card-t{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:24px;line-height:1.1}
+.bingo-n{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;color:#fbf3dc}
+
+.panel{display:flex;flex-direction:column;gap:22px;width:560px}
+.panel h1{margin:0;font-family:Fraunces,Georgia,serif;font-weight:900;font-size:44px;line-height:1;letter-spacing:-.02em;color:#fbf3dc}
+.panel p{margin:0;font-size:16px;line-height:1.5;color:#c6cdf0}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.btn{height:54px;border:0;border-radius:14px;background:#222d66;color:#fbf3dc;font:700 15px "Libre Franklin",system-ui,sans-serif;cursor:pointer;text-align:left;padding:0 18px;display:flex;align-items:center;justify-content:space-between}
+.btn:hover{background:#2d3a7d}
+.btn:focus-visible{outline:3px solid #ffe08a;outline-offset:2px}
+.btn-main{background:#ffc94a;color:#111538}
+.btn-main:hover{background:#ffd873}
+.btn small{font-weight:600;font-size:13px;opacity:.7}
+.log{padding:16px 18px;border-radius:14px;background:#141d48;font-size:15px;line-height:1.5;color:#fbf3dc;min-height:72px}
+.log b{display:block;font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;font-size:15px;color:#b7c0ea;margin-bottom:4px}
+.times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px;font-size:14px;color:#c6cdf0}
+.times span:nth-child(odd){color:#fbf3dc;font-weight:700}
+.year{position:absolute;font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:900;line-height:1;letter-spacing:-.01em;color:#ffe08a;text-shadow:0 0 18px rgba(255,201,74,.65);animation:year 4.5s ease-in-out infinite;white-space:nowrap}
+@keyframes year{50%{text-shadow:0 0 30px rgba(255,201,74,.95);transform:translateY(-2px)}}
+.fw{position:absolute;pointer-events:none;opacity:.22;animation:fw 5.5s ease-out infinite}
+@keyframes fw{0%{opacity:0;transform:scale(.15)}8%{opacity:1}30%{opacity:.7;transform:scale(1)}48%,100%{opacity:0;transform:scale(1.12) translateY(8px)}}
+.fxw .fw{opacity:0;animation-duration:1.9s;animation-iteration-count:2}
+.banner{z-index:3}
+.fog-a,.fog-b{height:170px;background:radial-gradient(2px 2px at 8% 20%,#fff,transparent),radial-gradient(3px 3px at 19% 70%,#dfe8ff,transparent),radial-gradient(2px 2px at 31% 40%,#fff,transparent),radial-gradient(2.5px 2.5px at 44% 82%,#fff,transparent),radial-gradient(2px 2px at 57% 30%,#dfe8ff,transparent),radial-gradient(3px 3px at 69% 62%,#fff,transparent),radial-gradient(2px 2px at 82% 18%,#fff,transparent),radial-gradient(2.5px 2.5px at 93% 74%,#dfe8ff,transparent),radial-gradient(90px 40px at 30% 100%,rgba(190,205,255,.18),transparent),radial-gradient(110px 40px at 75% 100%,rgba(190,205,255,.18),transparent);opacity:.65}
+.fog-b{opacity:.4}
+@media (prefers-reduced-motion: reduce){.deco,.deco *,.fw{animation:none !important}}
+@media (prefers-reduced-motion: reduce){.fx{display:none}}
+</style>
+</helmet>
+<div class="demo" style="width: 1100px; height: 980px; box-sizing: border-box; padding: 58px 60px; background: #060a1f; display: flex; gap: 70px; align-items: flex-start;">
+  <div class="phone">
+    <div class="{{screenCls}}" data-zone="E2-ecran">
+      <div class="scroller">
+        <sc-if value="{{inGame}}" hint-placeholder-val="{{ true }}">
+          <dc-import name="Tableau" last-text="{{lastText}}" num-cls="{{numCls}}" old-text="{{oldText}}" old-cls="{{oldCls}}" prev="{{prev}}" cells="{{cells}}" drawn-count="{{drawnCount}}" partie-label="{{partieLabel}}" partie-name="{{partieName}}" lots="{{lots}}" mood="{{mood}}" calm="{{calm}}" on-toggle-calm="{{toggleCalm}}" hint-size="390px,1400px"></dc-import>
+        </sc-if>
+        <sc-if value="{{inPause}}" hint-placeholder-val="{{ false }}">
+          <section class="pause" data-zone="E4-pause">
+            <div class="sky deco" aria-hidden="true">
+              <div class="year" style="top: 16px; right: 20px; font-size: 28px;">2027</div>
+              <svg class="witch" data-zone="E4-fusee" viewBox="0 0 100 46" aria-hidden="true"><path d="M4 24 Q30 18 52 18 L52 30 Q30 30 4 24 Z" fill="#ffc94a" opacity=".7"></path><path d="M50 14 H76 Q92 20 96 24 Q92 28 76 34 H50 Z" fill="#ff6f91"></path><path d="M50 14 L40 6 L62 14 Z M50 34 L40 42 L62 34 Z" fill="#63e0c4"></path><circle cx="74" cy="24" r="5" fill="#fbf3dc"></circle></svg>
+              <div class="cauldron-wrap" data-zone="E4-seau"><dc-import name="Seau" size="200" hint-size="200px,190px"></dc-import></div>
+            </div>
+            <h1>Pause</h1>
+            <p class="lede">On reprend dans quelques minutes. Gardez la page ouverte, le tableau repartira tout seul.</p>
+            <div class="card">
+              <span class="card-k">Bingo</span>
+              <span class="bingo-n">7 · 19 · 33 · 58 · 81</span>
+            </div>
+            <div class="card">
+              <span class="card-k">Ensuite, {{partieLabel}}</span>
+              <span class="card-t">{{partieName}}</span>
+              <span style="font-size: 16px; color: #fbf3dc;">1 ligne · Panier garni, Bon d'achat 30 €</span>
+            </div>
+          </section>
+        </sc-if>
+      </div>
+
+      <div class="fog deco" aria-hidden="true" data-zone="E2-neige"><div class="fog-a"></div><div class="fog-b"></div></div>
+
+      <div class="fx" aria-hidden="true">
+        <sc-if value="{{showBats}}" hint-placeholder-val="{{ false }}">
+          <div data-zone="E3-etoiles-filantes">
+            <div class="bat bat-1"><dc-import name="Etoile" size="78" hint-size="78px,39px"></dc-import></div>
+            <div class="bat bat-2"><dc-import name="Etoile" size="54" hint-size="54px,27px"></dc-import></div>
+            <div class="bat bat-3"><dc-import name="Etoile" size="112" hint-size="112px,56px"></dc-import></div>
+            <div class="bat bat-4"><dc-import name="Etoile" size="40" hint-size="40px,20px"></dc-import></div>
+            <div class="bat bat-5"><dc-import name="Etoile" size="60" hint-size="60px,30px"></dc-import></div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{showParty}}" hint-placeholder-val="{{ false }}">
+          <div class="fxw" data-zone="E3-feux-d-artifice"><svg class="fw" viewBox="0 0 100 100" aria-hidden="true" style="left: 20px; top: 120px; width: 170px; height: 170px; animation-delay: 0s;" fill="none" stroke="#ff6f91" stroke-width="3" stroke-linecap="round"><path d="M50 30 V8" transform="rotate(0 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(18 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(36 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(54 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(72 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(90 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(108 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(126 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(144 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(162 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(180 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(198 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(216 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(234 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(252 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(270 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(288 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(306 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(324 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(342 50 50)" fill="#ff6f91" stroke="none"></circle></svg><svg class="fw" viewBox="0 0 100 100" aria-hidden="true" style="left: 210px; top: 60px; width: 150px; height: 150px; animation-delay: 0.5s;" fill="none" stroke="#63e0c4" stroke-width="3" stroke-linecap="round"><path d="M50 30 V8" transform="rotate(0 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(18 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(36 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(54 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(72 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(90 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(108 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(126 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(144 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(162 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(180 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(198 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(216 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(234 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(252 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(270 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(288 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(306 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(324 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(342 50 50)" fill="#63e0c4" stroke="none"></circle></svg><svg class="fw" viewBox="0 0 100 100" aria-hidden="true" style="left: 110px; top: 200px; width: 190px; height: 190px; animation-delay: 1.1s;" fill="none" stroke="#ffc94a" stroke-width="3" stroke-linecap="round"><path d="M50 30 V8" transform="rotate(0 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(18 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(36 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(54 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(72 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(90 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(108 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(126 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(144 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(162 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(180 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(198 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(216 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(234 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(252 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(270 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(288 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(306 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(324 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(342 50 50)" fill="#ffc94a" stroke="none"></circle></svg><svg class="fw" viewBox="0 0 100 100" aria-hidden="true" style="left: 230px; top: 230px; width: 120px; height: 120px; animation-delay: 1.7s;" fill="none" stroke="#fbf3dc" stroke-width="3" stroke-linecap="round"><path d="M50 30 V8" transform="rotate(0 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(18 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(36 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(54 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(72 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(90 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(108 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(126 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(144 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(162 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(180 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(198 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(216 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(234 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(252 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(270 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(288 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(306 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(324 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(342 50 50)" fill="#fbf3dc" stroke="none"></circle></svg></div><div data-zone="E3-pluie-confettis">
+            <sc-for list="{{candies}}" as="c" hint-placeholder-count="20">
+              <div class="candy" style="left: {{c.left}}px; width: {{c.w}}px; animation-delay: {{c.delay}}s; animation-duration: {{c.dur}}s;">
+                <div class="candy-spin" style="animation-duration: {{c.spin}}s;">
+                  <sc-if value="{{c.wrap}}" hint-placeholder-val="{{ true }}">
+                    <svg viewBox="0 0 30 16"><rect x="5" y="3" width="20" height="10" rx="2" fill="{{c.c1}}" transform="rotate(-16 15 8)"></rect></svg>
+                  </sc-if>
+                  <sc-if value="{{c.corn}}" hint-placeholder-val="{{ false }}">
+                    <svg viewBox="0 0 18 22"><path d="M9 11 l0 0 M9 2 l2.2 5 5.3.5 -4 3.600 1.200 5.400 -4.700-2.800 -4.700 2.800 1.200-5.400 -4-3.600 5.300-.5z" fill="{{c.c1}}"></path></svg>
+                  </sc-if>
+                  <sc-if value="{{c.lolly}}" hint-placeholder-val="{{ false }}">
+                    <svg viewBox="0 0 24 34"><path d="M6 2 C22 8 2 14 16 19 C24 23 8 27 16 32" stroke="{{c.c2}}" stroke-width="3.500" fill="none" stroke-linecap="round"></path></svg>
+                  </sc-if>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          <div data-zone="E3-boules-en-fete">
+            <div class="pk-rise" style="left: -16px; animation-delay: 0s;"><dc-import name="Boule" size="130" mood="rire" hint-size="130px,118px"></dc-import></div>
+            <div class="pk-rise" style="left: 118px; animation-delay: .12s;"><dc-import name="Boule" size="156" mood="rire" hint-size="156px,142px"></dc-import></div>
+            <div class="pk-rise" style="right: -16px; animation-delay: .24s;"><dc-import name="Boule" size="130" mood="rire" hint-size="130px,118px"></dc-import></div>
+          </div>
+          <div class="banner" data-zone="E3-banniere">
+            <span class="banner-title">{{bannerTitle}}</span><span class="banner-year">Bonne année 2027</span>
+            <span class="banner-lot">{{bannerLot}}</span>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{showGhost}}" hint-placeholder-val="{{ false }}">
+          <div class="fxw" data-zone="E3-feux-partie-suivante"><svg class="fw" viewBox="0 0 100 100" aria-hidden="true" style="left: 10px; top: 330px; width: 130px; height: 130px; animation-delay: 0.4s;" fill="none" stroke="#ffc94a" stroke-width="3" stroke-linecap="round"><path d="M50 30 V8" transform="rotate(0 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(18 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(36 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(54 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(72 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(90 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(108 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(126 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(144 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(162 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(180 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(198 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(216 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(234 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(252 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(270 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(288 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(306 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(324 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(342 50 50)" fill="#ffc94a" stroke="none"></circle></svg><svg class="fw" viewBox="0 0 100 100" aria-hidden="true" style="left: 220px; top: 280px; width: 150px; height: 150px; animation-delay: 0.8s;" fill="none" stroke="#ff6f91" stroke-width="3" stroke-linecap="round"><path d="M50 30 V8" transform="rotate(0 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(18 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(36 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(54 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(72 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(90 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(108 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(126 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(144 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(162 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(180 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(198 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(216 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(234 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(252 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(270 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(288 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(306 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(324 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(342 50 50)" fill="#ff6f91" stroke="none"></circle></svg><svg class="fw" viewBox="0 0 100 100" aria-hidden="true" style="left: 90px; top: 480px; width: 140px; height: 140px; animation-delay: 1.2s;" fill="none" stroke="#63e0c4" stroke-width="3" stroke-linecap="round"><path d="M50 30 V8" transform="rotate(0 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(18 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(36 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(54 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(72 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(90 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(108 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(126 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(144 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(162 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(180 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(198 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(216 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(234 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(252 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(270 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(288 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(306 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(324 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(342 50 50)" fill="#63e0c4" stroke="none"></circle></svg><svg class="fw" viewBox="0 0 100 100" aria-hidden="true" style="left: 240px; top: 540px; width: 110px; height: 110px; animation-delay: 1.5s;" fill="none" stroke="#fbf3dc" stroke-width="3" stroke-linecap="round"><path d="M50 30 V8" transform="rotate(0 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(18 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(36 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(54 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(72 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(90 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(108 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(126 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(144 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(162 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(180 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(198 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(216 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(234 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(252 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(270 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(288 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(306 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(324 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(342 50 50)" fill="#fbf3dc" stroke="none"></circle></svg></div>
+          <div class="ghost-fly" data-zone="E3-papillon"><dc-import name="Papillon" size="120" mood="coucou" hint-size="120px,146px"></dc-import></div>
+          <div class="announce" data-zone="E3-annonce-partie">
+            <div class="announce-card">
+              <span class="ann-y">2027</span><span class="ann-k">{{partieLabel}}</span>
+              <span class="ann-t">{{partieName}}</span>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h1>Bonne année ! Le direct, comme le 3 janvier</h1>
+    <p>Chaque bouton simule un message reçu par le téléphone. À l'ouverture de la page, rien ne se joue : le tableau s'affiche tel quel, et seul le décor bouge.</p>
+    <div class="btns">
+      <button class="btn btn-main" type="button" onClick="{{draw}}">Nouveau numéro <small>1,6 s</small></button>
+      <button class="btn" type="button" onClick="{{undo}}">Annuler le dernier <small>0,8 s</small></button>
+      <button class="btn" type="button" onClick="{{line}}">Ligne gagnée <small>4 s</small></button>
+      <button class="btn" type="button" onClick="{{bingo}}">Bingo <small>5 s</small></button>
+      <button class="btn" type="button" onClick="{{next}}">Partie suivante <small>3 s</small></button>
+      <button class="btn" type="button" onClick="{{nextPause}}">Partie suivante, puis pause <small>3 s</small></button>
+    </div>
+    <div class="log" aria-live="polite"><b>Ce que voit le joueur</b>{{log}}</div>
+    <div class="times">
+      <span>Étoiles filantes</span><span>5 tailles, traînée scintillante</span>
+      <span>Confettis</span><span>26 par ligne, 40 au bingo, plus 4 feux</span>
+      <span>Boules de fête</span><span>sortie en ressort, sans-gêne qui se déroule</span>
+      <span>Papillon</span><span>les numéros partent en feu d'artifice, colonne par colonne</span>
+      <span>Calmer</span><span>bouton de l'en-tête du téléphone</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1100,"height":980}}'>
+var PARTIES = ["Le carton d'ouverture", "La ronde des bulles", "La pluie de confettis", "Les douze coups", "Le feu d'artifice", "Les bonnes résolutions", "La galette", "La grande finale"];
+var LOTS = ["Panier gourmand du réveillon", "Bon d'achat 50 €", "Coffret de chocolats"];
+var CANDY_COLORS = [["#ffc94a", "#ffe08a"], ["#63e0c4", "#b9f3e6"], ["#ff6f91", "#ffc0cf"], ["#fbf3dc", "#ffc94a"]];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      drawn: [12, 25, 37, 48, 61, 72, 84], partie: 2, won: 0,
+      fx: null, k: "a", old: null, oldMode: "draw", fresh: false,
+      mood: "idle", calm: false, pause: false, wave: false,
+      bannerTitle: "", bannerLot: "",
+      log: "Page ouverte : le tableau s'affiche tel quel, sans animation d'événement (RG-27)."
+    };
+    this.timers = [];
+    this.pendingClear = false;
+    this.pendingPause = false;
+  }
+  componentWillUnmount() { this.timers.forEach(clearTimeout); }
+  later(ms, fn) { this.timers.push(setTimeout(fn, ms)); }
+  flush() {
+    this.timers.forEach(clearTimeout);
+    this.timers = [];
+    if (this.pendingClear) {
+      this.pendingClear = false;
+      var pause = this.pendingPause;
+      this.pendingPause = false;
+      this.setState({ drawn: [], wave: false, fresh: false, old: null, pause: pause });
+    }
+  }
+  play(fx, ms) {
+    var calm = this.state.calm;
+    this.setState({ fx: null });
+    if (calm) { return; }
+    this.later(30, () => this.setState({ fx: fx }));
+    this.later(ms, () => this.setState({ fx: null, mood: "idle" }));
+  }
+  toggle(k) { return k === "a" ? "b" : "a"; }
+
+  renderVals() {
+    var s = this.state;
+    var drawn = s.drawn;
+    var last = drawn.length ? drawn[drawn.length - 1] : null;
+    var cells = [];
+    for (var v = 1; v <= 90; v++) {
+      var on = drawn.indexOf(v) >= 0;
+      var isLast = v === last;
+      var cls = "cell" + (on ? " on" : "") + (isLast ? " last" : "");
+      if (isLast && s.fresh && s.oldMode === "draw") { cls += " ign-" + s.k; }
+      if (s.fresh && s.oldMode === "undo" && v === s.old) { cls += " unlit-" + s.k; }
+      if (s.wave && on) { cls += " out"; }
+      cells.push({ value: v, cls: cls, isLast: isLast, outDelay: (0.30 + 0.13 * ((v - 1) % 10)).toFixed(2) });
+    }
+    var tilts = [-2, 1.5, -1, 2, -1.5];
+    var prev = drawn.slice(0, -1).reverse().slice(0, 5).map((n, i) => ({
+      n: n,
+      cls: "tomb" + (i === 0 && s.fresh && s.oldMode === "draw" ? " tomb-in-" + s.k : ""),
+      tilt: tilts[i]
+    }));
+    var count = s.fx === "bingo" ? 40 : 26;
+    var candies = [];
+    for (var i = 0; i < count; i++) {
+      var kind = i % 3;
+      var col = CANDY_COLORS[i % 4];
+      var dur = 2.3 + ((i * 13) % 10) / 10;
+      candies.push({
+        left: ((i * 73) % 350) + 6,
+        w: kind === 0 ? 30 : kind === 1 ? 18 : 22,
+        delay: (((i * 37) % 100) / 100 * (s.fx === "bingo" ? 1.8 : 1.2)).toFixed(2),
+        dur: dur.toFixed(2),
+        spin: (dur * 0.62).toFixed(2),
+        wrap: kind === 0, corn: kind === 1, lolly: kind === 2,
+        c1: col[0], c2: col[1]
+      });
+    }
+    var lots = LOTS.map((name, idx) => ({ name: name, won: idx < s.won }));
+    return {
+      screenCls: "screen" + (s.calm ? " calm" : ""),
+      inGame: !s.pause, inPause: s.pause,
+      lastText: last === null ? "—" : String(last),
+      numCls: s.fresh ? (s.oldMode === "undo" ? "num num-back-" : "num num-ign-") + s.k : "num",
+      oldText: s.fresh && s.old !== null ? String(s.old) : "",
+      oldCls: s.fresh && s.old !== null ? "num-old num-smoke-" + s.k : "num-old num-hide",
+      prev: prev, cells: cells, drawnCount: drawn.length,
+      partieLabel: "Partie " + s.partie + " sur 8",
+      partieName: PARTIES[(s.partie - 1) % 8],
+      lots: lots, mood: s.mood, calm: s.calm,
+      showBats: s.fx === "bats" || s.fx === "bingo",
+      showParty: s.fx === "ligne" || s.fx === "bingo",
+      showGhost: s.fx === "ghost",
+      bannerTitle: s.bannerTitle, bannerLot: s.bannerLot,
+      bannerZone: s.fx === "bingo" ? "E3-banniere-bingo" : "E3-banniere-ligne",
+      candies: candies, log: s.log,
+      draw: () => this.draw(), undo: () => this.undo(), line: () => this.line(), bingo: () => this.bingo(),
+      next: () => this.next(false), nextPause: () => this.next(true),
+      toggleCalm: () => { this.flush(); this.setState((st) => ({ calm: !st.calm, fx: null, mood: "idle", log: st.calm ? "Animations pleines : le décor bouge de nouveau." : "Animations calmes : décor figé, les changements se lisent par un simple fondu (RG-34)." })); }
+    };
+  }
+
+  draw() {
+    this.flush();
+    this.setState((st) => {
+      var pool = [];
+      for (var n = 1; n <= 90; n++) { if (st.drawn.indexOf(n) < 0) { pool.push(n); } }
+      if (!pool.length) { return null; }
+      var pick = pool[Math.floor(Math.random() * pool.length)];
+      var last = st.drawn.length ? st.drawn[st.drawn.length - 1] : null;
+      return {
+        drawn: st.drawn.concat([pick]), old: last, oldMode: "draw", fresh: true, k: this.toggle(st.k),
+        pause: false, mood: st.calm ? "idle" : "sourire",
+        log: "Le " + pick + " sort. Des étoiles filantes traversent l'écran, le numéro s'embrase, sa case s'allume et la boule sourit."
+      };
+    });
+    this.play("bats", 1700);
+  }
+  undo() {
+    this.flush();
+    this.setState((st) => {
+      if (!st.drawn.length) { return null; }
+      var removed = st.drawn[st.drawn.length - 1];
+      return {
+        drawn: st.drawn.slice(0, -1), old: removed, oldMode: "undo", fresh: true, k: this.toggle(st.k),
+        log: "Le " + removed + " est annulé : il part en fumée et sa case s'éteint. Pas d'étoiles filantes."
+      };
+    });
+    this.setState({ fx: null });
+  }
+  line() {
+    this.flush();
+    this.setState((st) => {
+      var lot = LOTS[Math.min(st.won, LOTS.length - 1)];
+      return { won: Math.min(st.won + 1, LOTS.length), bannerTitle: "Ligne gagnée !", bannerLot: lot, mood: "idle",
+        log: "Ligne gagnée : trois boules surgissent en soufflant dans leur sans-gêne, confettis et feux d'artifice, le lot « " + lot + " » s'affiche puis se barre dans la liste." };
+    });
+    this.play("ligne", 4300);
+  }
+  bingo() {
+    this.flush();
+    this.setState({ bannerTitle: "Bingo !", bannerLot: "Le gros lot du bingo",
+      log: "Bingo : comme la ligne, en plus fort, avec la nuée d'étoiles filantes." });
+    this.play("bingo", 5300);
+  }
+  next(withPause) {
+    this.flush();
+    var calm = this.state.calm;
+    this.setState((st) => ({ partie: st.partie + 1, won: 0, wave: !calm, fresh: false,
+      log: withPause
+        ? "Partie suivante avec pause : le papillon passe d'abord, puis l'écran Pause s'affiche (RG-32)."
+        : "Partie suivante : le papillon traverse la grille et les numéros sortis partent en feu d'artifice, colonne par colonne, puis la nouvelle partie s'annonce." }));
+    this.pendingClear = true;
+    this.pendingPause = withPause;
+    if (calm) { this.flush(); return; }
+    this.play("ghost", withPause ? 2600 : 4000);
+    this.later(2300, () => {
+      if (this.pendingClear) {
+        this.pendingClear = false;
+        var pause = this.pendingPause;
+        this.pendingPause = false;
+        this.setState({ drawn: [], wave: false, old: null, pause: pause });
+      }
+    });
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Démo du direct Nouvel An</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..900&amp;family=Libre+Franklin:wght@400;600;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+.demo{font-family:"Libre Franklin",system-ui,sans-serif;color:#fbf3dc}
+.phone{position:relative;width:390px;height:844px;padding:10px;border-radius:52px;background:#1b2040;box-shadow:0 0 0 1px #333b6b,0 40px 80px rgba(0,0,0,.55)}
+.screen{position:relative;width:390px;height:844px;overflow:hidden;border-radius:42px;background:#0a1030}
+.scroller{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.scroller::-webkit-scrollbar{display:none}
+.calm .deco,.calm .deco *{animation:none !important;transition:none !important}
+
+.fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:6}
+.bat{position:absolute;left:0;top:0;will-change:transform;animation-fill-mode:both;animation-timing-function:linear}
+.bat-1{animation-name:fly-1;animation-duration:1.5s}
+.bat-2{animation-name:fly-2;animation-duration:1.7s;animation-delay:.1s}
+.bat-3{animation-name:fly-3;animation-duration:1.15s;animation-delay:.22s;opacity:.95}
+.bat-4{animation-name:fly-4;animation-duration:1.8s;animation-delay:.32s;opacity:.7}
+.bat-5{animation-name:fly-5;animation-duration:1.5s;animation-delay:.42s}
+@keyframes fly-1{from{transform:translate(-110px,260px) rotate(-18.7deg)}to{transform:translate(480px,60px) rotate(-18.7deg)}}
+@keyframes fly-2{from{transform:translate(470px,330px) rotate(-166.9deg)}to{transform:translate(-130px,190px) rotate(-166.9deg)}}
+@keyframes fly-3{from{transform:translate(-160px,600px) rotate(-17.1deg) scale(1.15)}to{transform:translate(490px,400px) rotate(-17.1deg) scale(1.15)}}
+@keyframes fly-4{from{transform:translate(-70px,120px) rotate(-8.7deg)}to{transform:translate(450px,40px) rotate(-8.7deg)}}
+@keyframes fly-5{from{transform:translate(470px,160px) rotate(-166.7deg)}to{transform:translate(-120px,20px) rotate(-166.7deg)}}
+
+.candy{position:absolute;top:0;animation-name:candy-fall;animation-fill-mode:both}
+.candy-spin{animation-name:candy-spin;animation-timing-function:linear;animation-fill-mode:forwards}
+.candy svg{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+@keyframes candy-fall{0%{transform:translateY(-60px);opacity:1}80%{opacity:1}100%{transform:translateY(860px);opacity:0}}
+@keyframes candy-spin{from{transform:rotate(0)}to{transform:rotate(520deg)}}
+
+.pk-rise{position:absolute;bottom:-12px;animation:pk-rise 4.2s both}
+@keyframes pk-rise{
+0%{transform:translateY(120%);animation-timing-function:cubic-bezier(.2,.9,.3,1.25)}
+22%{transform:translateY(0)}
+84%{transform:translateY(0);animation-timing-function:cubic-bezier(.6,0,.9,.4)}
+100%{transform:translateY(130%)}}
+
+.ann-y{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:900;font-size:76px;line-height:1;color:#ffc94a;text-shadow:0 0 24px rgba(255,201,74,.6)}
+.banner-year{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:700;font-size:15px;color:#3a46a0}
+.banner{position:absolute;left:22px;right:22px;top:322px;padding:16px 20px 18px;border-radius:22px;background:#fbf3dc;color:#111538;box-shadow:0 22px 48px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:4px;animation:banner 4.2s both}
+.banner-title{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:900;font-size:34px;line-height:1;color:#b0245f;letter-spacing:-.01em}
+.banner-lot{font-size:17px;font-weight:700}
+@keyframes banner{
+0%{opacity:0;transform:translateY(18px) scale(.9)}
+9%{opacity:1;transform:translateY(-3px) scale(1.03)}
+15%{transform:translateY(0) scale(1)}
+86%{opacity:1;transform:translateY(0)}
+100%{opacity:0;transform:translateY(-10px)}}
+
+.ghost-fly{position:absolute;top:430px;left:0;animation:gh-cross 2.6s linear both}
+@keyframes gh-cross{from{transform:translate(-150px,0px)}to{transform:translate(440px,0px)}}
+.announce{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(18,10,28,.78);animation:ann 1.8s 2.2s both}
+.announce-card{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:0 32px}
+@keyframes ann{0%{opacity:0}14%{opacity:1}82%{opacity:1}100%{opacity:0}}
+.ann-k{font-family:Fraunces,Georgia,serif;font-style:italic;font-size:18px;color:#b7c0ea}
+.ann-t{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:40px;line-height:1.02;color:#fbf3dc}
+
+.fog{position:absolute;left:0;right:0;bottom:0;height:130px;pointer-events:none;z-index:4;overflow:hidden}
+.fog-a,.fog-b{position:absolute;bottom:-30px;left:0;width:200%;height:120px;background:radial-gradient(60px 40px at 10% 60%,rgba(190,205,255,.16),transparent),radial-gradient(90px 50px at 30% 70%,rgba(190,205,255,.13),transparent),radial-gradient(70px 40px at 55% 55%,rgba(190,205,255,.15),transparent),radial-gradient(100px 55px at 80% 70%,rgba(190,205,255,.12),transparent);animation:fog 40s linear infinite}
+.fog-b{bottom:-46px;opacity:.8;animation-duration:62s;animation-direction:reverse}
+@keyframes fog{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+.pause{position:relative;min-height:844px;padding:12px 16px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px}
+.sky{position:relative;height:250px;margin:0 -16px;overflow:hidden}
+.moon{position:absolute;top:34px;right:46px;width:120px;height:120px;border-radius:50%;background:#f6ecd2;box-shadow:0 0 60px 18px rgba(246,236,210,.16);animation:moon 7s ease-in-out infinite}
+@keyframes moon{50%{box-shadow:0 0 80px 26px rgba(246,236,210,.22)}}
+.witch{position:absolute;top:66px;left:0;width:96px;animation:witch 11s linear infinite}
+@keyframes witch{0%,52%{transform:translate(-120px,30px) rotate(-6.5deg)}86%,100%{transform:translate(440px,-34px) rotate(-6.5deg)}}
+.cauldron-wrap{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%)}
+.pause h1{margin:0;font-family:Fraunces,Georgia,serif;font-weight:900;font-size:64px;line-height:.95;letter-spacing:-.02em;color:#fbf3dc}
+.lede{margin:0;font-size:16px;line-height:1.45;color:#b7c0ea}
+.card{display:flex;flex-direction:column;gap:8px;padding:16px 18px;border-radius:18px;background:#141d48}
+.card-k{font-family:Fraunces,Georgia,serif;font-style:italic;font-size:16px;color:#b7c0ea}
+.card-t{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:24px;line-height:1.1}
+.bingo-n{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;color:#fbf3dc}
+
+.panel{display:flex;flex-direction:column;gap:22px;width:560px}
+.panel h1{margin:0;font-family:Fraunces,Georgia,serif;font-weight:900;font-size:44px;line-height:1;letter-spacing:-.02em;color:#fbf3dc}
+.panel p{margin:0;font-size:16px;line-height:1.5;color:#c6cdf0}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.btn{height:54px;border:0;border-radius:14px;background:#222d66;color:#fbf3dc;font:700 15px "Libre Franklin",system-ui,sans-serif;cursor:pointer;text-align:left;padding:0 18px;display:flex;align-items:center;justify-content:space-between}
+.btn:hover{background:#2d3a7d}
+.btn:focus-visible{outline:3px solid #ffe08a;outline-offset:2px}
+.btn-main{background:#ffc94a;color:#111538}
+.btn-main:hover{background:#ffd873}
+.btn small{font-weight:600;font-size:13px;opacity:.7}
+.log{padding:16px 18px;border-radius:14px;background:#141d48;font-size:15px;line-height:1.5;color:#fbf3dc;min-height:72px}
+.log b{display:block;font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;font-size:15px;color:#b7c0ea;margin-bottom:4px}
+.times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px;font-size:14px;color:#c6cdf0}
+.times span:nth-child(odd){color:#fbf3dc;font-weight:700}
+.year{position:absolute;font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:900;line-height:1;letter-spacing:-.01em;color:#ffe08a;text-shadow:0 0 18px rgba(255,201,74,.65);animation:year 4.5s ease-in-out infinite;white-space:nowrap}
+@keyframes year{50%{text-shadow:0 0 30px rgba(255,201,74,.95);transform:translateY(-2px)}}
+.fw{position:absolute;pointer-events:none;opacity:.22;animation:fw 5.5s ease-out infinite}
+@keyframes fw{0%{opacity:0;transform:scale(.15)}8%{opacity:1}30%{opacity:.7;transform:scale(1)}48%,100%{opacity:0;transform:scale(1.12) translateY(8px)}}
+.fxw .fw{opacity:0;animation-duration:1.9s;animation-iteration-count:2}
+.banner{z-index:3}
+.fog-a,.fog-b{height:170px;background:radial-gradient(2px 2px at 8% 20%,#fff,transparent),radial-gradient(3px 3px at 19% 70%,#dfe8ff,transparent),radial-gradient(2px 2px at 31% 40%,#fff,transparent),radial-gradient(2.5px 2.5px at 44% 82%,#fff,transparent),radial-gradient(2px 2px at 57% 30%,#dfe8ff,transparent),radial-gradient(3px 3px at 69% 62%,#fff,transparent),radial-gradient(2px 2px at 82% 18%,#fff,transparent),radial-gradient(2.5px 2.5px at 93% 74%,#dfe8ff,transparent),radial-gradient(90px 40px at 30% 100%,rgba(190,205,255,.18),transparent),radial-gradient(110px 40px at 75% 100%,rgba(190,205,255,.18),transparent);opacity:.65}
+.fog-b{opacity:.4}
+@media (prefers-reduced-motion: reduce){.deco,.deco *,.fw{animation:none !important}}
+@media (prefers-reduced-motion: reduce){.fx{display:none}}
+</style>
+</head>
+<body>
+<div class="demo" style="width: 1100px; height: 980px; box-sizing: border-box; padding: 58px 60px; background: #060a1f; display: flex; gap: 70px; align-items: flex-start;">
+  <div class="phone">
+    <div class="{{screenCls}}" data-zone="E2-ecran">
+      <div class="scroller">
+        <sc-if value="{{inGame}}" hint-placeholder-val="{{ true }}">
+          
+<div class="{{rootCls}}" style="width: 390px; min-height: 1400px;">
+
+  <header class="top">
+    <a class="back" href="#" data-zone="E2-retour"><svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 L5 8 L10 13"></path></svg><span>Loto du Nouvel An</span></a>
+    <div class="top-r">
+      <span class="live" role="status" data-zone="E2-etat-connexion"><svg class="deco" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0 L10 6 L16 8 L10 10 L8 16 L6 10 L0 8 L6 6 Z" fill="#ffe08a"></path></svg>En direct</span>
+      <button class="calm-btn" type="button" aria-pressed="{{calmPressed}}" aria-label="{{calmAria}}" onClick="{{toggleCalm}}" data-zone="E5-bouton-animations"><svg viewBox="0 0 18 18" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M11.5 2.2 A7 7 0 1 0 15.8 12.4 A5.6 5.6 0 0 1 11.5 2.2 Z"></path></svg><span>{{calmLabel}}</span></button>
+    </div>
+  </header>
+
+  <section class="hero" aria-live="polite" data-zone="E2-dernier-numero">
+    <div class="hero-sky deco" aria-hidden="true" data-zone="E2-scene-ciel">
+      <span class="star" style="left: 30px; top: 30px;"></span>
+      <span class="star" style="left: 140px; top: 18px; animation-delay: -2s;"></span>
+      <span class="star" style="left: 212px; top: 54px; animation-delay: -3.4s;"></span>
+      <span class="star" style="left: 96px; top: 74px; animation-delay: -1.2s;"></span>
+      <span class="star" style="left: 262px; top: 22px; animation-delay: -4.1s;"></span>
+      <span class="star" style="left: 330px; top: 120px; animation-delay: -2.6s;"></span>
+      <div class="year" style="top: 16px; right: 20px; font-size: 28px;">2027</div>
+      <div class="num-glow"></div><svg class="fw" viewBox="0 0 100 100" aria-hidden="true" style="left: 8px; top: 120px; width: 90px; height: 90px; animation-delay: 0s;" fill="none" stroke="#ff6f91" stroke-width="3" stroke-linecap="round"><path d="M50 30 V8" transform="rotate(0 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(18 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(36 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(54 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(72 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(90 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(108 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(126 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(144 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(162 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(180 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(198 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(216 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(234 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(252 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(270 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(288 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(306 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(324 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(342 50 50)" fill="#ff6f91" stroke="none"></circle></svg><svg class="fw" viewBox="0 0 100 100" aria-hidden="true" style="left: 250px; top: 150px; width: 74px; height: 74px; animation-delay: -2.2s;" fill="none" stroke="#63e0c4" stroke-width="3" stroke-linecap="round"><path d="M50 30 V8" transform="rotate(0 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(18 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(36 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(54 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(72 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(90 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(108 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(126 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(144 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(162 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(180 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(198 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(216 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(234 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(252 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(270 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(288 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(306 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(324 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(342 50 50)" fill="#63e0c4" stroke="none"></circle></svg><svg class="fw" viewBox="0 0 100 100" aria-hidden="true" style="left: 190px; top: 0px; width: 64px; height: 64px; animation-delay: -3.8s;" fill="none" stroke="#ffc94a" stroke-width="3" stroke-linecap="round"><path d="M50 30 V8" transform="rotate(0 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(18 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(36 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(54 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(72 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(90 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(108 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(126 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(144 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(162 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(180 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(198 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(216 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(234 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(252 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(270 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(288 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(306 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(324 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(342 50 50)" fill="#ffc94a" stroke="none"></circle></svg>
+    </div>
+    <span class="hw-k" style="position: relative;">Dernier numéro</span>
+    <div class="num-wrap">
+      <span class="{{oldCls}}" aria-hidden="true">{{oldText}}</span>
+      <span class="{{numCls}}">{{lastText}}</span>
+    </div>
+    <div class="hero-pk deco" aria-hidden="true" data-zone="E2-boule"><dc-import name="Boule" size="104" mood="{{mood}}" hint-size="104px,95px"></dc-import></div>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 4px;" data-zone="E2-precedents">
+    <span class="hw-k">Les cinq d'avant</span>
+    <div class="tombs">
+      <sc-for list="{{prev}}" as="t" hint-placeholder-count="5">
+        <span class="{{t.cls}}" style="--t: {{t.tilt}}deg;">{{t.n}}</span>
+      </sc-for>
+    </div>
+    <div class="ground"></div>
+  </section>
+
+  <section class="board" data-zone="E2-grille">
+    <div class="board-h"><span class="hw-k">Tous les numéros</span><b>{{drawnCount}} sortis</b></div>
+    <svg class="web deco" viewBox="0 0 120 40" fill="none" aria-hidden="true"><path d="M0 4 Q30 26 60 12 Q90 0 120 22" stroke="rgba(190,205,255,.45)" stroke-width="1"></path><g class="bulbs"><circle cx="14" cy="16" r="4" fill="#ffc94a"></circle><circle cx="36" cy="20" r="4" fill="#ff6f91"></circle><circle cx="60" cy="15" r="4" fill="#63e0c4"></circle><circle cx="84" cy="10" r="4" fill="#ffe08a"></circle><circle cx="106" cy="17" r="4" fill="#ff6f91"></circle></g></svg>
+    <div class="disco deco" aria-hidden="true" data-zone="E2-boule-a-facettes"><span class="thread"></span><svg class="spider-b" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#aab6e8"></circle><path d="M2 12 H22 M4 6.5 H20 M4 17.5 H20 M12 2 V22 M7 3.5 Q4 12 7 20.500 M17 3.500 Q20 12 17 20.500" stroke="#3a46a0" stroke-width=".9" fill="none"></path><circle cx="8.500" cy="8.500" r="2.500" fill="#ffffff"></circle></svg></div>
+    <div class="grid" role="img" aria-label="Grille des numéros 1 à 90">
+      <sc-for list="{{cells}}" as="cell" hint-placeholder-count="90">
+        <span class="{{cell.cls}}" style="--d: {{cell.outDelay}}s;">{{cell.value}}<sc-if value="{{cell.isLast}}" hint-placeholder-val="{{ false }}"><svg class="flame deco" viewBox="0 0 24 24" aria-hidden="true" data-zone="E2-case-derniere" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M12 7 V1 M12 17 V23" stroke="#fff0b8"></path><path d="M7 12 H1 M17 12 H23" stroke="#ff6f91"></path><path d="M8.500 8.500 L4.500 4.500 M15.500 15.500 L19.500 19.500 M15.500 8.500 L19.500 4.500 M8.500 15.500 L4.500 19.500" stroke="#63e0c4"></path><circle cx="12" cy="12" r="3.500" fill="#ffe08a" stroke="none"></circle></svg></sc-if></span>
+      </sc-for>
+    </div>
+  </section>
+
+  <section class="card" data-zone="E2-partie">
+    <span class="hw-k">{{partieLabel}}</span>
+    <span class="card-t">{{partieName}}</span>
+    <div class="chips">
+      <sc-for list="{{chips}}" as="chip" hint-placeholder-count="2"><span class="{{chip.cls}}">{{chip.label}}</span></sc-for>
+    </div>
+    <div class="lots" data-zone="E2-lots">
+      <span class="hw-k" style="font-size: 16px;">À gagner sur cette ligne</span>
+      <sc-for list="{{lots}}" as="lot" hint-placeholder-count="3">
+        <sc-if value="{{lot.won}}" hint-placeholder-val="{{ false }}"><span class="lot-won"><s>{{lot.name}}</s><em>gagné</em></span></sc-if>
+        <sc-if value="{{lot.open}}" hint-placeholder-val="{{ true }}"><span class="lot">{{lot.name}}</span></sc-if>
+      </sc-for>
+    </div>
+  </section>
+
+  <section class="card bingo" data-zone="E2-bingo">
+    <span class="hw-k">Bingo</span>
+    <span class="bingo-n">7 · 19 · 33 · 58 · 81</span>
+  </section>
+
+  <div class="fog deco" aria-hidden="true" data-zone="E2-neige"><div class="fog-a"></div><div class="fog-b"></div></div>
+</div>
+
+        </sc-if>
+        <sc-if value="{{inPause}}" hint-placeholder-val="{{ false }}">
+          <section class="pause" data-zone="E4-pause">
+            <div class="sky deco" aria-hidden="true">
+              <div class="year" style="top: 16px; right: 20px; font-size: 28px;">2027</div>
+              <svg class="witch" data-zone="E4-fusee" viewBox="0 0 100 46" aria-hidden="true"><path d="M4 24 Q30 18 52 18 L52 30 Q30 30 4 24 Z" fill="#ffc94a" opacity=".7"></path><path d="M50 14 H76 Q92 20 96 24 Q92 28 76 34 H50 Z" fill="#ff6f91"></path><path d="M50 14 L40 6 L62 14 Z M50 34 L40 42 L62 34 Z" fill="#63e0c4"></path><circle cx="74" cy="24" r="5" fill="#fbf3dc"></circle></svg>
+              <div class="cauldron-wrap" data-zone="E4-seau">
+<div class="{{cls}}" style="position: relative; width: {{w}}px; height: {{h}}px;">
+  <svg viewBox="0 0 160 150" aria-hidden="true">
+    <g class="bottle"><g transform="rotate(14 90 90)">
+      <path d="M78 100 L78 62 Q78 52 84 44 L84 20 L100 20 L100 44 Q106 52 106 62 L106 100 Z" fill="#1f7a63"></path>
+      <rect x="83" y="18" width="18" height="16" rx="3" fill="#ffc94a"></rect>
+      <rect x="78" y="58" width="28" height="18" fill="#fbf3dc"></rect>
+      <path class="cork" d="M85 6 Q92 2 99 6 L97 18 L87 18 Z" fill="#d9a05c"></path>
+    </g></g>
+    <circle class="bub" cx="104" cy="30" r="5" fill="none" stroke="#fbf3dc" stroke-width="1.8"></circle><circle class="bub" cx="96" cy="26" r="3" fill="#fbf3dc"></circle><circle class="bub" cx="112" cy="36" r="3.5" fill="#ffe08a"></circle><circle class="bub" cx="100" cy="34" r="2.5" fill="#fbf3dc"></circle>
+    <path d="M32 82 L46 144 Q80 154 114 144 L128 82 Z" fill="#aab6e8"></path>
+    <path d="M32 82 L46 144 Q58 148 68 149 L58 82 Z" fill="#dfe5fb" opacity=".7"></path>
+    <ellipse cx="80" cy="82" rx="49" ry="9" fill="#dfe5fb"></ellipse>
+    <g fill="#f4f8ff" opacity=".92"><path d="M40 80 L52 70 L64 82 Z"></path><path d="M60 82 L70 72 L82 84 Z"></path><path d="M96 82 L108 70 L122 80 Z"></path></g>
+    <path d="M62 108 l4 9 10 1 -8 6 3 10 -9-6 -9 6 3-10 -8-6 10-1z" fill="#ffc94a"></path>
+  </svg>
+</div>
+</div>
+            </div>
+            <h1>Pause</h1>
+            <p class="lede">On reprend dans quelques minutes. Gardez la page ouverte, le tableau repartira tout seul.</p>
+            <div class="card">
+              <span class="card-k">Bingo</span>
+              <span class="bingo-n">7 · 19 · 33 · 58 · 81</span>
+            </div>
+            <div class="card">
+              <span class="card-k">Ensuite, {{partieLabel}}</span>
+              <span class="card-t">{{partieName}}</span>
+              <span style="font-size: 16px; color: #fbf3dc;">1 ligne · Panier garni, Bon d'achat 30 €</span>
+            </div>
+          </section>
+        </sc-if>
+      </div>
+
+      <div class="fog deco" aria-hidden="true" data-zone="E2-neige"><div class="fog-a"></div><div class="fog-b"></div></div>
+
+      <div class="fx" aria-hidden="true">
+        <sc-if value="{{showBats}}" hint-placeholder-val="{{ false }}">
+          <div data-zone="E3-etoiles-filantes">
+            <div class="bat bat-1">
+<div class="{{cls}}" style="position: relative; width: {{w}}px; height: {{h}}px;">
+  <svg viewBox="0 0 96 40" aria-hidden="true">
+    <defs><linearGradient id="etTrail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffc94a" stop-opacity="0"></stop><stop offset="1" stop-color="#ffe08a"></stop></linearGradient></defs>
+    <g class="trail"><path d="M0 20 Q40 14 72 13 L72 27 Q40 26 0 20 Z" fill="url(#etTrail)" opacity=".75"></path><circle cx="30" cy="8" r="2" fill="#fbf3dc"></circle><circle cx="46" cy="33" r="1.6" fill="#ff6f91"></circle><circle cx="16" cy="30" r="1.4" fill="#63e0c4"></circle></g>
+    <g class="spin"><path d="M76 2 L81 14 L94 15 L84 24 L87 37 L76 30 L65 37 L68 24 L58 15 L71 14 Z" fill="#ffe08a" stroke="#fbf3dc" stroke-width="1.5" stroke-linejoin="round"></path></g>
+  </svg>
+</div>
+</div>
+            <div class="bat bat-2">
+<div class="{{cls}}" style="position: relative; width: {{w}}px; height: {{h}}px;">
+  <svg viewBox="0 0 96 40" aria-hidden="true">
+    <defs><linearGradient id="etTrail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffc94a" stop-opacity="0"></stop><stop offset="1" stop-color="#ffe08a"></stop></linearGradient></defs>
+    <g class="trail"><path d="M0 20 Q40 14 72 13 L72 27 Q40 26 0 20 Z" fill="url(#etTrail)" opacity=".75"></path><circle cx="30" cy="8" r="2" fill="#fbf3dc"></circle><circle cx="46" cy="33" r="1.6" fill="#ff6f91"></circle><circle cx="16" cy="30" r="1.4" fill="#63e0c4"></circle></g>
+    <g class="spin"><path d="M76 2 L81 14 L94 15 L84 24 L87 37 L76 30 L65 37 L68 24 L58 15 L71 14 Z" fill="#ffe08a" stroke="#fbf3dc" stroke-width="1.5" stroke-linejoin="round"></path></g>
+  </svg>
+</div>
+</div>
+            <div class="bat bat-3">
+<div class="{{cls}}" style="position: relative; width: {{w}}px; height: {{h}}px;">
+  <svg viewBox="0 0 96 40" aria-hidden="true">
+    <defs><linearGradient id="etTrail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffc94a" stop-opacity="0"></stop><stop offset="1" stop-color="#ffe08a"></stop></linearGradient></defs>
+    <g class="trail"><path d="M0 20 Q40 14 72 13 L72 27 Q40 26 0 20 Z" fill="url(#etTrail)" opacity=".75"></path><circle cx="30" cy="8" r="2" fill="#fbf3dc"></circle><circle cx="46" cy="33" r="1.6" fill="#ff6f91"></circle><circle cx="16" cy="30" r="1.4" fill="#63e0c4"></circle></g>
+    <g class="spin"><path d="M76 2 L81 14 L94 15 L84 24 L87 37 L76 30 L65 37 L68 24 L58 15 L71 14 Z" fill="#ffe08a" stroke="#fbf3dc" stroke-width="1.5" stroke-linejoin="round"></path></g>
+  </svg>
+</div>
+</div>
+            <div class="bat bat-4">
+<div class="{{cls}}" style="position: relative; width: {{w}}px; height: {{h}}px;">
+  <svg viewBox="0 0 96 40" aria-hidden="true">
+    <defs><linearGradient id="etTrail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffc94a" stop-opacity="0"></stop><stop offset="1" stop-color="#ffe08a"></stop></linearGradient></defs>
+    <g class="trail"><path d="M0 20 Q40 14 72 13 L72 27 Q40 26 0 20 Z" fill="url(#etTrail)" opacity=".75"></path><circle cx="30" cy="8" r="2" fill="#fbf3dc"></circle><circle cx="46" cy="33" r="1.6" fill="#ff6f91"></circle><circle cx="16" cy="30" r="1.4" fill="#63e0c4"></circle></g>
+    <g class="spin"><path d="M76 2 L81 14 L94 15 L84 24 L87 37 L76 30 L65 37 L68 24 L58 15 L71 14 Z" fill="#ffe08a" stroke="#fbf3dc" stroke-width="1.5" stroke-linejoin="round"></path></g>
+  </svg>
+</div>
+</div>
+            <div class="bat bat-5">
+<div class="{{cls}}" style="position: relative; width: {{w}}px; height: {{h}}px;">
+  <svg viewBox="0 0 96 40" aria-hidden="true">
+    <defs><linearGradient id="etTrail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffc94a" stop-opacity="0"></stop><stop offset="1" stop-color="#ffe08a"></stop></linearGradient></defs>
+    <g class="trail"><path d="M0 20 Q40 14 72 13 L72 27 Q40 26 0 20 Z" fill="url(#etTrail)" opacity=".75"></path><circle cx="30" cy="8" r="2" fill="#fbf3dc"></circle><circle cx="46" cy="33" r="1.6" fill="#ff6f91"></circle><circle cx="16" cy="30" r="1.4" fill="#63e0c4"></circle></g>
+    <g class="spin"><path d="M76 2 L81 14 L94 15 L84 24 L87 37 L76 30 L65 37 L68 24 L58 15 L71 14 Z" fill="#ffe08a" stroke="#fbf3dc" stroke-width="1.5" stroke-linejoin="round"></path></g>
+  </svg>
+</div>
+</div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{showParty}}" hint-placeholder-val="{{ false }}">
+          <div class="fxw" data-zone="E3-feux-d-artifice"><svg class="fw" viewBox="0 0 100 100" aria-hidden="true" style="left: 20px; top: 120px; width: 170px; height: 170px; animation-delay: 0s;" fill="none" stroke="#ff6f91" stroke-width="3" stroke-linecap="round"><path d="M50 30 V8" transform="rotate(0 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(18 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(36 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(54 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(72 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(90 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(108 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(126 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(144 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(162 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(180 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(198 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(216 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(234 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(252 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(270 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(288 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(306 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(324 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(342 50 50)" fill="#ff6f91" stroke="none"></circle></svg><svg class="fw" viewBox="0 0 100 100" aria-hidden="true" style="left: 210px; top: 60px; width: 150px; height: 150px; animation-delay: 0.5s;" fill="none" stroke="#63e0c4" stroke-width="3" stroke-linecap="round"><path d="M50 30 V8" transform="rotate(0 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(18 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(36 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(54 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(72 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(90 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(108 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(126 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(144 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(162 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(180 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(198 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(216 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(234 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(252 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(270 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(288 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(306 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(324 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(342 50 50)" fill="#63e0c4" stroke="none"></circle></svg><svg class="fw" viewBox="0 0 100 100" aria-hidden="true" style="left: 110px; top: 200px; width: 190px; height: 190px; animation-delay: 1.1s;" fill="none" stroke="#ffc94a" stroke-width="3" stroke-linecap="round"><path d="M50 30 V8" transform="rotate(0 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(18 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(36 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(54 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(72 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(90 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(108 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(126 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(144 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(162 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(180 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(198 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(216 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(234 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(252 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(270 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(288 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(306 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(324 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(342 50 50)" fill="#ffc94a" stroke="none"></circle></svg><svg class="fw" viewBox="0 0 100 100" aria-hidden="true" style="left: 230px; top: 230px; width: 120px; height: 120px; animation-delay: 1.7s;" fill="none" stroke="#fbf3dc" stroke-width="3" stroke-linecap="round"><path d="M50 30 V8" transform="rotate(0 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(18 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(36 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(54 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(72 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(90 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(108 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(126 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(144 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(162 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(180 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(198 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(216 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(234 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(252 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(270 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(288 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(306 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(324 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(342 50 50)" fill="#fbf3dc" stroke="none"></circle></svg></div><div data-zone="E3-pluie-confettis">
+            <sc-for list="{{candies}}" as="c" hint-placeholder-count="20">
+              <div class="candy" style="left: {{c.left}}px; width: {{c.w}}px; animation-delay: {{c.delay}}s; animation-duration: {{c.dur}}s;">
+                <div class="candy-spin" style="animation-duration: {{c.spin}}s;">
+                  <sc-if value="{{c.wrap}}" hint-placeholder-val="{{ true }}">
+                    <svg viewBox="0 0 30 16"><rect x="5" y="3" width="20" height="10" rx="2" fill="{{c.c1}}" transform="rotate(-16 15 8)"></rect></svg>
+                  </sc-if>
+                  <sc-if value="{{c.corn}}" hint-placeholder-val="{{ false }}">
+                    <svg viewBox="0 0 18 22"><path d="M9 11 l0 0 M9 2 l2.2 5 5.3.5 -4 3.600 1.200 5.400 -4.700-2.800 -4.700 2.800 1.200-5.400 -4-3.600 5.300-.5z" fill="{{c.c1}}"></path></svg>
+                  </sc-if>
+                  <sc-if value="{{c.lolly}}" hint-placeholder-val="{{ false }}">
+                    <svg viewBox="0 0 24 34"><path d="M6 2 C22 8 2 14 16 19 C24 23 8 27 16 32" stroke="{{c.c2}}" stroke-width="3.500" fill="none" stroke-linecap="round"></path></svg>
+                  </sc-if>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          <div data-zone="E3-boules-en-fete">
+            <div class="pk-rise" style="left: -16px; animation-delay: 0s;">
+<div class="{{cls}}" style="position: relative; width: {{w}}px; height: {{h}}px;">
+  <svg viewBox="0 0 160 146" aria-hidden="true">
+    <defs><radialGradient id="boSkin" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#fffdf4"></stop><stop offset=".55" stop-color="#f8e7b4"></stop><stop offset="1" stop-color="#d9a83c"></stop></radialGradient></defs>
+    <ellipse cx="80" cy="140" rx="48" ry="5" fill="#ffc94a" opacity=".2"></ellipse>
+    <g class="body">
+      <circle cx="80" cy="86" r="54" fill="url(#boSkin)"></circle>
+      <path d="M44 62 Q52 46 68 40" stroke="#ffffff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".7"></path>
+      <g class="hat">
+        <path d="M74 38 L108 2 L118 50 Q96 50 74 38 Z" fill="#ff6f91"></path>
+        <path d="M84 27 Q98 37 114 35 M95 16 Q102 21 111 20" stroke="#63e0c4" stroke-width="5" fill="none"></path>
+        <circle cx="108" cy="3" r="7" fill="#ffc94a"></circle>
+      </g>
+      <g class="open">
+        <g class="eye"><ellipse cx="60" cy="80" rx="8" ry="11" fill="#111538"></ellipse></g>
+        <g class="eye"><ellipse cx="100" cy="80" rx="8" ry="11" fill="#111538"></ellipse></g>
+        <g class="pupils"><circle cx="63" cy="76" r="2.8" fill="#ffffff"></circle><circle cx="103" cy="76" r="2.8" fill="#ffffff"></circle></g>
+      </g>
+      <g class="shut" stroke="#111538" stroke-width="3.5" fill="none" stroke-linecap="round"><path d="M50 82 Q60 89 70 82"></path><path d="M90 82 Q100 89 110 82"></path></g>
+      <circle cx="46" cy="98" r="7" fill="#ff6f91" opacity=".45"></circle><circle cx="114" cy="98" r="7" fill="#ff6f91" opacity=".45"></circle>
+      <path class="mouth" d="M66 102 Q80 108 94 102 Q90 118 80 118 Q70 118 66 102 Z" fill="#111538"></path>
+      <g class="blower">
+        <g class="roll"><path d="M84 108 L140 104 Q158 102 152 118 Q146 128 140 118 Q138 112 145 112" stroke="#63e0c4" stroke-width="9" fill="none" stroke-linecap="round"></path></g>
+        <circle cx="80" cy="108" r="7" fill="#111538"></circle>
+      </g>
+    </g>
+    <g class="zz" font-family="Fraunces, Georgia, serif" font-style="italic" font-weight="700" fill="#b7c0ea"><text x="126" y="48" font-size="15">z</text><text x="126" y="48" font-size="18">z</text><text x="126" y="48" font-size="21">z</text></g>
+  </svg>
+</div>
+</div>
+            <div class="pk-rise" style="left: 118px; animation-delay: .12s;">
+<div class="{{cls}}" style="position: relative; width: {{w}}px; height: {{h}}px;">
+  <svg viewBox="0 0 160 146" aria-hidden="true">
+    <defs><radialGradient id="boSkin" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#fffdf4"></stop><stop offset=".55" stop-color="#f8e7b4"></stop><stop offset="1" stop-color="#d9a83c"></stop></radialGradient></defs>
+    <ellipse cx="80" cy="140" rx="48" ry="5" fill="#ffc94a" opacity=".2"></ellipse>
+    <g class="body">
+      <circle cx="80" cy="86" r="54" fill="url(#boSkin)"></circle>
+      <path d="M44 62 Q52 46 68 40" stroke="#ffffff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".7"></path>
+      <g class="hat">
+        <path d="M74 38 L108 2 L118 50 Q96 50 74 38 Z" fill="#ff6f91"></path>
+        <path d="M84 27 Q98 37 114 35 M95 16 Q102 21 111 20" stroke="#63e0c4" stroke-width="5" fill="none"></path>
+        <circle cx="108" cy="3" r="7" fill="#ffc94a"></circle>
+      </g>
+      <g class="open">
+        <g class="eye"><ellipse cx="60" cy="80" rx="8" ry="11" fill="#111538"></ellipse></g>
+        <g class="eye"><ellipse cx="100" cy="80" rx="8" ry="11" fill="#111538"></ellipse></g>
+        <g class="pupils"><circle cx="63" cy="76" r="2.8" fill="#ffffff"></circle><circle cx="103" cy="76" r="2.8" fill="#ffffff"></circle></g>
+      </g>
+      <g class="shut" stroke="#111538" stroke-width="3.5" fill="none" stroke-linecap="round"><path d="M50 82 Q60 89 70 82"></path><path d="M90 82 Q100 89 110 82"></path></g>
+      <circle cx="46" cy="98" r="7" fill="#ff6f91" opacity=".45"></circle><circle cx="114" cy="98" r="7" fill="#ff6f91" opacity=".45"></circle>
+      <path class="mouth" d="M66 102 Q80 108 94 102 Q90 118 80 118 Q70 118 66 102 Z" fill="#111538"></path>
+      <g class="blower">
+        <g class="roll"><path d="M84 108 L140 104 Q158 102 152 118 Q146 128 140 118 Q138 112 145 112" stroke="#63e0c4" stroke-width="9" fill="none" stroke-linecap="round"></path></g>
+        <circle cx="80" cy="108" r="7" fill="#111538"></circle>
+      </g>
+    </g>
+    <g class="zz" font-family="Fraunces, Georgia, serif" font-style="italic" font-weight="700" fill="#b7c0ea"><text x="126" y="48" font-size="15">z</text><text x="126" y="48" font-size="18">z</text><text x="126" y="48" font-size="21">z</text></g>
+  </svg>
+</div>
+</div>
+            <div class="pk-rise" style="right: -16px; animation-delay: .24s;">
+<div class="{{cls}}" style="position: relative; width: {{w}}px; height: {{h}}px;">
+  <svg viewBox="0 0 160 146" aria-hidden="true">
+    <defs><radialGradient id="boSkin" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#fffdf4"></stop><stop offset=".55" stop-color="#f8e7b4"></stop><stop offset="1" stop-color="#d9a83c"></stop></radialGradient></defs>
+    <ellipse cx="80" cy="140" rx="48" ry="5" fill="#ffc94a" opacity=".2"></ellipse>
+    <g class="body">
+      <circle cx="80" cy="86" r="54" fill="url(#boSkin)"></circle>
+      <path d="M44 62 Q52 46 68 40" stroke="#ffffff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".7"></path>
+      <g class="hat">
+        <path d="M74 38 L108 2 L118 50 Q96 50 74 38 Z" fill="#ff6f91"></path>
+        <path d="M84 27 Q98 37 114 35 M95 16 Q102 21 111 20" stroke="#63e0c4" stroke-width="5" fill="none"></path>
+        <circle cx="108" cy="3" r="7" fill="#ffc94a"></circle>
+      </g>
+      <g class="open">
+        <g class="eye"><ellipse cx="60" cy="80" rx="8" ry="11" fill="#111538"></ellipse></g>
+        <g class="eye"><ellipse cx="100" cy="80" rx="8" ry="11" fill="#111538"></ellipse></g>
+        <g class="pupils"><circle cx="63" cy="76" r="2.8" fill="#ffffff"></circle><circle cx="103" cy="76" r="2.8" fill="#ffffff"></circle></g>
+      </g>
+      <g class="shut" stroke="#111538" stroke-width="3.5" fill="none" stroke-linecap="round"><path d="M50 82 Q60 89 70 82"></path><path d="M90 82 Q100 89 110 82"></path></g>
+      <circle cx="46" cy="98" r="7" fill="#ff6f91" opacity=".45"></circle><circle cx="114" cy="98" r="7" fill="#ff6f91" opacity=".45"></circle>
+      <path class="mouth" d="M66 102 Q80 108 94 102 Q90 118 80 118 Q70 118 66 102 Z" fill="#111538"></path>
+      <g class="blower">
+        <g class="roll"><path d="M84 108 L140 104 Q158 102 152 118 Q146 128 140 118 Q138 112 145 112" stroke="#63e0c4" stroke-width="9" fill="none" stroke-linecap="round"></path></g>
+        <circle cx="80" cy="108" r="7" fill="#111538"></circle>
+      </g>
+    </g>
+    <g class="zz" font-family="Fraunces, Georgia, serif" font-style="italic" font-weight="700" fill="#b7c0ea"><text x="126" y="48" font-size="15">z</text><text x="126" y="48" font-size="18">z</text><text x="126" y="48" font-size="21">z</text></g>
+  </svg>
+</div>
+</div>
+          </div>
+          <div class="banner" data-zone="E3-banniere">
+            <span class="banner-title">{{bannerTitle}}</span><span class="banner-year">Bonne année 2027</span>
+            <span class="banner-lot">{{bannerLot}}</span>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{showGhost}}" hint-placeholder-val="{{ false }}">
+          <div class="fxw" data-zone="E3-feux-partie-suivante"><svg class="fw" viewBox="0 0 100 100" aria-hidden="true" style="left: 10px; top: 330px; width: 130px; height: 130px; animation-delay: 0.4s;" fill="none" stroke="#ffc94a" stroke-width="3" stroke-linecap="round"><path d="M50 30 V8" transform="rotate(0 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(18 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(36 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(54 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(72 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(90 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(108 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(126 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(144 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(162 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(180 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(198 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(216 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(234 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(252 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(270 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(288 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(306 50 50)" fill="#ffc94a" stroke="none"></circle><path d="M50 30 V8" transform="rotate(324 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(342 50 50)" fill="#ffc94a" stroke="none"></circle></svg><svg class="fw" viewBox="0 0 100 100" aria-hidden="true" style="left: 220px; top: 280px; width: 150px; height: 150px; animation-delay: 0.8s;" fill="none" stroke="#ff6f91" stroke-width="3" stroke-linecap="round"><path d="M50 30 V8" transform="rotate(0 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(18 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(36 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(54 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(72 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(90 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(108 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(126 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(144 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(162 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(180 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(198 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(216 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(234 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(252 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(270 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(288 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(306 50 50)" fill="#ff6f91" stroke="none"></circle><path d="M50 30 V8" transform="rotate(324 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(342 50 50)" fill="#ff6f91" stroke="none"></circle></svg><svg class="fw" viewBox="0 0 100 100" aria-hidden="true" style="left: 90px; top: 480px; width: 140px; height: 140px; animation-delay: 1.2s;" fill="none" stroke="#63e0c4" stroke-width="3" stroke-linecap="round"><path d="M50 30 V8" transform="rotate(0 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(18 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(36 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(54 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(72 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(90 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(108 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(126 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(144 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(162 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(180 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(198 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(216 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(234 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(252 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(270 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(288 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(306 50 50)" fill="#63e0c4" stroke="none"></circle><path d="M50 30 V8" transform="rotate(324 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(342 50 50)" fill="#63e0c4" stroke="none"></circle></svg><svg class="fw" viewBox="0 0 100 100" aria-hidden="true" style="left: 240px; top: 540px; width: 110px; height: 110px; animation-delay: 1.5s;" fill="none" stroke="#fbf3dc" stroke-width="3" stroke-linecap="round"><path d="M50 30 V8" transform="rotate(0 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(18 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(36 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(54 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(72 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(90 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(108 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(126 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(144 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(162 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(180 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(198 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(216 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(234 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(252 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(270 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(288 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(306 50 50)" fill="#fbf3dc" stroke="none"></circle><path d="M50 30 V8" transform="rotate(324 50 50)"></path><circle cx="50" cy="2" r="2.500" transform="rotate(342 50 50)" fill="#fbf3dc" stroke="none"></circle></svg></div>
+          <div class="ghost-fly" data-zone="E3-papillon">
+<div class="{{cls}}" style="position: relative; width: {{w}}px; height: {{h}}px;">
+  <svg viewBox="0 0 160 124" aria-hidden="true">
+    <g class="float">
+      <g class="wl"><path d="M78 54 C70 32 52 14 30 11 C14 9 5 20 9 34 C13 48 34 58 77 59 Z" fill="#ffeec2" stroke="#10324d" stroke-width="1.8"></path>
+          <path d="M30 14 C16 12 9 21 12 33 C16 45 34 54 74 56" stroke="#e5702a" stroke-width="6" fill="none"></path>
+          <path d="M78 64 C62 66 44 74 39 88 C35 98 41 106 49 102 C51 111 55 117 59 115 C61 105 63 96 69 88 C75 80 78 72 78 66 Z" fill="#8cc7e6" stroke="#10324d" stroke-width="1.8"></path>
+          <circle cx="49" cy="93" r="5" fill="#e5702a"></circle><circle cx="15" cy="27" r="2.4" fill="#fffaf0"></circle><circle cx="14" cy="38" r="2" fill="#fffaf0"></circle></g>
+      <g class="wr"><g transform="matrix(-1 0 0 1 160 0)"><path d="M78 54 C70 32 52 14 30 11 C14 9 5 20 9 34 C13 48 34 58 77 59 Z" fill="#ffeec2" stroke="#10324d" stroke-width="1.8"></path>
+          <path d="M30 14 C16 12 9 21 12 33 C16 45 34 54 74 56" stroke="#e5702a" stroke-width="6" fill="none"></path>
+          <path d="M78 64 C62 66 44 74 39 88 C35 98 41 106 49 102 C51 111 55 117 59 115 C61 105 63 96 69 88 C75 80 78 72 78 66 Z" fill="#8cc7e6" stroke="#10324d" stroke-width="1.8"></path>
+          <circle cx="49" cy="93" r="5" fill="#e5702a"></circle><circle cx="15" cy="27" r="2.4" fill="#fffaf0"></circle><circle cx="14" cy="38" r="2" fill="#fffaf0"></circle></g></g>
+      <ellipse cx="80" cy="68" rx="5" ry="24" fill="#10324d"></ellipse>
+      <circle cx="80" cy="43" r="10" fill="#10324d"></circle>
+      <circle cx="76" cy="42" r="2.6" fill="#ffffff"></circle><circle cx="84" cy="42" r="2.6" fill="#ffffff"></circle>
+      <path d="M76 48 Q80 51 84 48" stroke="#ffffff" stroke-width="1.4" fill="none" stroke-linecap="round"></path>
+      <path d="M72 35 L84 8 L90 35 Q80 39 72 35 Z" fill="#ff6f91"></path>
+      <path d="M76 27 L87 29 M80 18 L85 19" stroke="#63e0c4" stroke-width="3"></path>
+      <circle cx="84" cy="8" r="4.5" fill="#ffc94a"></circle>
+      <g class="lamp"><path d="M96 78 L96 90" stroke="#fbf3dc" stroke-width="1.5"></path><circle cx="96" cy="104" r="20" fill="#ffc94a" opacity=".2"></circle><rect x="88" y="90" width="16" height="22" rx="7" fill="#ffd873"></rect><path d="M88 97 H104 M88 105 H104" stroke="#b0245f" stroke-width="1.4"></path></g>
+    </g>
+  </svg>
+</div>
+</div>
+          <div class="announce" data-zone="E3-annonce-partie">
+            <div class="announce-card">
+              <span class="ann-y">2027</span><span class="ann-k">{{partieLabel}}</span>
+              <span class="ann-t">{{partieName}}</span>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h1>Bonne année ! Le direct, comme le 3 janvier</h1>
+    <p>Chaque bouton simule un message reçu par le téléphone. À l'ouverture de la page, rien ne se joue : le tableau s'affiche tel quel, et seul le décor bouge.</p>
+    <div class="btns">
+      <button class="btn btn-main" type="button" onClick="{{draw}}">Nouveau numéro <small>1,6 s</small></button>
+      <button class="btn" type="button" onClick="{{undo}}">Annuler le dernier <small>0,8 s</small></button>
+      <button class="btn" type="button" onClick="{{line}}">Ligne gagnée <small>4 s</small></button>
+      <button class="btn" type="button" onClick="{{bingo}}">Bingo <small>5 s</small></button>
+      <button class="btn" type="button" onClick="{{next}}">Partie suivante <small>3 s</small></button>
+      <button class="btn" type="button" onClick="{{nextPause}}">Partie suivante, puis pause <small>3 s</small></button>
+    </div>
+    <div class="log" aria-live="polite"><b>Ce que voit le joueur</b>{{log}}</div>
+    <div class="times">
+      <span>Étoiles filantes</span><span>5 tailles, traînée scintillante</span>
+      <span>Confettis</span><span>26 par ligne, 40 au bingo, plus 4 feux</span>
+      <span>Boules de fête</span><span>sortie en ressort, sans-gêne qui se déroule</span>
+      <span>Papillon</span><span>les numéros partent en feu d'artifice, colonne par colonne</span>
+      <span>Calmer</span><span>bouton de l'en-tête du téléphone</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

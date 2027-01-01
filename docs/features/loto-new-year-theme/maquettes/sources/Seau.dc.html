@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Seau à bulles</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.se svg{display:block;width:100%;height:100%;overflow:visible}
+.se .bottle{transform-origin:88px 110px;animation:se-sway 3.6s ease-in-out infinite}
+@keyframes se-sway{50%{transform:rotate(-5deg)}}
+.se .cork{animation:se-pop 5s cubic-bezier(.2,.8,.4,1) infinite}
+@keyframes se-pop{0%,60%{transform:translate(0,0);opacity:1}66%{transform:translate(1px,-3px)}80%{transform:translate(34px,-44px) rotate(220deg);opacity:1}86%,94%{transform:translate(44px,-36px) rotate(300deg);opacity:0}100%{opacity:1}}
+.se .bub{opacity:0;animation:se-bub 2.4s ease-out infinite}
+.se .bub:nth-of-type(2){animation-delay:.5s}.se .bub:nth-of-type(3){animation-delay:1.1s}.se .bub:nth-of-type(4){animation-delay:1.7s}
+@keyframes se-bub{0%{opacity:0;transform:translate(0,0)}20%{opacity:1}100%{opacity:0;transform:translate(8px,-46px)}}
+@media (prefers-reduced-motion: reduce){.se *{animation:none !important}}
+</style>
+</helmet>
+<div class="{{cls}}" style="position: relative; width: {{w}}px; height: {{h}}px;">
+  <svg viewBox="0 0 160 150" aria-hidden="true">
+    <g class="bottle"><g transform="rotate(14 90 90)">
+      <path d="M78 100 L78 62 Q78 52 84 44 L84 20 L100 20 L100 44 Q106 52 106 62 L106 100 Z" fill="#1f7a63"></path>
+      <rect x="83" y="18" width="18" height="16" rx="3" fill="#ffc94a"></rect>
+      <rect x="78" y="58" width="28" height="18" fill="#fbf3dc"></rect>
+      <path class="cork" d="M85 6 Q92 2 99 6 L97 18 L87 18 Z" fill="#d9a05c"></path>
+    </g></g>
+    <circle class="bub" cx="104" cy="30" r="5" fill="none" stroke="#fbf3dc" stroke-width="1.8"></circle><circle class="bub" cx="96" cy="26" r="3" fill="#fbf3dc"></circle><circle class="bub" cx="112" cy="36" r="3.5" fill="#ffe08a"></circle><circle class="bub" cx="100" cy="34" r="2.5" fill="#fbf3dc"></circle>
+    <path d="M32 82 L46 144 Q80 154 114 144 L128 82 Z" fill="#aab6e8"></path>
+    <path d="M32 82 L46 144 Q58 148 68 149 L58 82 Z" fill="#dfe5fb" opacity=".7"></path>
+    <ellipse cx="80" cy="82" rx="49" ry="9" fill="#dfe5fb"></ellipse>
+    <g fill="#f4f8ff" opacity=".92"><path d="M40 80 L52 70 L64 82 Z"></path><path d="M60 82 L70 72 L82 84 Z"></path><path d="M96 82 L108 70 L122 80 Z"></path></g>
+    <path d="M62 108 l4 9 10 1 -8 6 3 10 -9-6 -9 6 3-10 -8-6 10-1z" fill="#ffc94a"></path>
+  </svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"int","default":200,"min":20,"max":400},"mood":{"editor":"enum","default":"idle","options":["idle"]},"$preview":{"width":200,"height":188}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var size = Number(this.props.size ?? 200);
+    var mood = this.props.mood ?? "idle";
+    return { cls: "se se-" + mood, w: size, h: Math.round(size * 150 / 160) };
+  }
+}
+</script>
+</body>
+</html>

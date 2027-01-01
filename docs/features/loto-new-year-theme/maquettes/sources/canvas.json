@@ -1,0 +1,99 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2027-01-01T19:40:00Z"
+ },
+ "title": "Loto · mode Nouvel An",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1100,
+   "h": 980,
+   "title": "E3 · Démo jouable du direct (cliquer Play)",
+   "is_interactive": true
+  },
+  "Tableau.dc.html": {
+   "x": 1180,
+   "y": 0,
+   "w": 390,
+   "h": 1400,
+   "title": "E2 · Tableau en jeu, mobile"
+  },
+  "Etats.dc.html": {
+   "x": 0,
+   "y": 1600,
+   "w": 2540,
+   "h": 844,
+   "title": "E4 · Avant, pause, fin, chargement, hors ligne, introuvable"
+  },
+  "Bandeau.dc.html": {
+   "x": 0,
+   "y": 2640,
+   "w": 1440,
+   "h": 720,
+   "title": "E6 · Bandeau du jour, ordinateur et mobile",
+   "is_interactive": true
+  },
+  "Boule.dc.html": {
+   "x": 0,
+   "y": 3560,
+   "w": 220,
+   "h": 201,
+   "title": "Personnage · boule de fête"
+  },
+  "Papillon.dc.html": {
+   "x": 300,
+   "y": 3560,
+   "w": 180,
+   "h": 140,
+   "title": "Personnage · papillon"
+  },
+  "Etoile.dc.html": {
+   "x": 560,
+   "y": 3560,
+   "w": 96,
+   "h": 40,
+   "title": "Personnage · étoile filante"
+  },
+  "Seau.dc.html": {
+   "x": 740,
+   "y": 3560,
+   "w": 200,
+   "h": 188,
+   "title": "Personnage · seau à bulles"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Tableau.dc.html",
+  "Etats.dc.html",
+  "Bandeau.dc.html",
+  "Boule.dc.html",
+  "Papillon.dc.html",
+  "Etoile.dc.html",
+  "Seau.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -280,
+   "text": "Loto du 3 janvier · mode Nouvel An",
+   "kind": "title1",
+   "maxW": 1570
+  },
+  "n1": {
+   "x": 1660,
+   "y": 0,
+   "w": 360,
+   "fill": "blue",
+   "text": "Même mise en page et mêmes moments qu'Halloween. La citrouille devient une boule de fête, les chauves-souris des étoiles filantes, le fantôme le papillon, le chaudron un seau à bulles, la lune laisse la place à un 2027 lumineux."
+  }
+ },
+ "designSystems": []
+}
