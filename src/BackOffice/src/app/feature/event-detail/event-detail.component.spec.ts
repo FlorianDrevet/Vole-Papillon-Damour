@@ -51,7 +51,7 @@ describe('EventDetailComponent', () => {
   });
 
   it('keeps the capped shell gutters stable when the parent is ultra-wide', () => {
-    const shell = fixture.nativeElement.querySelector('.max-w-shell') as HTMLElement;
+    const shell = fixture.nativeElement.querySelector('.max-w-shell-max') as HTMLElement;
 
     expect(shell).toBeTruthy();
     const styles = getComputedStyle(shell);
