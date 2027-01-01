@@ -7,7 +7,8 @@ public sealed class LiveTheme : EnumValueObject<LiveTheme.LiveThemeEnum>
     public enum LiveThemeEnum
     {
         Classic = 0,
-        Halloween = 1
+        Halloween = 1,
+        NewYear = 2
     }
 
     public LiveTheme(LiveThemeEnum value) : base(value)

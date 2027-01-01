@@ -31,6 +31,25 @@ public sealed class EventRepositoryLiveTableauTests
     }
 
     [Fact]
+    public async Task LiveTheme_WhenSavedAndReloaded_PreservesNewYear()
+    {
+        await using var connection = await OpenConnectionAsync();
+        var loto = CreateEvent();
+        loto.SetLiveTheme(new LiveTheme(LiveTheme.LiveThemeEnum.NewYear));
+
+        await using (var writeContext = await CreateContextAsync(connection))
+        {
+            writeContext.AssoEvents.Add(loto);
+            await writeContext.SaveChangesAsync();
+        }
+
+        await using var readContext = await CreateContextAsync(connection);
+        var reloaded = await readContext.AssoEvents.SingleAsync(item => item.Id == loto.Id);
+
+        reloaded.LiveTheme.Should().Be(new LiveTheme(LiveTheme.LiveThemeEnum.NewYear));
+    }
+
+    [Fact]
     public async Task LivePaused_WhenSavedAndReloaded_IsPreserved()
     {
         await using var connection = await OpenConnectionAsync();

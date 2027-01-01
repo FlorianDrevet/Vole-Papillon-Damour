@@ -153,6 +153,59 @@ public sealed class LiveTableauEndpointTests
     }
 
     [Fact]
+    public void UpdateAndCreateRequests_MapNewYearIntoCommands()
+    {
+        var mapper = LiveTableauTestEvents.CreateMapper();
+        var update = mapper.Map<UpdateEventCommand>((new UpdateEventRequest { LiveTheme = "NewYear" }, Guid.Parse("9a25d34c-7a08-4b33-b761-ec532ad6950d")));
+        var create = mapper.Map<CreateEventCommand>(new CreateEventRequest { EventType = "Bingo", LiveTheme = "NewYear" });
+
+        update.LiveTheme.Should().Be(new LiveTheme(LiveTheme.LiveThemeEnum.NewYear));
+        create.LiveTheme.Should().Be(new LiveTheme(LiveTheme.LiveThemeEnum.NewYear));
+    }
+
+    [Fact]
+    public async Task GetEventById_ReturnsNewYearLiveTheme()
+    {
+        var loto = LiveTableauTestEvents.CreateLoto();
+        loto.SetLiveTheme(new LiveTheme(LiveTheme.LiveThemeEnum.NewYear));
+        var mapper = LiveTableauTestEvents.CreateMapper();
+        var mediator = Substitute.For<IMediator>();
+        mediator.Send(Arg.Any<GetAssoEventByIdQuery>(), Arg.Any<CancellationToken>())
+            .Returns((ErrorOr<AssoEventResult>)mapper.Map<AssoEventResult>(loto));
+        await using var application = CreateApplication(mediator, new LiveTableauHub(), mapper);
+
+        var context = await InvokeAsync(application, "/asso-events/{id}", loto.Id.Value, TimeSpan.FromSeconds(5));
+        var json = JsonNode.Parse(await ReadBodyAsync(context))!.AsObject();
+
+        json["liveTheme"]!.GetValue<string>().Should().Be("NewYear");
+    }
+
+    [Fact]
+    public async Task Today_WithANewYearLoto_ReturnsItsTheme()
+    {
+        var mediator = Substitute.For<IMediator>();
+        mediator.Send(Arg.Any<GetTodayEventQuery>(), Arg.Any<CancellationToken>())
+            .Returns(new TodayEventResult(
+                AssoEventsId.CreateUnique(),
+                "Grand loto",
+                new EventsType(EventsType.EventsTypeEnum.Bingo),
+                new DateTimeOffset(2027, 1, 3, 13, 0, 0, TimeSpan.Zero),
+                null,
+                new DateTimeOffset(2027, 1, 3, 12, 30, 0, TimeSpan.Zero),
+                null,
+                "Arras",
+                LiveTableauStatus.Live,
+                42,
+                new LiveTheme(LiveTheme.LiveThemeEnum.NewYear)));
+        await using var application = CreateApplication(mediator, new LiveTableauHub(), LiveTableauTestEvents.CreateMapper());
+
+        var context = await InvokeAsync(application, "/asso-events/today", null, TimeSpan.FromSeconds(5));
+        var json = JsonNode.Parse(await ReadBodyAsync(context))!.AsObject();
+
+        json["liveTheme"]!.GetValue<string>().Should().Be("NewYear");
+    }
+
+    [Fact]
     public async Task Today_WithoutEvent_Returns204()
     {
         var mediator = Substitute.For<IMediator>();
