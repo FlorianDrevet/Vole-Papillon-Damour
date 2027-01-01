@@ -1,3 +1,5 @@
+@use '../../../../shared/components/mascots/fete/fraunces-faces';
+
 :host {
   display: block;
 }
@@ -61,21 +63,21 @@
 .home-event-card__meta { color: #55738a; }
 .home-event-card__details { color: #0c6ea6; }
 
-.home-event-card--first:not(.home-event-card--halloween):not(.home-event-card--books):not(.home-event-card--loto) .home-event-card__day,
-.home-event-card--first:not(.home-event-card--halloween):not(.home-event-card--books):not(.home-event-card--loto) .home-event-card__title {
+.home-event-card--first:not(.home-event-card--halloween):not(.home-event-card--books):not(.home-event-card--loto):not(.home-event-card--new-year) .home-event-card__day,
+.home-event-card--first:not(.home-event-card--halloween):not(.home-event-card--books):not(.home-event-card--loto):not(.home-event-card--new-year) .home-event-card__title {
   color: #fff;
 }
 
-.home-event-card--first:not(.home-event-card--halloween):not(.home-event-card--books):not(.home-event-card--loto) .home-event-card__month,
-.home-event-card--first:not(.home-event-card--halloween):not(.home-event-card--books):not(.home-event-card--loto) .home-event-card__details {
+.home-event-card--first:not(.home-event-card--halloween):not(.home-event-card--books):not(.home-event-card--loto):not(.home-event-card--new-year) .home-event-card__month,
+.home-event-card--first:not(.home-event-card--halloween):not(.home-event-card--books):not(.home-event-card--loto):not(.home-event-card--new-year) .home-event-card__details {
   color: #f0801c;
 }
 
-.home-event-card--first:not(.home-event-card--halloween):not(.home-event-card--books):not(.home-event-card--loto) .home-event-card__rule {
+.home-event-card--first:not(.home-event-card--halloween):not(.home-event-card--books):not(.home-event-card--loto):not(.home-event-card--new-year) .home-event-card__rule {
   background: rgba(127, 216, 245, .28);
 }
 
-.home-event-card--first:not(.home-event-card--halloween):not(.home-event-card--books):not(.home-event-card--loto) .home-event-card__meta {
+.home-event-card--first:not(.home-event-card--halloween):not(.home-event-card--books):not(.home-event-card--loto):not(.home-event-card--new-year) .home-event-card__meta {
   color: #d9e9f4;
 }
 
@@ -91,6 +93,20 @@
 .home-event-card--halloween .home-event-card__details { color: #ffb347; }
 .home-event-card--halloween .home-event-card__rule { background: rgba(244, 232, 207, .22); }
 .home-event-card--halloween .home-event-card__meta { color: #d7c8e5; }
+
+// Mêmes teintes que le tableau Nouvel An : nuit bleue, or et crème.
+.home-event-card--new-year {
+  border-color: #36427f;
+  background: linear-gradient(125deg, #0a1030, #141d48 70%, #222d66);
+  color: #fbf3dc;
+}
+
+.home-event-card--new-year .home-event-card__day,
+.home-event-card--new-year .home-event-card__title { color: #fbf3dc; }
+.home-event-card--new-year .home-event-card__month,
+.home-event-card--new-year .home-event-card__details { color: #ffc94a; }
+.home-event-card--new-year .home-event-card__rule { background: rgba(251, 243, 220, .22); }
+.home-event-card--new-year .home-event-card__meta { color: #b7c0ea; }
 
 .home-event-card--books {
   border-color: #e8dcc3;
@@ -157,6 +173,30 @@
   width: 84px;
 }
 
+// L'année prend la place de la lune, au-dessus de la boule.
+.home-event-card__year {
+  position: absolute;
+  top: 16px;
+  right: 30%;
+  color: #ffe08a;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 30px;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 0 18px rgba(255, 201, 74, .65);
+}
+
+.home-event-card__firework { position: absolute; opacity: .55; }
+.home-event-card__firework--pink { top: 34%; right: 24%; width: 58px; height: 58px; }
+.home-event-card__firework--mint { top: 22%; right: 2%; width: 46px; height: 46px; }
+
+.home-event-card__party-ball {
+  position: absolute;
+  right: 4%;
+  bottom: -6px;
+}
+
 .home-event-card__butterfly {
   position: absolute;
   right: 2%;
@@ -212,6 +252,7 @@
 }
 
 .home-event-card--halloween .home-event-card__countdown,
+.home-event-card--new-year .home-event-card__countdown,
 .home-event-card--loto .home-event-card__countdown {
   background: rgba(255, 255, 255, .13);
   color: #fff;

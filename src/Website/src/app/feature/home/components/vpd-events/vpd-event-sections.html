@@ -36,12 +36,13 @@
             class="home-event-card flex animate-vpd-float flex-col gap-2.5 rounded-sm px-6 py-6 hover:[animation-play-state:paused]"
             [class.home-event-card--first]="first"
             [class.home-event-card--halloween]="identity(event) === 'halloween'"
+            [class.home-event-card--new-year]="identity(event) === 'new-year'"
             [class.home-event-card--books]="identity(event) === 'books'"
             [class.home-event-card--loto]="identity(event) === 'loto'"
             [class.home-event-card--other]="identity(event) === 'other'"
             [class.calm]="calm()"
             [class.paused]="!visible()"
-            [attr.data-zone]="identity(event) === 'halloween' ? 'E7-carte-halloween' : identity(event) === 'books' ? 'E7-carte-bourse' : identity(event) === 'loto' ? 'E7-carte-loto' : 'E7-carte-autre'"
+            [attr.data-zone]="identity(event) === 'halloween' ? 'E7-carte-halloween' : identity(event) === 'new-year' ? 'E7-carte-nouvel-an' : identity(event) === 'books' ? 'E7-carte-bourse' : identity(event) === 'loto' ? 'E7-carte-loto' : 'E7-carte-autre'"
             [style.--r]="cardRotationDeg(i) + 'deg'"
             [style.animation-duration.s]="cardDurationS(i)"
             [style.animation-delay.s]="cardDelayS(i)">
@@ -49,6 +50,11 @@
               @if (identity(event) === 'halloween') {
                 <span class="home-event-card__moon"></span>
                 <vpd-citrouille class="home-event-card__pumpkin" [size]="92" mood="idle" />
+              } @else if (identity(event) === 'new-year') {
+                <span class="home-event-card__year">{{ year(event) }}</span>
+                <vpd-feu-artifice class="home-event-card__firework home-event-card__firework--pink" color="#ff6f91" />
+                <vpd-feu-artifice class="home-event-card__firework home-event-card__firework--mint" color="#63e0c4" />
+                <vpd-boule-fete class="home-event-card__party-ball" [size]="92" mood="idle" />
               } @else if (identity(event) === 'books') {
                 <span class="home-event-card__paper-margin"></span>
                 <vpd-papillon class="home-event-card__butterfly" [size]="144" mood="vol" />
