@@ -72,6 +72,15 @@ public sealed class Product : AggregateRoot<ProductId>
         return _promotions.Remove(promotion);
     }
 
+    public void ReplacePromotions(IReadOnlyCollection<Promotion> promotions)
+    {
+        _promotions.RemoveAll(existing => !promotions.Contains(existing));
+        foreach (var promotion in promotions)
+        {
+            AddPromotion(promotion);
+        }
+    }
+
     public void Update(string commandName, double commandPrice, Uri urlImagePrincipal, bool available,
         ProductSection commandProductSection, ProductCategory? commandProductCategory, bool visibleOnWebsite = true)
     {

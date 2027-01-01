@@ -6,6 +6,7 @@ the current state.
 
 | Date | Change |
 |---|---|
+| 2027-01-01 | Quantity promotions: BackOffice product dialog edits them, `PUT /product/{id}/promotions` replaces the whole list, and the Caisse tablet applies the cheapest combination (`PromotionPricing`), also offline. Caisse v1.5 / code 6, signed with the existing certificate. No migration. Domain 315, Application 962, Api 135, Worker 25 and MAUI 38 tests pass; Infrastructure 277/282, the 5 SQL Server container tests not run (no Docker); BackOffice 113/113. See `docs/features/cashier-promotions/PLAN.md`. |
 | 2027-01-01 | Home page event card gets a New Year identity (navy, year of the event, party ball, fireworks); events page, calendar and event page keep the ordinary loto look. |
 | 2027-01-01 | Loto New Year theme (`NewYear`) for the banner, the phone board and the BackOffice selector; not deployed. Domain 313, Application 944, Api 134, Worker 25 tests pass; Infrastructure 274/279, the 5 SQL Server container tests not run (no Docker). Website 287/288 (the known `EventDetailComponent` date-dependent failure), initial bundle 1.93 MB (+70 kB); BackOffice 97/97. Playwright captures with a simulated API; not checked on a real phone. See `18-halloween-loto-board.md`. |
 | 2027-01-01 | Loto phone remote: local full-screen button, hidden when `document.fullscreenEnabled` is false (Safari on iPhone). BackOffice tests 98/98 and build pass; checked in emulated Chromium at five phone sizes, not on a real phone. Not deployed. |

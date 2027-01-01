@@ -95,8 +95,8 @@ describe('LoginComponent', () => {
 
     const downloadLink = fixture.nativeElement.querySelector('a[download]') as HTMLAnchorElement | null;
 
-    expect(downloadLink?.getAttribute('href')).toBe('/apks/caisse-app-v1.4.apk');
-    expect(downloadLink?.getAttribute('download')).toBe('caisse-app-v1.4.apk');
+    expect(downloadLink?.getAttribute('href')).toBe('/apks/caisse-app-v1.5.apk');
+    expect(downloadLink?.getAttribute('download')).toBe('caisse-app-v1.5.apk');
     expect(downloadLink?.textContent).toContain('Télécharger la caisse Android');
   });
 });

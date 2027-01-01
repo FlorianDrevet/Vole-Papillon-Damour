@@ -6,6 +6,7 @@ namespace ShopAppVpd.Dtos;
 using SQLite;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 
 public class Product
 {
@@ -56,6 +57,20 @@ public class Product
         Index = response.Index;
         Available = response.Available;
     }
+
+    // Propriétés d'affichage de la carte produit : hors du schéma du cache SQLite.
+    [Ignore]
+    public bool HasPromotions => PromotionsText.Length > 0;
+
+    /// <summary>Deux lots au plus, « 2 pour 5,00 € », quelle que soit la culture de la tablette.</summary>
+    [Ignore]
+    public string PromotionsText => string.Join('\n', GetPromotions()
+        // Un lot qui n'est pas moins cher que l'unité n'est jamais appliqué : on ne l'affiche pas.
+        .Where(p => p is { Quantity: >= 2, DiscountedPrice: > 0 }
+                    && (decimal)p.DiscountedPrice < p.Quantity * (decimal)Price)
+        .OrderBy(p => p.Quantity)
+        .Take(2)
+        .Select(p => $"{p.Quantity} pour {p.DiscountedPrice.ToString("0.00", CultureInfo.InvariantCulture).Replace('.', ',')} €"));
 
     public List<Promotion> GetPromotions()
     {

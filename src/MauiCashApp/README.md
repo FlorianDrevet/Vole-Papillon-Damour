@@ -10,6 +10,7 @@ The basket calculates a total for manual payment; this app does not persist comp
 - 🔄 API Integration with Refit: Strongly-typed REST API clients using Refit
 - 🔓 No tablet sign-in: the deployed `GET /product` endpoint is public.
 - 💾 Offline catalog: available API products are cached locally using SQLite; cached disabled products are filtered out.
+- 🏷️ Quantity promotions: lots configured in BackOffice (e.g. 2 for 5 €) are applied automatically to each cart line, also offline.
 - ⬆️ In-app update: the footer button checks BackOffice for a newer version, verifies the APK SHA-256, then opens Android's installer for user confirmation.
 - ⚡ MVVM Architecture: Built with CommunityToolkit.MVVM
 - ⚙️ Configuration management: Uses appsettings.json with Microsoft.Extensions.Configuration for flexible configuration.
