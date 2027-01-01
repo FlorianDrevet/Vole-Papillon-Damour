@@ -50,6 +50,16 @@ describe('TableauComponent theme selection', () => {
     expect((fixture.componentInstance as any).halloween()).toBeFalse();
   });
 
+  it('enables the New Year theme for a NewYear event on a phone only', () => {
+    eventAsso.set({liveTheme: 'NewYear'} as unknown as VpdEventModel);
+    phone.set(true);
+    expect((fixture.componentInstance as any).newYear()).toBeTrue();
+    expect((fixture.componentInstance as any).halloween()).toBeFalse();
+
+    phone.set(false);
+    expect((fixture.componentInstance as any).newYear()).toBeFalse();
+  });
+
   it('keeps the classic theme when an event has no Halloween setting', () => {
     eventAsso.set({} as unknown as VpdEventModel);
     phone.set(true);

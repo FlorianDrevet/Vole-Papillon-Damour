@@ -75,6 +75,7 @@ import {MaladiesListComponent} from "./maxence/diseases/maladies-list/maladies-l
 import {ActionsComponent} from "./actions/actions.component";
 import {SouvenirsComponent} from './maxence/souvenirs/souvenirs.component';
 import {TableauHalloweenComponent} from './tableau/halloween/tableau-halloween.component';
+import {TableauNewYearComponent} from './tableau/new-year/tableau-new-year.component';
 
 
 @NgModule({
@@ -157,7 +158,8 @@ import {TableauHalloweenComponent} from './tableau/halloween/tableau-halloween.c
     VpdFantomeComponent,
     VpdBouleBingoComponent,
     VpdPapillonComponent,
-    TableauHalloweenComponent
+    TableauHalloweenComponent,
+    TableauNewYearComponent
   ]
 })
 export class FeatureModule { }

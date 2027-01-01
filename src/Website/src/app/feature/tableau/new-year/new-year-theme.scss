@@ -1,0 +1,160 @@
+// Thème « Nouvel An » : couche posée par-dessus halloween-theme (même mise en page).
+// Source visuelle : docs/features/loto-new-year-theme/maquettes/sources/*.dc.html.
+
+// Le calque .fx est hors de .hw : les variables doivent être posées sur les deux.
+.hw.ny, .fx.fx-ny {
+  --nuit: #0a1030;
+  --velours: #141d48;
+  --ardoise: #212c63;
+  --citrouille: #ffc94a;
+  --citrouille-rgb: 255, 201, 74;
+  --braise: #ffe08a;
+  --cire: #fbf3dc;
+  --sorciere: #63e0c4;
+  --lilas: #b7c0ea;
+  --prune: #3a46a0;
+  --encre: #111538;
+  --hero: #101842;
+}
+
+.hw.ny .status { color: var(--lilas); }
+.hw.ny .status.is-hot { color: var(--braise); }
+.hw.ny .live-spark { width: 13px; height: 13px; animation: ny-spark 2s ease-in-out infinite; }
+@keyframes ny-spark { 50% { transform: scale(.7) rotate(45deg); opacity: .7; } }
+
+// Décors
+.hw.ny .year, .fx.fx-ny .year { position: absolute; color: #ffe08a; font-family: 'Fraunces', Georgia, serif; font-style: italic; font-weight: 900; line-height: 1; letter-spacing: -.01em; white-space: nowrap; text-shadow: 0 0 18px rgba(255,201,74,.65); animation: ny-year 4.5s ease-in-out infinite; }
+@keyframes ny-year { 50% { text-shadow: 0 0 30px rgba(255,201,74,.95); transform: translateY(-2px); } }
+.hw.ny .fw, .fx.fx-ny .fw { position: absolute; opacity: .22; pointer-events: none; animation: ny-fw 5.5s ease-out infinite; }
+.fx.fx-ny .fw { opacity: 0; animation-duration: 1.9s; animation-iteration-count: 2; }
+@keyframes ny-fw { 0% { opacity: 0; transform: scale(.15); } 8% { opacity: 1; } 30% { opacity: .7; transform: scale(1); } 48%, 100% { opacity: 0; transform: scale(1.12) translateY(8px); } }
+.hw.ny .num-glow { background: radial-gradient(closest-side, rgba(255,201,74,.2), transparent); }
+.hw.ny .num, .hw.ny .num-old { font-family: 'Fraunces Chiffres', 'Fraunces', Georgia, serif; color: var(--citrouille); font-size: 184px; font-weight: 900; line-height: .9; letter-spacing: -.045em; font-variant-numeric: lining-nums tabular-nums; font-variation-settings: 'opsz' 144; }
+
+// Les cinq d'avant : boules rondes à petit chapeau
+.hw.ny .previous { padding-top: 0; }
+.hw.ny .tomb { position: relative; height: auto; aspect-ratio: 1; margin-top: 14px; border-radius: 50%; box-shadow: inset -5px -7px 0 rgba(176,130,30,.28); }
+.hw.ny .tomb::before { content: ''; position: absolute; top: -17px; left: 50%; width: 26px; height: 23px; margin-left: -13px; clip-path: polygon(50% 0, 100% 100%, 50% 86%, 0 100%); background: repeating-linear-gradient(160deg, var(--h1, #ff6f91) 0 5px, var(--h2, #ffc94a) 5px 8px); transform: rotate(-8deg); transform-origin: 50% 100%; }
+.hw.ny .tomb::after { content: ''; position: absolute; top: -21px; left: 50%; width: 8px; height: 8px; margin-left: -7px; border-radius: 50%; background: var(--h2, #ffc94a); }
+.hw.ny .tomb:nth-child(2) { --h1: #63e0c4; --h2: #ff6f91; }
+.hw.ny .tomb:nth-child(3) { --h1: #ffc94a; --h2: #63e0c4; }
+.hw.ny .tomb:nth-child(4) { --h1: #8f7bff; --h2: #ffe08a; }
+.hw.ny .tomb:nth-child(5) { --h1: #ff6f91; --h2: #63e0c4; }
+
+// Grille, guirlande et boule à facettes
+.hw.ny .board-h { padding-right: 130px; }
+.hw.ny .garland { position: absolute; z-index: 0; top: -14px; right: -16px; width: 150px; height: 50px; pointer-events: none; }
+.hw.ny .bulbs circle { animation: ny-bulb 2.4s ease-in-out infinite; }
+.hw.ny .bulbs circle:nth-child(2n) { animation-delay: -1.2s; }
+@keyframes ny-bulb { 50% { opacity: .35; } }
+.hw.ny .disco { position: absolute; z-index: 0; top: 0; right: 30px; width: 22px; transform-origin: 50% 0; pointer-events: none; animation: ny-swing 4s ease-in-out infinite alternate; }
+.hw.ny .disco .string { position: absolute; top: 0; left: 10.5px; width: 1px; height: 8px; background: rgba(232,220,245,.55); }
+.hw.ny .disco svg { position: absolute; top: 4px; left: 1px; width: 20px; }
+@keyframes ny-swing { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+.hw.ny .cell-spark { position: absolute; z-index: 2; top: -17px; left: 50%; width: 22px; height: 22px; margin-left: -11px; animation: ny-spark 1.4s ease-in-out infinite; }
+.hw.ny .cell.last { box-shadow: inset 0 0 0 2px #fff0b8, 0 0 16px rgba(255,201,74,.5); animation: ny-last-glow 2.6s ease-in-out infinite; }
+@keyframes ny-last-glow { 50% { box-shadow: inset 0 0 0 2px #fff0b8, 0 0 26px rgba(255,201,74,.75); } }
+.hw.ny .cell.last.ign-a, .hw.ny .cell.last.ign-b { animation: ny-cell-ign .75s .2s cubic-bezier(.3,1.5,.5,1) both, ny-last-glow 2.6s 1s ease-in-out infinite; }
+@keyframes ny-cell-ign { 0% { transform: scale(.7); background: var(--ardoise); } 40% { transform: scale(1.25); background: #fff0b8; box-shadow: 0 0 26px 8px rgba(255,220,130,.7); } 100% { transform: scale(1); } }
+
+// NA-05 · Chaque numéro sorti part en feu d'artifice
+.hw.ny .cell.out { --sp: #ffc94a; z-index: 3; animation: ny-cell-out .8s var(--d) both; }
+.hw.ny .cell.out:nth-child(3n) { --sp: #ff6f91; }
+.hw.ny .cell.out:nth-child(3n+1) { --sp: #63e0c4; }
+.hw.ny .cell.out::after { content: ''; position: absolute; top: 50%; left: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; opacity: 0; pointer-events: none; animation: ny-boom .8s var(--d) ease-out both; }
+.hw.ny.paused .cell.out::after { animation-play-state: paused !important; }
+@keyframes ny-boom {
+  0%, 30% { opacity: 0; box-shadow: 2px 0 0 var(--sp), 1px 1px 0 var(--sp), 0 2px 0 var(--sp), -1px 1px 0 var(--sp), -2px 0 0 var(--sp), -1px -1px 0 var(--sp), 0 -2px 0 var(--sp), 1px -1px 0 var(--sp), 1px 0 0 0 #fff0b8, 0 1px 0 0 #fff0b8, 0 1px 0 0 #fff0b8, -1px 0 0 0 #fff0b8, -1px 0 0 0 #fff0b8, 0 -1px 0 0 #fff0b8, 0 -1px 0 0 #fff0b8, 1px 0 0 0 #fff0b8; }
+  35% { opacity: 1; }
+  75% { opacity: 1; }
+  100% { opacity: 0; box-shadow: 34px 0 0 var(--sp), 24px 24px 0 var(--sp), 0 34px 0 var(--sp), -24px 24px 0 var(--sp), -34px 0 0 var(--sp), -24px -24px 0 var(--sp), 0 -34px 0 var(--sp), 24px -24px 0 var(--sp), 18px 8px 0 0 #fff0b8, 8px 18px 0 0 #fff0b8, -8px 18px 0 0 #fff0b8, -18px 8px 0 0 #fff0b8, -18px -8px 0 0 #fff0b8, -8px -18px 0 0 #fff0b8, 8px -18px 0 0 #fff0b8, 18px -8px 0 0 #fff0b8; }
+}
+@keyframes ny-cell-out {
+  0% { background: var(--cire); color: var(--encre); }
+  30% { background: #fff6dd; color: var(--encre); transform: translateY(-8px) scale(1.2); box-shadow: 0 10px 14px rgba(255,201,74,.7); }
+  40% { background: transparent; color: transparent; transform: translateY(-10px); box-shadow: none; }
+  75% { background: transparent; color: transparent; }
+  100% { background: var(--ardoise); color: var(--lilas); transform: none; }
+}
+
+// Cartes
+.hw.ny .lots { border-top-color: #36427f; }
+.hw.ny .lot-won { color: var(--lilas); font-size: 15px; font-weight: 400; }
+.hw.ny .lot-won s { text-decoration-thickness: 2px; }
+.hw.ny .bingo { background: #1a2255; }
+
+// Neige
+.hw.ny .snow { position: absolute; z-index: 0; right: 0; bottom: 0; left: 0; height: 170px; overflow: hidden; pointer-events: none; }
+.hw.ny .snow-a, .hw.ny .snow-b { position: absolute; bottom: -30px; left: 0; width: 200%; height: 170px; opacity: .65; background: radial-gradient(2px 2px at 8% 20%, #fff, transparent), radial-gradient(3px 3px at 19% 70%, #dfe8ff, transparent), radial-gradient(2px 2px at 31% 40%, #fff, transparent), radial-gradient(2.5px 2.5px at 44% 82%, #fff, transparent), radial-gradient(2px 2px at 57% 30%, #dfe8ff, transparent), radial-gradient(3px 3px at 69% 62%, #fff, transparent), radial-gradient(2px 2px at 82% 18%, #fff, transparent), radial-gradient(2.5px 2.5px at 93% 74%, #dfe8ff, transparent), radial-gradient(90px 40px at 30% 100%, rgba(190,205,255,.18), transparent), radial-gradient(110px 40px at 75% 100%, rgba(190,205,255,.18), transparent); animation: hw-fog 40s linear infinite; }
+.hw.ny .snow-b { bottom: -46px; opacity: .4; animation-duration: 62s; animation-direction: reverse; }
+
+// États
+.hw.ny.state-screen { gap: 16px; padding-bottom: 32px; }
+.hw.ny .top { position: relative; z-index: 2; flex-shrink: 0; }
+.hw.ny .state-before, .hw.ny .state-pause, .hw.ny .state-finished, .hw.ny .state-not-found { gap: 16px; }
+.hw.ny .state-sky { flex: 0 0 300px; height: 300px; margin: -76px -16px 0; background: none; }
+.hw.ny .state-before .state-sky, .hw.ny .state-pause .state-sky { margin-top: -68px; }
+.hw.ny .state-before h1, .hw.ny .state-pause h1, .hw.ny .state-finished h1, .hw.ny .state-not-found h1 { font-family: 'Fraunces', Georgia, serif; font-size: 46px; font-weight: 900; line-height: .98; letter-spacing: -.02em; }
+.hw.ny .state-pause h1 { font-size: 64px; }
+.hw.ny .state-finished h1 { font-size: 52px; }
+.hw.ny .state-not-found h1 { font-size: 32px; line-height: 1.12; }
+.hw.ny .state-before p, .hw.ny .state-pause p, .hw.ny .state-finished p, .hw.ny .state-not-found p { font-size: 16px; }
+.hw.ny .state-before .card, .hw.ny .state-pause .card, .hw.ny .state-finished .card { padding: 16px 18px; border-radius: 20px; }
+.hw.ny .state-before .card .hw-k, .hw.ny .state-pause .card .hw-k, .hw.ny .state-finished .card .hw-k { font-size: 16px; }
+.hw.ny .state-before h2, .hw.ny .state-pause h2 { font-family: 'Fraunces', Georgia, serif; font-size: 24px; line-height: 1.1; }
+.hw.ny .state-line { color: var(--cire); font-size: 16px; }
+.hw.ny .pause-bingo { box-shadow: none; }
+.hw.ny .pause-bingo strong, .hw.ny .finished-bingo strong { font-size: 28px; }
+.hw.ny .village { position: absolute; bottom: 0; left: 0; width: 100%; height: 110px; }
+.hw.ny .sleeping-ball { position: absolute; bottom: 18px; left: 58px; }
+.hw.ny .rocket { position: absolute; top: 96px; left: 0; width: 96px; animation: ny-rocket 20s linear infinite; }
+@keyframes ny-rocket { 0%, 70% { transform: translate(-120px, 30px) rotate(-6.5deg); } 92%, 100% { transform: translate(calc(100vw + 50px), -34px) rotate(-6.5deg); } }
+.hw.ny .pause-bucket { position: absolute; bottom: -4px; left: 50%; margin-left: -95px; }
+.hw.ny .end-sky { position: absolute; z-index: 0; top: 0; right: -16px; left: -16px; height: 300px; pointer-events: none; }
+.hw.ny .state-finished > .end-sky { position: absolute; z-index: 0; }
+.hw.ny .end-candy { top: -40px; animation: ny-end-fall 2.8s var(--delay) cubic-bezier(.5,0,.9,.6) both; }
+@keyframes ny-end-fall { 0% { transform: translateY(0) rotate(0); opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(560px) rotate(380deg); opacity: 0; } }
+.hw.ny .farewell-ball, .hw.ny .farewell-butterfly { position: absolute; bottom: 0; }
+.hw.ny .ball-one { left: 6px; }
+.hw.ny .farewell-butterfly { bottom: 6px; left: 120px; }
+.hw.ny .ball-two { right: 8px; }
+.hw.ny .state-finished .thank-you { line-height: 1.1; }
+.hw.ny .not-found-butterfly { display: flex; justify-content: center; padding-top: 16px; }
+.hw.ny .connection-alert { background: #222d66; }
+.hw.ny .sleeping-star { flex: 0 0 44px; margin-top: -14px; }
+.hw.ny .loading-hero { height: 236px; background: var(--hero); }
+.hw.ny .loading-year { position: absolute; top: 18px; right: 22px; width: 66px; height: 26px; border-radius: 13px; background: var(--ardoise); }
+.hw.ny .loading-ball { position: absolute; right: 8px; bottom: -8px; width: 86px; fill: var(--ardoise); }
+.hw.ny .loading-silhouette { background-color: var(--velours); }
+.hw.ny .loading-hero.loading-silhouette { background: var(--velours); }
+.hw.ny .loading-tombs span { height: auto; aspect-ratio: 1; border-radius: 50%; }
+.hw.ny .loading-grid span { height: 32px; aspect-ratio: auto; border-radius: 7px; background: var(--ardoise); }
+.hw.ny.calm .loading-silhouette { animation: none; }
+.hw.ny.calm .end-candy { transform: translateY(74vh); }
+
+// Effets en direct
+.fx.fx-ny .shooting { position: absolute; top: 0; left: 0; will-change: transform; }
+.fx.fx-ny .shooting:nth-child(3) { opacity: .95; }
+.fx.fx-ny .shooting:nth-child(4) { opacity: .7; }
+.fx.fx-ny .candy { animation-name: ny-confetti-fall; }
+.fx.fx-ny .candy-spin { animation-name: hw-candy-spin; animation-timing-function: linear; }
+@keyframes ny-confetti-fall { 0% { transform: translateY(-7.1vh); opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(101.9vh); opacity: 0; } }
+.fx.fx-ny .party { position: absolute; inset: 0; }
+.fx.fx-ny .banner { z-index: 3; }
+.fx.fx-ny .banner-title { color: #b0245f; }
+.fx.fx-ny .banner-year { color: #3a46a0; font-family: 'Fraunces', Georgia, serif; font-size: 15px; font-style: italic; font-weight: 700; }
+.fx.fx-ny .ghost-fly { animation: ny-butterfly-cross 2.6s linear both; }
+@keyframes ny-butterfly-cross { from { transform: translate(-150px, 0); } to { transform: translate(calc(100vw + 50px), 0); } }
+.fx.fx-ny .announce { background: rgba(10,16,48,.78); }
+.fx.fx-ny .ann-y { color: #ffc94a; font-family: 'Fraunces', Georgia, serif; font-size: 76px; font-style: italic; font-weight: 900; line-height: 1; text-shadow: 0 0 24px rgba(255,201,74,.6); }
+
+body:has(.hw.ny) app-go-up button { background: #141d48; box-shadow: inset 0 0 0 2px rgba(255,201,74,.55), 0 18px 34px -18px rgba(0,0,0,.7); }
+body:has(.hw.ny) app-go-up button:hover { background: #ffc94a; }
+
+@media (max-width: 359px) {
+  .hw.ny .state-before h1 { font-size: 38px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hw.ny .fw, .hw.ny .deco, .hw.ny .deco *, .hw.ny .cell-spark { animation: none !important; }
+}
