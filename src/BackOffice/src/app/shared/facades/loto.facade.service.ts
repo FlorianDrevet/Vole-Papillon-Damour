@@ -65,6 +65,10 @@ export class LotoFacadeService {
     return this.axiosService.request$(MethodEnum.PUT, `/asso-events/${assoEventId}/bingo-win`, {"hasBeenWon": won});
   }
 
+  public putPause$(assoEventId: string, isPaused: boolean): Promise<VpdEventModel> {
+    return this.axiosService.request$(MethodEnum.PUT, `/asso-events/${assoEventId}/pause`, {isPaused});
+  }
+
   public postNumberToPartie$(assoEventId: string, number: number): Promise<VpdEventModel> {
     return this.axiosService.request$(MethodEnum.POST, `/asso-events/${assoEventId}/numeros`, {'numero': number});
   }

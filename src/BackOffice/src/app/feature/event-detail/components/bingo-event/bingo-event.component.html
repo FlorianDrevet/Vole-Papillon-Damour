@@ -28,10 +28,15 @@
   <div class="flex w-full min-w-0 flex-col gap-6 border-t border-line-2 pt-8">
     <div class="flex w-full min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
       <app-group-heading title="Lots du loto" class="block w-full min-w-0 sm:flex-1"></app-group-heading>
-      <app-pill-button (click)="openCreatePartie()" type="button" [small]="true" class="shrink-0 self-start sm:self-auto">
-        <app-icon name="add" [size]="15"></app-icon>
-        Créer une partie
-      </app-pill-button>
+      <div class="flex shrink-0 flex-wrap gap-3 self-start sm:self-auto">
+        <app-pill-button [routerLink]="['/evenement', vpdEvent().id, 'loto-tableau']" variant="secondary" [small]="true">
+          Ouvrir le tableau du loto
+        </app-pill-button>
+        <app-pill-button (click)="openCreatePartie()" type="button" [small]="true">
+          <app-icon name="add" [size]="15"></app-icon>
+          Créer une partie
+        </app-pill-button>
+      </div>
     </div>
 
     @if (vpdEvent().parties.length === 0) {

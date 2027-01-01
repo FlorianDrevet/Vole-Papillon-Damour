@@ -54,6 +54,9 @@ public class AssoEventConfiguration : IEntityTypeConfiguration<AssoEvents>
             .IsConcurrencyToken()
             .HasDefaultValue(0);
 
+        builder.Property(events => events.LivePaused)
+            .HasDefaultValue(false);
+
         builder.Property(events => events.IsCancelled)
             .HasDefaultValue(false);
 

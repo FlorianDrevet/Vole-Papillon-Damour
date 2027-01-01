@@ -9,6 +9,7 @@ using Vole_Papillon_Damour.Application.Events.Commands.CreateEvent;
 using Vole_Papillon_Damour.Application.Events.Commands.Events.AddBingoWin;
 using Vole_Papillon_Damour.Application.Events.Commands.Events.AddWinPartie;
 using Vole_Papillon_Damour.Application.Events.Commands.Events.DeleteEvent;
+using Vole_Papillon_Damour.Application.Events.Commands.Events.SetLivePause;
 using Vole_Papillon_Damour.Application.Events.Commands.Events.UpdateEvent;
 using Vole_Papillon_Damour.Application.Events.Commands.Numeros.AddNumeroToEvent;
 using Vole_Papillon_Damour.Application.Events.Commands.RemoveLastNumero;
@@ -281,6 +282,36 @@ public static class EventsController
                 .WithName("Update Bingo win")
                 .RequireAuthorization(AdminPolicyName);
             
+            endpoints.MapPut("/asso-events/{id}/pause",
+                    async (SetLivePauseRequest request, Guid id,
+                        IMediator mediator, IMapper mapper, ILiveTableauHub liveTableauHub) =>
+                    {
+                        if (request.IsPaused is null)
+                        {
+                            return Results.ValidationProblem(new Dictionary<string, string[]>
+                            {
+                                ["isPaused"] = ["isPaused is required."]
+                            });
+                        }
+
+                        var command = new SetLivePauseCommand(
+                            new AssoEventsId(id), request.IsPaused.Value);
+
+                        var pauseResult = await mediator.Send(command);
+
+                        return pauseResult.Match(
+                            pauseResult =>
+                            {
+                                var eventResponse = mapper.Map<EventResponse>(pauseResult);
+                                liveTableauHub.Publish(command.AssoEventsId, LiveTableauSnapshot.From(eventResponse));
+
+                                return Results.Ok(eventResponse);
+                            },
+                            error => error.Result());
+                    })
+                .WithName("Set the pause of a tableau")
+                .RequireAuthorization(AdminPolicyName);
+
             endpoints.MapGet("/asso-events/{id}/tableau/sse",
                     async (HttpContext context, Guid id,
                         IMediator mediator, IMapper mapper,

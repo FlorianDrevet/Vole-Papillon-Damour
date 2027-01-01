@@ -42,6 +42,11 @@ public class AddWinPartieCommandHandler(IEventRepository eventRepository, IMappe
             {
                 assoEvent.CurrentPartieIndex++;
             }
+
+            if (partie.PauseAfter)
+            {
+                assoEvent.SetLivePaused(true);
+            }
         }
 
         // When on Bingo partie pass the bingo has been won

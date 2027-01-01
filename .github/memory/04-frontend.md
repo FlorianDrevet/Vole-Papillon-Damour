@@ -13,6 +13,8 @@
 
 - Entra/MSAL is production authentication; local development can use the `vpd-backoffice-local` Keycloak Authorization Code + PKCE client. Protected routes use `MsalGuard`; the API still enforces roles.
 - The loto operator screen supports keyboard draws and a projector palette. `G` toggles the pre-game QR/empty grid without drawing; `P` cycles palettes. Current desktop projection removes repeated previous-draw cells, while the Website phone tableau keeps its own compact summary.
+- BackOffice Tailwind: a `maxWidth` key must not reuse a `spacing` key. Tailwind 4 resolved `max-w-shell` from `spacing.shell` and collapsed the event page to 48 px; use `max-w-shell-max`.
+- `/evenement/:id/loto-tableau` (linked from the loto event page) follows the SSE stream through a component-scoped `SseClientService` (ignores revisions not newer than the displayed one, reopens a stream silent for 35 s, or for 20 s when the page returns to the foreground). The number announcement is derived from two successive states. With `(max-width: 600px), (max-height: 500px) and (pointer: coarse)` the same page renders `LotoTelecommandeComponent`, a no-scroll remote (`src/scss/_loto-telecommande.scss`). See `docs/features/loto-phone-remote/`.
 - BackOffice shares typed event, product, and book-admin contracts. Do not infer API authorization from a hidden or visible navigation link.
 
 ## Website routes and rendering

@@ -7,6 +7,7 @@ using MapsterMapper;
 using MediatR;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
@@ -14,6 +15,7 @@ using Vole_Papillon_Damour.Api.Controllers.AssoEventsController;
 using Vole_Papillon_Damour.Api.LiveTableau;
 using Vole_Papillon_Damour.Application.Events.Common;
 using Vole_Papillon_Damour.Application.Events.Commands.CreateEvent;
+using Vole_Papillon_Damour.Application.Events.Commands.Events.SetLivePause;
 using Vole_Papillon_Damour.Application.Events.Commands.Events.UpdateEvent;
 using Vole_Papillon_Damour.Application.Events.Queries.GetAssoEventById;
 using Vole_Papillon_Damour.Application.Events.Queries.GetTodayEvent;
@@ -87,6 +89,45 @@ public sealed class LiveTableauEndpointTests
         var json = JsonNode.Parse(await ReadBodyAsync(context))!.AsObject();
 
         json["liveTheme"]!.GetValue<string>().Should().Be("Halloween");
+    }
+
+    [Fact]
+    public async Task PutPause_PublishesTheStateAndReturnsLivePaused()
+    {
+        var loto = LiveTableauTestEvents.CreateLoto();
+        loto.SetLivePaused(true);
+        loto.MarkLiveChange();
+        var mapper = LiveTableauTestEvents.CreateMapper();
+        var mediator = Substitute.For<IMediator>();
+        mediator.Send(Arg.Any<SetLivePauseCommand>(), Arg.Any<CancellationToken>())
+            .Returns((ErrorOr<AssoEventResult>)mapper.Map<AssoEventResult>(loto));
+        var hub = new LiveTableauHub();
+        using var subscription = hub.Subscribe(loto.Id);
+        await using var application = CreateApplication(mediator, hub, mapper);
+
+        var context = await PutPauseAsync(application, loto.Id.Value, "{\"isPaused\":true}");
+        var json = JsonNode.Parse(await ReadBodyAsync(context))!.AsObject();
+
+        context.Response.StatusCode.Should().Be((int)HttpStatusCode.OK);
+        json["livePaused"]!.GetValue<bool>().Should().BeTrue();
+        await mediator.Received(1).Send(
+            Arg.Is<SetLivePauseCommand>(command => command.IsPaused && command.AssoEventsId == loto.Id),
+            Arg.Any<CancellationToken>());
+        subscription.Reader.TryRead(out var published).Should().BeTrue();
+        published!.Revision.Should().Be(1);
+        published.Json.Should().Contain("\"livePaused\":true");
+    }
+
+    [Fact]
+    public async Task PutPause_WithoutValue_Returns400WithoutSendingTheCommand()
+    {
+        var mediator = Substitute.For<IMediator>();
+        await using var application = CreateApplication(mediator, new LiveTableauHub(), LiveTableauTestEvents.CreateMapper());
+
+        var context = await PutPauseAsync(application, Guid.NewGuid(), "{}");
+
+        context.Response.StatusCode.Should().Be((int)HttpStatusCode.BadRequest);
+        await mediator.DidNotReceive().Send(Arg.Any<SetLivePauseCommand>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -197,6 +238,29 @@ public sealed class LiveTableauEndpointTests
         context.SetEndpoint(endpoint);
         await endpoint.RequestDelegate!(context);
         return context;
+    }
+
+    private static async Task<DefaultHttpContext> PutPauseAsync(WebApplication application, Guid id, string body)
+    {
+        var endpoint = application.Services.GetRequiredService<EndpointDataSource>()
+            .Endpoints.OfType<RouteEndpoint>()
+            .Single(candidate => candidate.RoutePattern.RawText == "/asso-events/{id}/pause" &&
+                candidate.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods.Contains("PUT") == true);
+        var context = new DefaultHttpContext { RequestServices = application.Services };
+        context.Request.Method = "PUT";
+        context.Request.ContentType = "application/json";
+        context.Request.Body = new MemoryStream(Encoding.UTF8.GetBytes(body));
+        context.Request.RouteValues["id"] = id.ToString();
+        context.Features.Set<IHttpRequestBodyDetectionFeature>(new RequestWithBody());
+        context.Response.Body = new MemoryStream();
+        context.SetEndpoint(endpoint);
+        await endpoint.RequestDelegate!(context);
+        return context;
+    }
+
+    private sealed class RequestWithBody : IHttpRequestBodyDetectionFeature
+    {
+        public bool CanHaveBody => true;
     }
 
     private static async Task<string> ReadBodyAsync(DefaultHttpContext context)

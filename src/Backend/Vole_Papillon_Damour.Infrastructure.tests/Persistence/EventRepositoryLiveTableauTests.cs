@@ -31,6 +31,25 @@ public sealed class EventRepositoryLiveTableauTests
     }
 
     [Fact]
+    public async Task LivePaused_WhenSavedAndReloaded_IsPreserved()
+    {
+        await using var connection = await OpenConnectionAsync();
+        var loto = CreateEvent();
+        loto.SetLivePaused(true);
+
+        await using (var writeContext = await CreateContextAsync(connection))
+        {
+            writeContext.AssoEvents.Add(loto);
+            await writeContext.SaveChangesAsync();
+        }
+
+        await using var readContext = await CreateContextAsync(connection);
+        var reloaded = await readContext.AssoEvents.SingleAsync(item => item.Id == loto.Id);
+
+        reloaded.LivePaused.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task GetLiveRevisions_ReturnsTheRevisionOfEachExistingRequestedEvent()
     {
         await using var connection = await OpenConnectionAsync();

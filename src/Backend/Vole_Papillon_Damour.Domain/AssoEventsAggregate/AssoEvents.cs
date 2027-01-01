@@ -36,6 +36,12 @@ public sealed class AssoEvents : AggregateRoot<AssoEventsId>
     /// the public tableau and lets each API replica detect changes made on another one.
     /// </summary>
     public int LiveRevision { get; private set; }
+
+    /// <summary>
+    /// True while the pause screen is displayed. Shared by every device following the
+    /// live tableau; the public tableau is not affected.
+    /// </summary>
+    public bool LivePaused { get; private set; }
     
     private IList<Partie>? _parties = new List<Partie>();
     public IReadOnlyList<Partie>? Parties => _parties?.AsReadOnly();
@@ -158,6 +164,22 @@ public sealed class AssoEvents : AggregateRoot<AssoEventsId>
     public void MarkLiveChange()
     {
         LiveRevision++;
+    }
+
+    /// <summary>
+    /// Sets the pause without moving <see cref="LiveRevision"/>: the caller calls
+    /// <see cref="MarkLiveChange"/> exactly once per command.
+    /// </summary>
+    /// <returns>true when the value changes.</returns>
+    public bool SetLivePaused(bool paused)
+    {
+        if (LivePaused == paused)
+        {
+            return false;
+        }
+
+        LivePaused = paused;
+        return true;
     }
 
     public bool SetLiveTheme(LiveTheme theme)

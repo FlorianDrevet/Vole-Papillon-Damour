@@ -23,7 +23,9 @@ export interface VpdEventModel {
   parties: VpdEventPartieModel[], // TODO rendre nullable
   currentPartieIndex: number,
   bingoHasBeenWon: boolean
-  bingoNumeros: number[]
+  bingoNumeros: number[],
+  liveRevision?: number,
+  livePaused?: boolean
 }
 
 export interface VpdEventPartieModel {

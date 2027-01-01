@@ -48,6 +48,9 @@ import {
 } from './event-detail/components/bingo-event/components/dialogs/creation-update-line-partie/creation-update-lot.component';
 import {TableauComponent} from "./event-detail/components/tableau/tableau.component";
 import {
+  LotoTelecommandeComponent
+} from './event-detail/components/tableau/telecommande/loto-telecommande.component';
+import {
   CreateUpdateProductDialogComponent
 } from '../shared/components/dialogs/create-update-product-dialog/create-update-product-dialog.component';
 import {MatSlideToggle} from "@angular/material/slide-toggle";
@@ -85,6 +88,7 @@ export const MY_DATE_FORMATS: MatDateFormats = {
     CreationUpdatePartieComponent,
     CreationUpdateLotComponent,
     TableauComponent,
+    LotoTelecommandeComponent,
     CreateUpdateProductDialogComponent,
     CatalogAdministrationComponent,
   ],

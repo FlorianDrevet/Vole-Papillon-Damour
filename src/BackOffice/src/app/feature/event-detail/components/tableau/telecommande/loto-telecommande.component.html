@@ -1,0 +1,43 @@
+<div class="remote">
+  <header class="remote-head">
+    <span class="remote-last" aria-label="Dernier numéro" aria-live="polite">{{ view().lastNumero ?? '—' }}</span>
+    <div class="remote-info">
+      <span class="remote-status">{{ status() }}</span>
+      @if (paused()) {
+        <span class="remote-paused">Pause affichée à l'écran</span>
+      }
+      <span class="remote-connection" role="status" [class.remote-connection-live]="connection() === 'live'">
+        {{ connectionLabel() }}
+      </span>
+    </div>
+  </header>
+
+  <div class="remote-grid" aria-label="Grille des numéros 1 à 90">
+    @for (cell of view().cells; track cell.value) {
+      <button type="button"
+              class="remote-cell"
+              [class.on]="cell.state === 'drawn'"
+              [class.last]="cell.state === 'last'"
+              [class.nb]="cell.state === 'neighbour'"
+              [disabled]="busy() || loading() || finished()"
+              [attr.aria-label]="'Tirer le ' + cell.value"
+              (click)="action.emit({type: 'draw', numero: cell.value})">{{ cell.value }}</button>
+    }
+  </div>
+
+  <div class="remote-actions" role="toolbar" aria-label="Régie du loto">
+    <button type="button" class="remote-action" [disabled]="busy() || loading()"
+            (click)="action.emit({type: 'undo'})">Annuler le dernier</button>
+    <button type="button" class="remote-action" [disabled]="busy() || loading() || finished()"
+            (click)="action.emit({type: 'line'})">Ligne gagnée</button>
+    <button type="button" class="remote-action" [disabled]="busy() || loading() || finished()"
+            (click)="action.emit({type: 'bingo'})">{{ view().bingoWon ? 'Annuler le bingo' : 'Bingo gagné' }}</button>
+    <button type="button" class="remote-action" [class.remote-action-active]="paused()"
+            [disabled]="busy() || loading()"
+            (click)="action.emit({type: 'pause'})">{{ paused() ? 'Reprendre' : 'Pause' }}</button>
+  </div>
+
+  @if (toast(); as message) {
+    <div class="remote-toast" role="alert">{{ message }}</div>
+  }
+</div>

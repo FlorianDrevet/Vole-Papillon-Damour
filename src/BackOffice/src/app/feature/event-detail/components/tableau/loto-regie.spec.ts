@@ -1,4 +1,4 @@
-import {reduceRegieKey, regieErrorMessage, shouldPauseAfterWin} from './loto-regie';
+import {reduceRegieKey, regieErrorMessage, newlyDrawnNumero} from './loto-regie';
 import {VpdEventModel, VpdEventPartieModel} from '../../../../shared/models/vpdEvent.model';
 import {PartieTypeEnum} from '../../../../shared/enums/partieType.enum';
 
@@ -37,18 +37,32 @@ describe('reduceRegieKey', () => {
   });
 });
 
-describe('shouldPauseAfterWin', () => {
-  it('ouvre la pause quand la ligne gagnée termine une partie « pause après »', () => {
-    const before = loto(0, [partie(0, true), partie(1, false)]);
-
-    expect(shouldPauseAfterWin(before, loto(1, before.parties))).toBeTrue();
-    expect(shouldPauseAfterWin(before, loto(0, before.parties))).toBeFalse();
+describe('newlyDrawnNumero', () => {
+  it('renvoie le numéro ajouté à la partie courante', () => {
+    expect(newlyDrawnNumero(loto(0, [partie(0, [4])]), loto(0, [partie(0, [4, 42])]))).toBe(42);
   });
 
-  it('n’ouvre pas la pause pour une partie sans « pause après »', () => {
-    const before = loto(0, [partie(0, false), partie(1, true)]);
+  it('n’annonce rien à l’ouverture ni en changeant d’événement', () => {
+    const after = loto(0, [partie(0, [4])]);
 
-    expect(shouldPauseAfterWin(before, loto(1, before.parties))).toBeFalse();
+    expect(newlyDrawnNumero(null, after)).toBeNull();
+    expect(newlyDrawnNumero(loto(0, [partie(0, [])], 'event-2'), after)).toBeNull();
+  });
+
+  it('n’annonce rien pour une annulation, y compris vers la partie précédente', () => {
+    expect(newlyDrawnNumero(loto(0, [partie(0, [4, 42])]), loto(0, [partie(0, [4])]))).toBeNull();
+    expect(newlyDrawnNumero(
+      loto(1, [partie(0, [4, 42]), partie(1, [])]),
+      loto(0, [partie(0, [4]), partie(1, [])]),
+    )).toBeNull();
+  });
+
+  it('n’annonce rien pour une ligne gagnée, la fin du loto ou une pause', () => {
+    const parties = [partie(0, [4]), partie(1, [])];
+
+    expect(newlyDrawnNumero(loto(0, parties), loto(1, parties))).toBeNull();
+    expect(newlyDrawnNumero(loto(1, parties), loto(2, parties))).toBeNull();
+    expect(newlyDrawnNumero(loto(0, parties), loto(0, parties))).toBeNull();
   });
 });
 
@@ -66,21 +80,21 @@ describe('regieErrorMessage', () => {
   });
 });
 
-function partie(index: number, pauseAfter: boolean): VpdEventPartieModel {
+function partie(index: number, lastNumeros: number[]): VpdEventPartieModel {
   return {
     id: `partie-${index}`,
     name: `Partie ${index + 1}`,
     partieType: PartieTypeEnum.STANDARD,
     index,
-    pauseAfter,
+    pauseAfter: false,
     addedBingoNumber: null,
-    lastNumeros: [],
-    liveNumeros: [],
+    lastNumeros,
+    liveNumeros: lastNumeros,
     lineParties: [],
     currentLineIndex: 0,
   };
 }
 
-function loto(currentPartieIndex: number, parties: VpdEventPartieModel[]): VpdEventModel {
-  return {currentPartieIndex, parties} as unknown as VpdEventModel;
+function loto(currentPartieIndex: number, parties: VpdEventPartieModel[], id = 'event-1'): VpdEventModel {
+  return {id, currentPartieIndex, parties} as unknown as VpdEventModel;
 }

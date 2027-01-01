@@ -22,7 +22,8 @@ public record AssoEventResult(
     int CurrentPartieIndex,
     bool IsCancelled,
     int LiveRevision,
-    LiveTheme LiveTheme
+    LiveTheme LiveTheme,
+    bool LivePaused
     );
 
 public record PartieResult(

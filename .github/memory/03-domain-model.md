@@ -9,6 +9,7 @@
 ## Live Loto
 
 - `AssoEvents.LiveRevision` is an EF concurrency token. Each successful number/win mutation increments it; conflicting writes return `409`.
+- `AssoEvents.LivePaused` is the shared pause of the operator board (migration `AddAssoEventLivePaused`), returned as `livePaused` in `EventResponse`. The server decides it: winning the last line of a `PauseAfter` partie sets it, an accepted draw clears it, undo and bingo-win leave it. `SetLivePaused` does not move `LiveRevision`; each command calls `MarkLiveChange` once. The Website public tableau ignores it.
 - `/asso-events/{id}/tableau/sse` subscribes before reading its initial snapshot, uses the revision as SSE event ID, suggests a 3-second retry, and sends a `ping` after 15 seconds idle. `LiveTableauSyncService` checks revisions for events watched on its replica every second and publishes changed snapshots, so clients on different replicas converge.
 - `GET /asso-events/today` uses the Paris calendar, skips cancelled events, prefers today's Bingo then the earliest event, returns `204` when empty, and caches for 10 seconds.
 - `CurrentLineIndex` is a zero-based position in `LineParties` ordered by persisted `Index`, not that persisted index. Add-win and undo use the same ordering; undo also handles completed events and multiple empty parties.

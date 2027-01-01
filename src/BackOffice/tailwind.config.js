@@ -17,8 +17,9 @@ module.exports = {
       spacing: {
         shell: "max(var(--vpd-shell-gutter), (100% - var(--vpd-shell-max)) / 2)",
       },
+      // Pas « shell » : Tailwind 4 résoudrait `max-w-shell` avec l'espacement ci-dessus.
       maxWidth: {
-        shell: "var(--vpd-shell-max)",
+        "shell-max": "var(--vpd-shell-max)",
       },
       fontFamily: {
         serif: ["Newsreader", "Georgia", "serif"],
