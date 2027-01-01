@@ -1,0 +1,7 @@
+<div class="et" [class.et-vol]="mood === 'vol'" [class.et-dort]="mood === 'dort'" [style.width.px]="size" [style.height.px]="height" aria-hidden="true">
+  <svg viewBox="0 0 96 40" aria-hidden="true">
+    <defs><linearGradient [attr.id]="'etTrail-' + instanceId" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffc94a" stop-opacity="0"/><stop offset="1" stop-color="#ffe08a"/></linearGradient></defs>
+    <g class="trail"><path d="M0 20 Q40 14 72 13 L72 27 Q40 26 0 20 Z" [attr.fill]="'url(#etTrail-' + instanceId + ')'" opacity=".75"/><circle cx="30" cy="8" r="2" fill="#fbf3dc"/><circle cx="46" cy="33" r="1.6" fill="#ff6f91"/><circle cx="16" cy="30" r="1.4" fill="#63e0c4"/></g>
+    <g class="spin"><path d="M76 2 L81 14 L94 15 L84 24 L87 37 L76 30 L65 37 L68 24 L58 15 L71 14 Z" fill="#ffe08a" stroke="#fbf3dc" stroke-width="1.5" stroke-linejoin="round"/></g>
+  </svg>
+</div>

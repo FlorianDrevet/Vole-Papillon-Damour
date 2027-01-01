@@ -1,0 +1,8 @@
+<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke-width="3" stroke-linecap="round" [attr.stroke]="color">
+  @for (angle of angles; track angle) {
+    <path d="M50 30 V8" [attr.transform]="'rotate(' + angle + ' 50 50)'"/>
+  }
+  @for (angle of angles; track angle) {
+    <circle cx="50" cy="2" r="2.5" stroke="none" [attr.fill]="color" [attr.transform]="'rotate(' + (angle + 18) + ' 50 50)'"/>
+  }
+</svg>
