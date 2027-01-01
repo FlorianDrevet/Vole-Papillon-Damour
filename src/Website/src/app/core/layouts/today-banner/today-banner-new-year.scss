@@ -60,5 +60,12 @@ app-today-banner-new-year { display: block; }
   .hb.hb-ny .hb-ball { flex-basis: 30px; width: 30px; height: 27px; margin: 0; }
   .hb.hb-ny .hb-schedule { display: inline; font-size: 13px; white-space: normal; }
   .hb.hb-ny .hb-garland, .hb.hb-ny .hb-disco { display: none; }
+  .hb.hb-ny .hb-second { padding-right: 0; }
   .hb.hb-ny .hb-runner { top: 20px; width: 40px; animation: ny-hb-run 2.2s linear both; }
+}
+
+@media (max-width: 359.98px) {
+  .hb.hb-ny .hb-second { gap: 6px; }
+  .hb.hb-ny .hb-last { gap: 6px; font-size: 12px; }
+  .hb.hb-ny .follow { gap: 4px; padding: 0 10px; font-size: 13px; }
 }

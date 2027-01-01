@@ -309,6 +309,12 @@ describe('TableauNewYearComponent', () => {
       expect(delay('90')).toBeCloseTo(.30 + .13 * 9, 2);
       expect(element.querySelector('.fx .pp-coucou')).not.toBeNull();
 
+      // Comme sur la maquette, le haut du tableau ne se vide qu'avec la grille.
+      expect(element.querySelector('.num')?.textContent?.trim()).toBe('90');
+      expect(element.querySelectorAll('.tomb').length).toBe(5);
+      expect(element.querySelector('.board-h b')?.textContent).toContain('6 sortis');
+      expect(element.querySelector('.card-t')?.textContent?.trim()).toBe('La ronde des bulles');
+
       jasmine.clock().tick(2200);
       fixture.detectChanges();
       expect(element.querySelector('.fx .ann-y')?.textContent?.trim()).toBe('2028');
@@ -318,6 +324,8 @@ describe('TableauNewYearComponent', () => {
       fixture.detectChanges();
       expect(element.querySelector('.cell.out')).toBeNull();
       expect(element.querySelector('.cell.on, .cell.last')).toBeNull();
+      expect(element.querySelectorAll('.tomb').length).toBe(0);
+      expect(element.querySelector('.num')?.textContent?.trim()).toBe('—');
     } finally {
       jasmine.clock().uninstall();
     }

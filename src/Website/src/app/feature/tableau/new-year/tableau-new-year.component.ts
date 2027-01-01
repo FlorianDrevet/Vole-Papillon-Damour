@@ -1,5 +1,6 @@
-import {ChangeDetectionStrategy, Component} from '@angular/core';
+import {ChangeDetectionStrategy, Component, SimpleChanges} from '@angular/core';
 import {RouterLink} from '@angular/router';
+import {LotoTableauView} from '@vpd/ui';
 import {VpdBouleFeteComponent} from '../../../shared/components/mascots/fete/vpd-boule-fete.component';
 import {VpdEtoileFilanteComponent} from '../../../shared/components/mascots/fete/vpd-etoile-filante.component';
 import {VpdFeuArtificeComponent} from '../../../shared/components/mascots/fete/vpd-feu-artifice.component';
@@ -34,6 +35,22 @@ export class TableauNewYearComponent extends ThemedLotoBoard {
     {left: 300, width: 18, delay: .8, color: '#fbf3dc'},
     {left: 350, width: 30, delay: .4, color: '#ffe08a'},
   ];
+
+  private previousView: LotoTableauView | null = null;
+
+  override ngOnChanges(changes: SimpleChanges): void {
+    const previous = changes['view']?.previousValue as LotoTableauView | undefined;
+    const wasFrozen = this.fx.frozenCells() !== null;
+    super.ngOnChanges(changes);
+    if (previous && !wasFrozen && this.fx.frozenCells() !== null) {
+      this.previousView = previous;
+    }
+  }
+
+  /** Dernier numéro, précédents et compteur : ils restent jusqu'à ce que la grille se vide. */
+  protected get board(): LotoTableauView {
+    return this.fx.frozenCells() !== null && this.previousView !== null ? this.previousView : this.view;
+  }
 
   protected get year(): string | null {
     return eventYear(this.event);
