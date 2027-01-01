@@ -12,6 +12,7 @@ export type IconName =
   | 'download'
   | 'edit'
   | 'fullscreen'
+  | 'fullscreen-exit'
   | 'menu'
   | 'pause'
   | 'play'

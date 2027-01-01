@@ -1,4 +1,5 @@
 import {CommonModule} from '@angular/common';
+import {NO_ERRORS_SCHEMA} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {buildLotoTableauView} from '@vpd/ui';
 
@@ -15,6 +16,7 @@ describe('LotoTelecommandeComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [LotoTelecommandeComponent],
       imports: [CommonModule],
+      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
     fixture = TestBed.createComponent(LotoTelecommandeComponent);
     actions = [];
@@ -89,6 +91,40 @@ describe('LotoTelecommandeComponent', () => {
     expect(cells().every(cell => cell.disabled)).toBeTrue();
     expect(buttons().every(button => button.disabled)).toBeTrue();
     expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain('déjà sorti');
+  });
+
+  describe('plein écran', () => {
+    const button = () => fixture.nativeElement.querySelector('.remote-fullscreen') as HTMLButtonElement | null;
+
+    function recreate(enabled: boolean): void {
+      spyOnProperty(document, 'fullscreenEnabled').and.returnValue(enabled);
+      fixture.destroy();
+      fixture = TestBed.createComponent(LotoTelecommandeComponent);
+      fixture.componentInstance.action.subscribe(action => actions.push(action));
+      render(liveLoto(1, [25]), {busy: true});
+    }
+
+    it('émet l’action, même pendant un envoi, et suit l’état du navigateur', () => {
+      recreate(true);
+      button()!.click();
+      expect(actions).toEqual([{type: 'fullscreen'}]);
+      expect(button()!.getAttribute('aria-label')).toBe('Plein écran');
+
+      const element = spyOnProperty(document, 'fullscreenElement').and.returnValue(document.documentElement);
+      document.dispatchEvent(new Event('fullscreenchange'));
+      fixture.detectChanges();
+      expect(button()!.getAttribute('aria-label')).toBe('Quitter le plein écran');
+
+      element.and.returnValue(null);
+      document.dispatchEvent(new Event('fullscreenchange'));
+      fixture.detectChanges();
+      expect(button()!.getAttribute('aria-label')).toBe('Plein écran');
+    });
+
+    it('n’affiche pas le bouton quand le navigateur ne le permet pas', () => {
+      recreate(false);
+      expect(button()).toBeNull();
+    });
   });
 
   it('garde des boutons d’au moins 44 px de haut', () => {
