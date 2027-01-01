@@ -1,45 +1,51 @@
-import {Component, computed, DestroyRef, HostListener, inject, OnInit, signal, ChangeDetectionStrategy} from '@angular/core';
+import {
+  ChangeDetectionStrategy, Component, computed, DestroyRef, effect, HostListener, inject, OnInit, signal, untracked,
+} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {ActivatedRoute} from '@angular/router';
 import {buildLotoTableauView, LotoCell} from '@vpd/ui';
 import {VpdEventModel} from '../../../../shared/models/vpdEvent.model';
 import {LotoFacadeService} from '../../../../shared/facades/loto.facade.service';
-import {VpdEventsFacadeService} from '../../../../shared/facades/vpd-events.facade.service';
+import {SseClientService} from '../../../../shared/clients/sse-client.service';
 import {environment} from '../../../../../environments/environment';
 import {LotoPaletteService} from './loto-palette.service';
-import {reduceRegieKey, RegieAction, regieErrorMessage, shouldPauseAfterWin} from './loto-regie';
+import {newlyDrawnNumero, reduceRegieKey, RegieAction, regieErrorMessage} from './loto-regie';
 
 /** Format de référence de la toile : la scène est dessinée en 1920 × 1080 puis mise à l'échelle. */
 const STAGE_WIDTH = 1920;
 const STAGE_HEIGHT = 1080;
 const CONTROLS_IDLE_MS = 3000;
 const TOAST_MS = 4000;
-
-type Overlay = 'none' | 'numero' | 'pause';
+/** Écran de téléphone : n'atteint ni un portable tactile ni une tablette, qui projettent. */
+const PHONE_QUERY = '(max-width: 600px), (max-height: 500px) and (pointer: coarse)';
 
 /**
  * Tableau du loto projeté en salle (E1), annonces plein écran (E2) et régie discrète
- * (E3) : un seul écran, recopié sur le vidéoprojecteur.
+ * (E3) : un seul écran, recopié sur le vidéoprojecteur. Sur un téléphone, la même
+ * page devient la télécommande. L'état affiché est celui du direct, partagé.
  */
 @Component({
   selector: 'app-tableau',
   templateUrl: './tableau.component.html',
   // Styles : src/scss/_loto-projection.scss.
   host: {class: 'loto-projection'},
+  providers: [SseClientService],
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class TableauComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly eventFacade = inject(VpdEventsFacadeService);
+  private readonly sse = inject(SseClientService);
   private readonly lotoFacade = inject(LotoFacadeService);
   protected readonly paletteService = inject(LotoPaletteService);
 
   protected readonly shortUrl = 'volepapillondamour.fr/loto';
-  protected readonly assoEvent = signal<VpdEventModel | null>(null);
+  protected readonly assoEvent = this.sse.eventAsso;
+  protected readonly connection = this.sse.connection;
   protected readonly view = computed(() => buildLotoTableauView(this.assoEvent()));
-  protected readonly overlay = signal<Overlay>('none');
+  protected readonly paused = computed(() => this.assoEvent()?.livePaused === true);
+  protected readonly phone = signal(false);
   protected readonly announcedNumero = signal<number | null>(null);
   protected readonly busy = signal(false);
   protected readonly toast = signal<string | null>(null);
@@ -56,9 +62,11 @@ export class TableauComponent implements OnInit {
     if (phase === 'loading') {
       return 'loading';
     }
-    const overlay = this.overlay();
-    if (overlay !== 'none') {
-      return overlay;
+    if (this.announcedNumero() !== null) {
+      return 'numero';
+    }
+    if (this.paused()) {
+      return 'pause';
     }
     return phase === 'playing' || (phase === 'before' && this.boardPreviewVisible()) ? 'board' : phase;
   });
@@ -67,8 +75,17 @@ export class TableauComponent implements OnInit {
   private controlsTimer: ReturnType<typeof setTimeout> | undefined;
   private cursorTimer: ReturnType<typeof setTimeout> | undefined;
   private toastTimer: ReturnType<typeof setTimeout> | undefined;
+  private previousState: VpdEventModel | null = null;
+
+  constructor() {
+    effect(() => {
+      const state = this.assoEvent();
+      untracked(() => this.onStateChanged(state));
+    });
+  }
 
   ngOnInit(): void {
+    this.watchPhoneScreen();
     this.updateStageScale();
     this.showCursor();
     this.route.paramMap
@@ -77,7 +94,9 @@ export class TableauComponent implements OnInit {
         const id = params.get('id');
         if (id !== null) {
           this.boardPreviewVisible.set(false);
-          void this.eventFacade.getEventById$(id).then(event => this.assoEvent.set(event));
+          this.stopAnnouncing();
+          this.previousState = null;
+          void this.sse.init(id);
         }
       });
     this.destroyRef.onDestroy(() => {
@@ -151,9 +170,6 @@ export class TableauComponent implements OnInit {
       case 'fullscreen':
         await this.toggleFullscreen();
         return;
-      case 'pause':
-        this.overlay.set(this.overlay() === 'pause' ? 'none' : 'pause');
-        return;
     }
 
     const event = this.assoEvent();
@@ -168,13 +184,7 @@ export class TableauComponent implements OnInit {
 
     this.busy.set(true);
     try {
-      const updated = await this.send(event, action);
-      this.assoEvent.set(updated);
-      if (action.type === 'draw') {
-        this.announce(action.numero);
-      } else if (action.type === 'line' && shouldPauseAfterWin(event, updated)) {
-        this.overlay.set('pause');
-      }
+      this.sse.accept(await this.send(event, action));
     } catch (error) {
       this.showToast(regieErrorMessage(action, error, false));
     } finally {
@@ -190,8 +200,25 @@ export class TableauComponent implements OnInit {
         return this.lotoFacade.deleteRollBack$(event.id);
       case 'line':
         return this.lotoFacade.postWin$(event.id);
+      case 'pause':
+        return this.lotoFacade.putPause$(event.id, !event.livePaused);
       default:
         return this.lotoFacade.postBingoWin$(event.id, !event.bingoHasBeenWon);
+    }
+  }
+
+  /**
+   * L'annonce se déduit de deux états successifs : un tirage local ou distant suit le
+   * même chemin et n'est annoncé qu'une fois. Une pause interrompt l'annonce.
+   */
+  private onStateChanged(state: VpdEventModel | null): void {
+    const before = this.previousState;
+    this.previousState = state;
+    const numero = newlyDrawnNumero(before, state);
+    if (numero !== null) {
+      this.announce(numero);
+    } else if (state?.livePaused && !before?.livePaused) {
+      this.stopAnnouncing();
     }
   }
 
@@ -199,12 +226,20 @@ export class TableauComponent implements OnInit {
   private announce(numero: number): void {
     clearTimeout(this.announceTimer);
     this.announcedNumero.set(numero);
-    this.overlay.set('numero');
-    this.announceTimer = setTimeout(() => {
-      if (this.overlay() === 'numero') {
-        this.overlay.set('none');
-      }
-    }, environment.time_numero_modal);
+    this.announceTimer = setTimeout(() => this.announcedNumero.set(null), environment.time_numero_modal);
+  }
+
+  private stopAnnouncing(): void {
+    clearTimeout(this.announceTimer);
+    this.announcedNumero.set(null);
+  }
+
+  private watchPhoneScreen(): void {
+    const query = window.matchMedia(PHONE_QUERY);
+    const onChange = (event: MediaQueryListEvent) => this.phone.set(event.matches);
+    this.phone.set(query.matches);
+    query.addEventListener('change', onChange);
+    this.destroyRef.onDestroy(() => query.removeEventListener('change', onChange));
   }
 
   private showToast(message: string): void {

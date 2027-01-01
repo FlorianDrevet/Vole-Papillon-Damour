@@ -65,13 +65,21 @@ export function reduceRegieKey(buffer: string, key: string): RegieKeyResult {
   }
 }
 
-/** RG-08 : la ligne gagnée qui termine une partie « pause après » ouvre l'écran Pause. */
-export function shouldPauseAfterWin(before: VpdEventModel, after: VpdEventModel): boolean {
-  if (after.currentPartieIndex <= before.currentPartieIndex) {
-    return false;
+/**
+ * Numéro à annoncer entre deux états du tableau : celui qui vient de s'ajouter à la
+ * partie courante, saisi ici ou sur un autre appareil. Rien à l'ouverture, en changeant
+ * d'événement, après une annulation ou une ligne gagnée.
+ */
+export function newlyDrawnNumero(before: VpdEventModel | null, after: VpdEventModel | null): number | null {
+  if (before === null || after === null || before.id !== after.id) {
+    return null;
   }
-  const finished = before.parties.find(partie => partie.index === before.currentPartieIndex);
-  return finished?.pauseAfter ?? false;
+  const current = after.parties.find(partie => partie.index === after.currentPartieIndex);
+  if (current === undefined) {
+    return null;
+  }
+  const previousCount = before.parties.find(partie => partie.index === current.index)?.lastNumeros.length ?? 0;
+  return current.lastNumeros.length > previousCount ? current.lastNumeros.at(-1) ?? null : null;
 }
 
 /** RG-06 et messages du toast d'erreur (E3). */

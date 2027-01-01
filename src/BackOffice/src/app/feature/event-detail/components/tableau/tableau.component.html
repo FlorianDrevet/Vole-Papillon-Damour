@@ -1,230 +1,239 @@
-<div class="viewport"
-     [class.pal-a]="palette() === 'dark'"
-     [class.pal-b]="palette() === 'light'"
-     [class.pal-c]="palette() === 'projection'"
-     [class.cursor-hidden]="!cursorVisible()">
-  <div class="stage" [style.transform]="'translate(-50%, -50%) scale(' + stageScale() + ')'">
-    @switch (screen()) {
-      @case ('loading') {
-        <div class="screen screen-center" role="status" aria-label="Chargement du tableau">
-          <span class="k">Chargement du tableau…</span>
-        </div>
-      }
-
-      @case ('numero') {
-        <!-- E2 · Numéro tiré -->
-        <div class="screen screen-center" aria-live="assertive">
-          <span class="k k-lg">Numéro</span>
-          <span class="announce">{{ announcedNumero() }}</span>
-          <span class="announce-caption">
-            {{ view().partieName }}
-            @if (view().lineLabel) { · {{ view().lineLabel }} }
-            @if (view().timesLabel) { · {{ view().timesLabel }} }
-            @if (view().neighbours.length > 0) { · voisins {{ view().neighbours.join(' et ') }} }
-          </span>
-        </div>
-      }
-
-      @case ('pause') {
-        <!-- E2 · Pause -->
-        <div class="screen screen-split">
-          <div class="split-main">
-            <span class="pause-title">Pause</span>
-            <span class="lead">On reprend dans quelques minutes.</span>
-            @if (view().showBingo || view().bingoWon) {
-              <div class="bingo-panel bingo-panel-lg">
-                <span class="k k-accent">Bingo</span>
-                @if (view().bingoWon) {
-                  <span class="bingo-won bingo-won-lg">Gagné !</span>
-                } @else if (view().bingoNumeros.length > 0) {
-                  <div class="bingo-numbers bingo-numbers-lg">
-                    @for (numero of view().bingoNumeros; track $index) {
-                      <span class="bingo-number-lg">{{ numero }}</span>
-                    }
-                  </div>
-                } @else {
-                  <span class="bingo-empty">—</span>
-                }
-              </div>
-            }
-            @if (view().nextPartie; as next) {
-              <div class="next-partie">
-                <span class="k">Ensuite</span>
-                <span class="next-partie-name">
-                  Partie {{ view().partieNumber + 1 }} · {{ next.name }}
-                  @if (next.typeLabel) { <span class="muted">· {{ next.typeLabel }}</span> }
-                </span>
-              </div>
-            }
+@if (phone()) {
+  <app-loto-telecommande [view]="view()"
+                         [paused]="paused()"
+                         [busy]="busy()"
+                         [toast]="toast()"
+                         [connection]="connection()"
+                         (action)="run($event)"></app-loto-telecommande>
+} @else {
+  <div class="viewport"
+       [class.pal-a]="palette() === 'dark'"
+       [class.pal-b]="palette() === 'light'"
+       [class.pal-c]="palette() === 'projection'"
+       [class.cursor-hidden]="!cursorVisible()">
+    <div class="stage" [style.transform]="'translate(-50%, -50%) scale(' + stageScale() + ')'">
+      @switch (screen()) {
+        @case ('loading') {
+          <div class="screen screen-center" role="status" aria-label="Chargement du tableau">
+            <span class="k">Chargement du tableau…</span>
           </div>
-          <ng-container [ngTemplateOutlet]="qrCode" [ngTemplateOutletContext]="{size: 420}"></ng-container>
-        </div>
-      }
+        }
 
-      @case ('before') {
-        <!-- E2 · Avant le début -->
-        <div class="screen screen-split">
-          <div class="split-main">
-            <span class="before-title">Le loto va commencer</span>
-            @if (view().firstPartie; as first) {
-              <div class="first-partie">
-                <span class="k">Première partie</span>
-                <span class="first-partie-name">{{ first.name }}</span>
-                <div class="chips">
-                  @for (line of first.lines; track line.label) {
-                    <span class="chip chip-lg">{{ line.label }} · {{ line.lots.join(', ') }}</span>
+        @case ('numero') {
+          <!-- E2 · Numéro tiré -->
+          <div class="screen screen-center" aria-live="assertive">
+            <span class="k k-lg">Numéro</span>
+            <span class="announce">{{ announcedNumero() }}</span>
+            <span class="announce-caption">
+              {{ view().partieName }}
+              @if (view().lineLabel) { · {{ view().lineLabel }} }
+              @if (view().timesLabel) { · {{ view().timesLabel }} }
+              @if (view().neighbours.length > 0) { · voisins {{ view().neighbours.join(' et ') }} }
+            </span>
+          </div>
+        }
+
+        @case ('pause') {
+          <!-- E2 · Pause -->
+          <div class="screen screen-split">
+            <div class="split-main">
+              <span class="pause-title">Pause</span>
+              <span class="lead">On reprend dans quelques minutes.</span>
+              @if (view().showBingo || view().bingoWon) {
+                <div class="bingo-panel bingo-panel-lg">
+                  <span class="k k-accent">Bingo</span>
+                  @if (view().bingoWon) {
+                    <span class="bingo-won bingo-won-lg">Gagné !</span>
+                  } @else if (view().bingoNumeros.length > 0) {
+                    <div class="bingo-numbers bingo-numbers-lg">
+                      @for (numero of view().bingoNumeros; track $index) {
+                        <span class="bingo-number-lg">{{ numero }}</span>
+                      }
+                    </div>
+                  } @else {
+                    <span class="bingo-empty">—</span>
                   }
                 </div>
-              </div>
-            }
-          </div>
-          <ng-container [ngTemplateOutlet]="qrCode" [ngTemplateOutletContext]="{size: 480}"></ng-container>
-        </div>
-      }
-
-      @case ('finished') {
-        <!-- E2 · Loto terminé -->
-        <div class="screen screen-center finished">
-          <span class="k">Vole Papillon d'Amour · {{ view().eventName }}</span>
-          <span class="finished-title">Loto terminé</span>
-          <span class="finished-thanks">Merci à tous !</span>
-          <div class="bingo-panel bingo-panel-finished">
-            <span class="k k-accent">Bingo</span>
-            @if (view().bingoWon) {
-              <span class="bingo-won">Gagné !</span>
-            } @else if (view().bingoNumeros.length > 0) {
-              <div class="bingo-numbers bingo-numbers-lg">
-                @for (numero of view().bingoNumeros; track $index) {
-                  <span class="bingo-number-lg">{{ numero }}</span>
-                }
-              </div>
-            } @else {
-              <span class="bingo-empty">—</span>
-            }
-          </div>
-          <span class="lead">Les bénéfices de cet après-midi soutiennent Maxence.</span>
-        </div>
-      }
-
-      @default {
-        <!-- E1 · Tableau en jeu -->
-        <div class="board">
-          <div class="grid" aria-label="Grille des numéros 1 à 90">
-            @for (cell of view().cells; track cell.value) {
-              <button type="button"
-                      class="c"
-                      [class.on]="cell.state === 'drawn'"
-                      [class.last]="cell.state === 'last'"
-                      [class.nb]="cell.state === 'neighbour'"
-                      [disabled]="busy()"
-                      [attr.aria-label]="'Tirer le ' + cell.value"
-                      (click)="onCellClicked(cell)">{{ cell.value }}</button>
-            }
-          </div>
-
-          <div class="side">
-            <div class="side-block">
-              <span class="k">Partie {{ view().partieNumber }} / {{ view().partieCount }}</span>
-              <span class="partie-name">{{ view().partieName }}</span>
-              <div class="chips">
-                @if (view().lineLabel) { <span class="chip">{{ view().lineLabel }}</span> }
-                @if (view().timesLabel) { <span class="chip chip-accent">{{ view().timesLabel }}</span> }
-                @if (view().typeLabel) { <span class="chip chip-strong">{{ view().typeLabel }}</span> }
-              </div>
-            </div>
-
-            <div class="side-block side-rule">
-              <span class="k">Dernier numéro</span>
-              <span class="last-big">{{ view().lastNumero ?? '—' }}</span>
-              @if (view().neighbours.length > 0) {
-                <span class="neighbours">Voisins : {{ view().neighbours.join(' et ') }}</span>
+              }
+              @if (view().nextPartie; as next) {
+                <div class="next-partie">
+                  <span class="k">Ensuite</span>
+                  <span class="next-partie-name">
+                    Partie {{ view().partieNumber + 1 }} · {{ next.name }}
+                    @if (next.typeLabel) { <span class="muted">· {{ next.typeLabel }}</span> }
+                  </span>
+                </div>
               }
             </div>
+            <ng-container [ngTemplateOutlet]="qrCode" [ngTemplateOutletContext]="{size: 420}"></ng-container>
+          </div>
+        }
 
-            <div class="side-block side-rule">
-              <span class="k">Lots de la ligne</span>
-              @for (lot of view().lots; track lot.id) {
-                <span class="lot" [class.lot-won]="lot.won">{{ lot.name }}</span>
-              }
-            </div>
-
-            @if (view().showBingo) {
-              <div class="bingo-panel">
-                <span class="k k-accent">Bingo</span>
-                @if (view().bingoWon) {
-                  <span class="bingo-won">Gagné !</span>
-                } @else if (view().bingoNumeros.length > 0) {
-                  <div class="bingo-numbers">
-                    @for (numero of view().bingoNumeros; track $index) {
-                      <span class="prev">{{ numero }}</span>
+        @case ('before') {
+          <!-- E2 · Avant le début -->
+          <div class="screen screen-split">
+            <div class="split-main">
+              <span class="before-title">Le loto va commencer</span>
+              @if (view().firstPartie; as first) {
+                <div class="first-partie">
+                  <span class="k">Première partie</span>
+                  <span class="first-partie-name">{{ first.name }}</span>
+                  <div class="chips">
+                    @for (line of first.lines; track line.label) {
+                      <span class="chip chip-lg">{{ line.label }} · {{ line.lots.join(', ') }}</span>
                     }
                   </div>
-                } @else {
-                  <span class="bingo-empty">—</span>
+                </div>
+              }
+            </div>
+            <ng-container [ngTemplateOutlet]="qrCode" [ngTemplateOutletContext]="{size: 480}"></ng-container>
+          </div>
+        }
+
+        @case ('finished') {
+          <!-- E2 · Loto terminé -->
+          <div class="screen screen-center finished">
+            <span class="k">Vole Papillon d'Amour · {{ view().eventName }}</span>
+            <span class="finished-title">Loto terminé</span>
+            <span class="finished-thanks">Merci à tous !</span>
+            <div class="bingo-panel bingo-panel-finished">
+              <span class="k k-accent">Bingo</span>
+              @if (view().bingoWon) {
+                <span class="bingo-won">Gagné !</span>
+              } @else if (view().bingoNumeros.length > 0) {
+                <div class="bingo-numbers bingo-numbers-lg">
+                  @for (numero of view().bingoNumeros; track $index) {
+                    <span class="bingo-number-lg">{{ numero }}</span>
+                  }
+                </div>
+              } @else {
+                <span class="bingo-empty">—</span>
+              }
+            </div>
+            <span class="lead">Les bénéfices de cet après-midi soutiennent Maxence.</span>
+          </div>
+        }
+
+        @default {
+          <!-- E1 · Tableau en jeu -->
+          <div class="board">
+            <div class="grid" aria-label="Grille des numéros 1 à 90">
+              @for (cell of view().cells; track cell.value) {
+                <button type="button"
+                        class="c"
+                        [class.on]="cell.state === 'drawn'"
+                        [class.last]="cell.state === 'last'"
+                        [class.nb]="cell.state === 'neighbour'"
+                        [disabled]="busy()"
+                        [attr.aria-label]="'Tirer le ' + cell.value"
+                        (click)="onCellClicked(cell)">{{ cell.value }}</button>
+              }
+            </div>
+
+            <div class="side">
+              <div class="side-block">
+                <span class="k">Partie {{ view().partieNumber }} / {{ view().partieCount }}</span>
+                <span class="partie-name">{{ view().partieName }}</span>
+                <div class="chips">
+                  @if (view().lineLabel) { <span class="chip">{{ view().lineLabel }}</span> }
+                  @if (view().timesLabel) { <span class="chip chip-accent">{{ view().timesLabel }}</span> }
+                  @if (view().typeLabel) { <span class="chip chip-strong">{{ view().typeLabel }}</span> }
+                </div>
+              </div>
+
+              <div class="side-block side-rule">
+                <span class="k">Dernier numéro</span>
+                <span class="last-big">{{ view().lastNumero ?? '—' }}</span>
+                @if (view().neighbours.length > 0) {
+                  <span class="neighbours">Voisins : {{ view().neighbours.join(' et ') }}</span>
                 }
               </div>
-            }
+
+              <div class="side-block side-rule">
+                <span class="k">Lots de la ligne</span>
+                @for (lot of view().lots; track lot.id) {
+                  <span class="lot" [class.lot-won]="lot.won">{{ lot.name }}</span>
+                }
+              </div>
+
+              @if (view().showBingo) {
+                <div class="bingo-panel">
+                  <span class="k k-accent">Bingo</span>
+                  @if (view().bingoWon) {
+                    <span class="bingo-won">Gagné !</span>
+                  } @else if (view().bingoNumeros.length > 0) {
+                    <div class="bingo-numbers">
+                      @for (numero of view().bingoNumeros; track $index) {
+                        <span class="prev">{{ numero }}</span>
+                      }
+                    </div>
+                  } @else {
+                    <span class="bingo-empty">—</span>
+                  }
+                </div>
+              }
+            </div>
           </div>
+        }
+      }
+
+      <!-- E3 · Numéro en attente de validation. -->
+      @if (keyBuffer() !== '') {
+        <div class="key-buffer" aria-live="polite">
+          <span class="kbd-label">Saisie</span>
+          <span class="key-buffer-value">{{ keyBuffer() }}_</span>
+          <kbd>Entrée</kbd>
         </div>
       }
-    }
 
-    <!-- E3 · Numéro en attente de validation. -->
-    @if (keyBuffer() !== '') {
-      <div class="key-buffer" aria-live="polite">
-        <span class="kbd-label">Saisie</span>
-        <span class="key-buffer-value">{{ keyBuffer() }}_</span>
-        <kbd>Entrée</kbd>
-      </div>
-    }
+      @if (toast(); as message) {
+        <div class="toast" role="alert">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5v.5"></path></svg>
+          {{ message }}
+        </div>
+      }
 
-    @if (toast(); as message) {
-      <div class="toast" role="alert">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5v.5"></path></svg>
-        {{ message }}
-      </div>
-    }
-
-    @if (controlsVisible()) {
-      <div class="bar" role="toolbar" aria-label="Régie du loto">
-        @if (view().phase === 'before') {
-          <button type="button" class="btn" (click)="run({type: 'grid'})"
-                  [attr.aria-label]="boardPreviewVisible() ? 'Afficher le QR code' : 'Afficher la grille sans tirage'">
-            {{ boardPreviewVisible() ? 'Écran QR' : 'Grille sans tirage' }} <kbd>G</kbd>
+      @if (controlsVisible()) {
+        <div class="bar" role="toolbar" aria-label="Régie du loto">
+          @if (view().phase === 'before') {
+            <button type="button" class="btn" (click)="run({type: 'grid'})"
+                    [attr.aria-label]="boardPreviewVisible() ? 'Afficher le QR code' : 'Afficher la grille sans tirage'">
+              {{ boardPreviewVisible() ? 'Écran QR' : 'Grille sans tirage' }} <kbd>G</kbd>
+            </button>
+          }
+          <button type="button" class="btn" [disabled]="busy()" (click)="run({type: 'undo'})">
+            <app-icon name="undo" [size]="22"></app-icon> Annuler le dernier <kbd>⌫</kbd>
           </button>
-        }
-        <button type="button" class="btn" [disabled]="busy()" (click)="run({type: 'undo'})">
-          <app-icon name="undo" [size]="22"></app-icon> Annuler le dernier <kbd>⌫</kbd>
-        </button>
-        <button type="button" class="btn" [disabled]="busy()" [attr.aria-busy]="busy()" (click)="run({type: 'line'})">
-          <app-icon name="check" [size]="22"></app-icon> Ligne gagnée <kbd>L</kbd>
-        </button>
-        <button type="button" class="btn" [disabled]="busy()" (click)="run({type: 'bingo'})">
-          <app-icon name="trophy" [size]="22"></app-icon> {{ view().bingoWon ? 'Annuler le bingo' : 'Bingo gagné' }} <kbd>B</kbd>
-        </button>
-        <button type="button" class="btn" (click)="run({type: 'pause'})">
-          <app-icon [name]="overlay() === 'pause' ? 'play' : 'pause'" [size]="22"></app-icon>
-          {{ overlay() === 'pause' ? 'Reprendre' : 'Pause' }} <kbd>Espace</kbd>
-        </button>
-        <span class="sep" aria-hidden="true"></span>
-        <button type="button" class="btn" (click)="run({type: 'palette'})"
-                [attr.aria-label]="palette() === 'dark' ? 'Passer au thème clair' : palette() === 'light' ? 'Passer au thème projection' : 'Passer au thème sombre'">
-          <app-icon name="contrast" [size]="22"></app-icon>
-          {{ palette() === 'dark' ? 'Palette claire' : palette() === 'light' ? 'Thème projection' : 'Palette sombre' }} <kbd>P</kbd>
-        </button>
-        <button type="button" class="btn" (click)="run({type: 'fullscreen'})" aria-label="Plein écran">
-          <app-icon name="fullscreen" [size]="22"></app-icon> <kbd>F</kbd>
-        </button>
-        <span class="sep" aria-hidden="true"></span>
-        @if (view().phase === 'before') {
-          <span class="hint">G affiche la grille sans tirer de numéro</span>
-        } @else {
-          <span class="hint">Clic sur une case ou chiffres + <kbd>Entrée</kbd></span>
-        }
-      </div>
-    }
+          <button type="button" class="btn" [disabled]="busy()" [attr.aria-busy]="busy()" (click)="run({type: 'line'})">
+            <app-icon name="check" [size]="22"></app-icon> Ligne gagnée <kbd>L</kbd>
+          </button>
+          <button type="button" class="btn" [disabled]="busy()" (click)="run({type: 'bingo'})">
+            <app-icon name="trophy" [size]="22"></app-icon> {{ view().bingoWon ? 'Annuler le bingo' : 'Bingo gagné' }} <kbd>B</kbd>
+          </button>
+          <button type="button" class="btn" [disabled]="busy()" (click)="run({type: 'pause'})">
+            <app-icon [name]="paused() ? 'play' : 'pause'" [size]="22"></app-icon>
+            {{ paused() ? 'Reprendre' : 'Pause' }} <kbd>Espace</kbd>
+          </button>
+          <span class="sep" aria-hidden="true"></span>
+          <button type="button" class="btn" (click)="run({type: 'palette'})"
+                  [attr.aria-label]="palette() === 'dark' ? 'Passer au thème clair' : palette() === 'light' ? 'Passer au thème projection' : 'Passer au thème sombre'">
+            <app-icon name="contrast" [size]="22"></app-icon>
+            {{ palette() === 'dark' ? 'Palette claire' : palette() === 'light' ? 'Thème projection' : 'Palette sombre' }} <kbd>P</kbd>
+          </button>
+          <button type="button" class="btn" (click)="run({type: 'fullscreen'})" aria-label="Plein écran">
+            <app-icon name="fullscreen" [size]="22"></app-icon> <kbd>F</kbd>
+          </button>
+          <span class="sep" aria-hidden="true"></span>
+          @if (view().phase === 'before') {
+            <span class="hint">G affiche la grille sans tirer de numéro</span>
+          } @else {
+            <span class="hint">Clic sur une case ou chiffres + <kbd>Entrée</kbd></span>
+          }
+        </div>
+      }
+    </div>
   </div>
-</div>
+}
 
 <ng-template #qrCode let-size="size">
   <div class="qr-card">

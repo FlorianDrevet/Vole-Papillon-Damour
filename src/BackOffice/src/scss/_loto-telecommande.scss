@@ -1,0 +1,197 @@
+// Télécommande du loto sur téléphone — docs/features/loto-phone-remote.
+// Feuille globale, préfixée par .loto-remote (budget de style d'un composant :
+// 4 Ko). Couleurs de la palette sombre de la projection. Les classes « remote-* »
+// évitent les règles de la toile, dont la télécommande est un descendant.
+
+// La page entière tient dans l'écran : ni défilement ni rebond derrière la télécommande.
+html:has(.loto-remote),
+html:has(.loto-remote) body {
+  min-height: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.loto-remote {
+  .remote {
+    position: fixed;
+    inset: 0;
+    height: 100dvh;
+    box-sizing: border-box;
+    display: grid;
+    grid-template: 'head' auto 'grid' minmax(0, 1fr) 'actions' auto / minmax(0, 1fr);
+    gap: 8px;
+    padding:
+      max(8px, env(safe-area-inset-top))
+      max(8px, env(safe-area-inset-right))
+      max(8px, env(safe-area-inset-bottom))
+      max(8px, env(safe-area-inset-left));
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+    user-select: none;
+    background: #020e18;
+    color: #ffffff;
+    font-family: 'Libre Franklin', system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+
+  button {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .remote-head {
+    grid-area: head;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    min-height: 56px;
+  }
+
+  .remote-last {
+    flex: none;
+    min-width: 2.2ch;
+    text-align: center;
+    color: #f0801c;
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .remote-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    font-size: 14px;
+    line-height: 1.25;
+  }
+
+  .remote-status {
+    font-weight: 700;
+  }
+
+  .remote-paused {
+    color: #f9a93c;
+    font-weight: 700;
+  }
+
+  .remote-connection {
+    color: #f9a93c;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .remote-connection-live {
+    color: #9dc2da;
+  }
+
+  .remote-grid {
+    grid-area: grid;
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    grid-template-rows: repeat(9, minmax(0, 1fr));
+    gap: 3px;
+    min-height: 0;
+  }
+
+  .remote-cell {
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: #0b2438;
+    color: #9dc2da;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+
+    &.on {
+      background: #ffffff;
+      color: #041d30;
+    }
+
+    &.last {
+      background: #f0801c;
+      color: #041d30;
+      font-weight: 800;
+    }
+
+    &.nb {
+      color: #ffffff;
+      box-shadow: inset 0 0 0 3px #ffffff;
+    }
+  }
+
+  .remote-actions {
+    grid-area: actions;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .remote-action {
+    min-height: 48px;
+    padding: 0 8px;
+    border: 1px solid #1b3c57;
+    border-radius: 6px;
+    background: #123552;
+    color: #dcecf7;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.15;
+
+    &:disabled {
+      opacity: .5;
+    }
+  }
+
+  .remote-action-active {
+    border-color: #f9a93c;
+    background: #f9a93c;
+    color: #041d30;
+  }
+
+  // Posé sur le bandeau : ne recouvre pas les boutons et laisse passer le toucher.
+  .remote-toast {
+    position: absolute;
+    top: max(8px, env(safe-area-inset-top));
+    left: 8px;
+    right: 8px;
+    padding: 8px 10px;
+    border: 1px solid #dc6412;
+    border-radius: 6px;
+    background: #3a1406;
+    color: #ffd9bf;
+    font-size: 13px;
+    line-height: 1.3;
+    font-weight: 600;
+    pointer-events: none;
+  }
+
+  // Paysage : grille à gauche, bandeau et boutons à droite.
+  @media (orientation: landscape) {
+    .remote {
+      grid-template: 'grid head' auto 'grid actions' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 200px);
+    }
+
+    .remote-actions {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: end;
+    }
+
+    .remote-action {
+      min-height: 44px;
+    }
+
+    // En paysage, le bandeau est dans la colonne de droite : le message le recouvre.
+    .remote-toast {
+      left: auto;
+      width: 200px;
+      box-sizing: border-box;
+      right: max(8px, env(safe-area-inset-right));
+    }
+  }
+}

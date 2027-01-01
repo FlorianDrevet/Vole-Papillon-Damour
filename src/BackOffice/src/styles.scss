@@ -7,6 +7,7 @@
 @use '@dhutaryan/ngx-mat-timepicker' as mat-timepicker;
 @use "scss/main" as *;
 @use "scss/loto-projection";
+@use "scss/loto-telecommande";
 
 @include mat.elevation-classes();
 @include mat.app-background();
