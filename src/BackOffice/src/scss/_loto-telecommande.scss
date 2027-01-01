@@ -87,6 +87,21 @@ html:has(.loto-remote) body {
     color: #9dc2da;
   }
 
+  .remote-fullscreen {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin-left: auto;
+    padding: 0;
+    border: 1px solid #1b3c57;
+    border-radius: 6px;
+    background: #123552;
+    color: #dcecf7;
+  }
+
   .remote-grid {
     grid-area: grid;
     display: grid;
@@ -174,7 +189,24 @@ html:has(.loto-remote) body {
   // Paysage : grille à gauche, bandeau et boutons à droite.
   @media (orientation: landscape) {
     .remote {
-      grid-template: 'grid head' auto 'grid actions' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 200px);
+      grid-template: 'grid head' auto 'grid actions' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 232px);
+    }
+
+    .remote-head {
+      gap: 8px;
+    }
+
+    .remote-last {
+      font-size: 40px;
+    }
+
+    .remote-info {
+      font-size: 13px;
+    }
+
+    .remote-fullscreen {
+      width: 44px;
+      height: 44px;
     }
 
     .remote-actions {
@@ -189,7 +221,7 @@ html:has(.loto-remote) body {
     // En paysage, le bandeau est dans la colonne de droite : le message le recouvre.
     .remote-toast {
       left: auto;
-      width: 200px;
+      width: 232px;
       box-sizing: border-box;
       right: max(8px, env(safe-area-inset-right));
     }

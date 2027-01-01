@@ -21,7 +21,7 @@ n'affiche que ses propres saisies. La pause, elle, n'existe que dans l'onglet de
 - Les règles du jeu, inchangées, et le tableau public des joueurs.
 - Les lots, le QR code et les annonces plein écran sur le téléphone.
 - Les réglages propres à l'ordinateur : palette (P), grille avant le début (G), plein écran (F).
-  Un navigateur n'autorise d'ailleurs pas le plein écran à distance.
+  Un navigateur n'autorise d'ailleurs pas le plein écran à distance. Le téléphone a son propre bouton.
 - Le pilotage hors connexion.
 
 ## 4. Parcours
@@ -53,6 +53,9 @@ Tient dans l'écran de 360 × 560 à 430 × 932 px en portrait, et de 640 × 320
    états : non sorti, sorti, dernier, voisin du +1 / −1.
 3. **Quatre boutons** : « Annuler le dernier », « Ligne gagnée », « Bingo gagné » (ou « Annuler le
    bingo »), « Pause » (ou « Reprendre »).
+
+Un bouton « Plein écran » (ajouté le 2027-01-01) est à droite du bandeau. Il agit sur le téléphone
+seul, et n'apparaît que si le navigateur le permet : Safari sur iPhone ne le permet pas.
 
 En paysage, la grille est à gauche, le bandeau et les boutons sont à droite.
 
