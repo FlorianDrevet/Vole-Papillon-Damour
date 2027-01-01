@@ -5,11 +5,12 @@ import {TodayEventModel} from '../../../shared/models/today-event.model';
 import {TodayEventService} from '../../../shared/services/today-event.service';
 import {HalloweenPreferences} from '../../../shared/components/mascots/halloween-preferences';
 import {TodayBannerHalloweenComponent} from './today-banner-halloween.component';
+import {TodayBannerNewYearComponent} from './today-banner-new-year.component';
 import {HALLOWEEN_PHOTOS_DISMISSED_STORAGE_KEY, TODAY_BANNER_STORAGE_KEY} from './today-banner-state';
 import {TodayBannerComponent} from './today-banner.component';
 
 function event(
-  liveTheme?: 'Classic' | 'Halloween' | null,
+  liveTheme?: 'Classic' | 'Halloween' | 'NewYear' | null,
   dateStart = '2026-11-01T12:00:00Z',
   liveStatus: TodayEventModel['liveStatus'] = 'Live',
 ): TodayEventModel {
@@ -53,7 +54,7 @@ describe('TodayBannerComponent', () => {
     eventService.start.and.resolveTo();
     await TestBed.configureTestingModule({
       declarations: [TodayBannerComponent],
-      imports: [RouterLink, TodayBannerHalloweenComponent],
+      imports: [RouterLink, TodayBannerHalloweenComponent, TodayBannerNewYearComponent],
       providers: [
         provideRouter([]),
         {provide: TodayEventService, useValue: eventService},
@@ -231,6 +232,66 @@ describe('TodayBannerComponent', () => {
     expect(banner.nativeElement.querySelector('.runner')).toBeNull();
     today.set({...event('Halloween'), lastNumero: 43});
     banner.detectChanges();
+    expect(banner.nativeElement.querySelectorAll('.hbat').length).toBe(0);
+  });
+  function newYear(liveStatus: TodayEventModel['liveStatus'] = 'Live', day = '2027-01-03'): TodayEventModel {
+    return event('NewYear', `${day}T12:00:00Z`, liveStatus);
+  }
+
+  for (const [stage, status, now, expected] of [
+    ['à J-1', 'NotStarted', '2027-01-02T12:00:00Z', 'Demain'],
+    ['le jour J', 'NotStarted', '2027-01-03T08:00:00Z', 'Aujourd'],
+    ['en direct', 'Live', '2027-01-03T14:00:00Z', 'Dernier numéro'],
+    ['terminé', 'Finished', '2027-01-03T18:00:00Z', 'Le loto est terminé, merci à tous !'],
+  ] as const) {
+    it(`rend la variante Nouvel An ${stage}`, async () => {
+      jasmine.clock().mockDate(new Date(now));
+      today.set(newYear(status));
+      const element = (await createBanner()).nativeElement as HTMLElement;
+
+      expect(element.querySelector('app-today-banner-new-year')).not.toBeNull();
+      expect(element.querySelector('app-today-banner-halloween')).toBeNull();
+      expect(element.textContent).toContain(expected);
+      expect(element.querySelector('.hb-year')?.textContent?.trim()).toBe('2027');
+      expect(element.querySelector('vpd-citrouille, vpd-fantome, vpd-chauve-souris, .spider, .web, .moon')).toBeNull();
+    });
+  }
+
+  it('ne fait passer le papillon qu’une fois par chargement', async () => {
+    jasmine.clock().mockDate(new Date('2027-01-03T14:00:00Z'));
+    today.set(newYear());
+    const first = await createBanner();
+    expect(first.nativeElement.querySelector('.runner .pp-course')).not.toBeNull();
+
+    const second = await createBanner();
+    expect(second.nativeElement.querySelector('.runner')).toBeNull();
+  });
+
+  it('fait passer deux étoiles filantes à un nouveau numéro, y compris au téléphone', async () => {
+    jasmine.clock().mockDate(new Date('2027-01-03T14:00:00Z'));
+    phone.set(true);
+    today.set(newYear());
+    const banner = await createBanner();
+
+    today.set({...newYear(), lastNumero: 43});
+    banner.detectChanges();
+
+    const stars = banner.nativeElement.querySelectorAll('.hbat');
+    expect(stars.length).toBe(2);
+    expect(stars[0].style.animationName).toBe('ny-hb-star1-mobile-b');
+    expect(stars[1].style.animationName).toBe('ny-hb-star2-mobile-b');
+    expect(banner.nativeElement.querySelector('.last-chip.chip-b')).not.toBeNull();
+  });
+
+  it('ne joue rien au Nouvel An en mode calme', async () => {
+    jasmine.clock().mockDate(new Date('2027-01-03T14:00:00Z'));
+    calm.set(true);
+    today.set(newYear());
+    const banner = await createBanner();
+    today.set({...newYear(), lastNumero: 43});
+    banner.detectChanges();
+
+    expect(banner.nativeElement.querySelector('.runner')).toBeNull();
     expect(banner.nativeElement.querySelectorAll('.hbat').length).toBe(0);
   });
 });

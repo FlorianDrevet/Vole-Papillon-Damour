@@ -1,0 +1,55 @@
+<div class="hb hb-ny" [class.calm]="calm()" role="region" [attr.data-zone]="phone() ? 'E6-bandeau-mobile' : 'E6-bandeau'" [attr.aria-label]="stage === 'upcoming' ? 'Prochain rendez-vous' : stage === 'ongoing' ? 'Événement en cours' : 'Événement du jour'">
+  <div class="hb-decor deco" aria-hidden="true">
+    <svg class="hb-garland" viewBox="0 0 120 30" fill="none"><path d="M0 2Q30 22 60 9Q90-2 120 14" stroke="rgba(190,205,255,.45)" stroke-width="1"/><g class="bulbs"><circle cx="14" cy="11" r="3" fill="#ffc94a"/><circle cx="36" cy="14" r="3" fill="#ff6f91"/><circle cx="60" cy="11" r="3" fill="#63e0c4"/><circle cx="84" cy="7" r="3" fill="#ffe08a"/><circle cx="106" cy="12" r="3" fill="#ff6f91"/></g></svg>
+    <span class="star star-1"></span><span class="star star-2"></span><span class="star star-3"></span><span class="star star-4"></span>
+    @if (year) { <div class="hb-year">{{ year }}</div> }
+    <div class="hb-snow"></div>
+    <div class="hb-disco" data-zone="E6-boule-a-facettes"><i></i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#aab6e8"/><path d="M1 12h22M3 6h18M3 18h18M12 1v22" stroke="#3a46a0" stroke-width="1" fill="none"/><circle cx="8" cy="8" r="3" fill="#fff"/></svg></div>
+  </div>
+
+  <div class="hb-first">
+    <div class="hb-ball deco" aria-hidden="true" data-zone="E6-boule"><vpd-boule-fete [size]="phone() ? 30 : 34" mood="idle" /></div>
+    @if (today; as today) {
+      @if (stage === 'live') {
+        <span class="hb-k hb-k-live" data-zone="E6-etat">En direct</span>
+      } @else {
+        <span class="hb-k hb-k-day">{{ label }}</span>
+      }
+      <span class="hb-name">{{ stage === 'finished' ? 'Le loto est terminé, merci à tous !' : today.name }}</span>
+    }
+    <button type="button" class="close" (click)="close.emit()" aria-label="Masquer le bandeau">
+      <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+    </button>
+  </div>
+
+  <div class="hb-second">
+    @if (today; as today) {
+      @switch (stage) {
+        @case ('live') {
+          <span class="hb-last" data-zone="E6-dernier-numero">Dernier numéro <span class="last-chip" [class.chip-a]="batsActive() && animationKey() === 'a'" [class.chip-b]="batsActive() && animationKey() === 'b'">{{ today.lastNumero ?? '—' }}</span></span>
+          <a class="follow" data-zone="E6-bouton-suivre" [routerLink]="['/evenement', today.id, 'tableau']">Suivre le tableau <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        }
+        @case ('finished') {
+          <a class="link-final" [routerLink]="['/evenement', today.id, 'tableau']">Voir le tableau final</a>
+        }
+        @default {
+          @if (schedule) { <span class="hb-schedule">{{ schedule }}</span> }
+          <a class="link-event" [routerLink]="['/evenement', today.id]">Voir l’événement</a>
+        }
+      }
+    }
+  </div>
+
+  @if (runnerActive() && !calm()) {
+    <div class="runner hb-runner" aria-hidden="true" data-zone="E6-papillon-course">
+      <span class="puff puff-1"></span><span class="puff puff-2"></span><span class="puff puff-3"></span>
+      <vpd-papillon-fete [size]="phone() ? 40 : 46" mood="course" />
+    </div>
+  }
+  @if (batsActive() && !calm()) {
+    <div class="bat-flight" aria-hidden="true" data-zone="E6-etoiles-filantes">
+      <div class="hbat hb-shooting hb-shooting-one" [style.animation-name]="'ny-hb-star1-' + (phone() ? 'mobile-' : '') + animationKey()"><vpd-etoile-filante [size]="30" mood="vol" /></div>
+      <div class="hbat hb-shooting hb-shooting-two" [style.animation-name]="'ny-hb-star2-' + (phone() ? 'mobile-' : '') + animationKey()"><vpd-etoile-filante [size]="22" mood="vol" /></div>
+    </div>
+  }
+</div>
