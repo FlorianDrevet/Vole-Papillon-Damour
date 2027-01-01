@@ -4,7 +4,7 @@ import {PartieTypeEnum} from "../enums/partieType.enum";
 
 export interface VpdEventModel {
   eventType: VpdEventEnum,
-  liveTheme?: 'Classic' | 'Halloween',
+  liveTheme?: 'Classic' | 'Halloween' | 'NewYear',
   id: string,
   name: string,
   description: string,

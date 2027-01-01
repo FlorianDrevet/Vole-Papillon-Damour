@@ -136,6 +136,15 @@ describe('EventDetailComponent', () => {
     expect(fixture.nativeElement.querySelector('.event-detail-hero--halloween')).toBeNull();
   });
 
+  it('does not add a Halloween scene to a New Year loto (NA-06)', () => {
+    fixture.componentInstance.vpdEvent.set({...event, eventType: VpdEventEnum.Bingo, liveTheme: 'NewYear'});
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.event-halloween-scene')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.event-detail-hero--halloween')).toBeNull();
+    expect(fixture.nativeElement.querySelector('vpd-citrouille')).toBeNull();
+  });
+
   it('keeps the classic detail free of text arrows and spaced uppercase labels', () => {
     const page = fixture.nativeElement as HTMLElement;
     expect(page.textContent).not.toContain('←');

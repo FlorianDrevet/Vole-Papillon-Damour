@@ -19,7 +19,7 @@ function apiEvent(
   name: string,
   eventType: 'Bingo' | 'Books' | 'Other',
   dateStart: string,
-  options: {dateEnd?: string | null; liveTheme?: 'Classic' | 'Halloween'; city?: string} = {},
+  options: {dateEnd?: string | null; liveTheme?: 'Classic' | 'Halloween' | 'NewYear'; city?: string} = {},
 ) {
   return {
     id,
@@ -123,6 +123,15 @@ describe('VpdEventsPageComponent', () => {
     ]);
 
     expect(fixture.nativeElement.querySelector('app-featured-event')?.textContent).toContain('Loto de Maxence');
+    expect(fixture.nativeElement.querySelector('.halloween-scene')).toBeNull();
+  });
+
+  it('uses no Halloween scene for a New Year loto (NA-06)', async () => {
+    await render([
+      apiEvent('loto-ny', 'Loto du Nouvel An', 'Bingo', '2026-11-03T12:00:00Z', {liveTheme: 'NewYear'}),
+    ]);
+
+    expect(fixture.nativeElement.querySelector('app-featured-event')?.textContent).toContain('Loto du Nouvel An');
     expect(fixture.nativeElement.querySelector('.halloween-scene')).toBeNull();
   });
 
