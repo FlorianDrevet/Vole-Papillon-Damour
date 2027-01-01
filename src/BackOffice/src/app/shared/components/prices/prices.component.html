@@ -28,7 +28,7 @@
   <vpd-product-list
     [products]="filteredProducts()"
     [editable]="!isSavingOrder()"
-    [showPromotions]="false"
+    [showPromotions]="true"
     [reorderable]="isBookSection()"
     [reorderDisabled]="isSavingOrder()"
     (productEditRequested)="onEditRequested($event)"

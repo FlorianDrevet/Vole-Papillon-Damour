@@ -8,6 +8,7 @@ using Vole_Papillon_Damour.Application.Products.Commands.CreateProduct;
 using Vole_Papillon_Damour.Application.Products.Commands.DeleteProduct;
 using Vole_Papillon_Damour.Application.Products.Commands.DeletePromotions;
 using Vole_Papillon_Damour.Application.Products.Commands.ReorderBookProducts;
+using Vole_Papillon_Damour.Application.Products.Commands.ReplacePromotions;
 using Vole_Papillon_Damour.Application.Products.Commands.UpdateProduct;
 using Vole_Papillon_Damour.Application.Products.Queries.GetAllProduct;
 using Vole_Papillon_Damour.Application.Products.Queries.GetPublicProducts;
@@ -175,6 +176,27 @@ public static class ProductController
                             error => error.Result());
                     })
                 .WithName("Delete a promotion")
+                .RequireAuthorization("IsAdmin");
+
+            endpoints.MapPut("/product/{id:guid}/promotions",
+                    async ([FromBody] ReplacePromotionsRequest request,
+                        [FromRoute] Guid id,
+                        IMediator mediator, IMapper mapper) =>
+                    {
+                        var command = new ReplacePromotionsCommand(
+                            ProductId.Create(id),
+                            request.Promotions?
+                                .Select(promotion => promotion is null
+                                    ? null!
+                                    : new Promotion(promotion.Quantity, promotion.DiscountedPrice))
+                                .ToArray());
+                        var replacePromotionsResult = await mediator.Send(command);
+
+                        return replacePromotionsResult.Match(
+                            product => Results.Ok(mapper.Map<ProductResponse>(product)),
+                            error => error.Result());
+                    })
+                .WithName("Replace promotions of a Product")
                 .RequireAuthorization("IsAdmin");
         });
     }

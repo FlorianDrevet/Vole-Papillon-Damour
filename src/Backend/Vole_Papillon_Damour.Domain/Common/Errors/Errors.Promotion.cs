@@ -14,5 +14,10 @@ public static partial class Errors
             code: "Promotion.AlreadyExists",
             description: "Promotion already exists."
         );
+
+        public static Error InvalidDiscountedPrice() => Error.Validation(
+            code: "Promotion.InvalidDiscountedPrice",
+            description: "The discounted price must be lower than the quantity times the unit price."
+        );
     }
 }

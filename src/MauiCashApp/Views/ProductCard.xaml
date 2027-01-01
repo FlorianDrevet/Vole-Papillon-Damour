@@ -13,7 +13,7 @@
            BorderColor="{StaticResource Tertiary}"
            HasShadow="False"
            WidthRequest="140"
-           HeightRequest="175">
+           HeightRequest="210">
 
         <Frame.GestureRecognizers>
             <TapGestureRecognizer
@@ -46,6 +46,16 @@
                    FontSize="14"
                    TextColor="{StaticResource Primary}"
                    HorizontalOptions="Center" />
+
+            <!-- Promotions -->
+            <Label Text="{Binding PromotionsText}"
+                   IsVisible="{Binding HasPromotions}"
+                   MaxLines="2"
+                   FontSize="13"
+                   FontAttributes="Bold"
+                   TextColor="{StaticResource Tertiary}"
+                   HorizontalOptions="Center"
+                   HorizontalTextAlignment="Center" />
         </VerticalStackLayout>
 
     </Frame>

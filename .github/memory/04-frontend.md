@@ -60,6 +60,8 @@
 
 - `src/MauiCashApp/` is Android-only .NET MAUI. Its public API/SQLite cache and UI expose only available `Bar`, `Bingo` and `Book` products; the Livres tab is a price calculator and records no sale or book exit (exception to `RG-50` for the tablette only). Website visibility is a separate filter.
 - Book price order is configured in BackOffice with the product-list move buttons, saved through `PUT /product/books/order`, and applied by the MAUI Livres tab using the persisted product `Index`; the same sort applies to online and cached catalogues.
+- Quantity promotions (e.g. 3 €, 2 for 5 €) are edited in the BackOffice product dialog (`PUT /product/{id}/promotions`, whole-list replacement) and applied per cart line by `PromotionPricing` on the tablet: cheapest combination, online and offline. The tablet reads the catalogue at startup only, so restart Caisse after changing a promotion.
+- The APK signing certificate exists only on Florian's Windows computer, in Xamarin's `debug.keystore` under `%LOCALAPPDATA%` (SHA-256 `14:BD:75:EC:…:0C:50`), not the one under `.android`. An APK built elsewhere cannot update installed tablets.
 - BackOffice distributes a versioned APK at `/apks/caisse-app-v{ApplicationDisplayVersion}.apk`; update both links and filename together to avoid a stale CDN asset. `/apks/latest.json` advertises the current version and SHA-256; Nginx marks it no-store. The Android footer button downloads and verifies a newer APK, then commits it through `PackageInstaller` with user confirmation. The first updater-enabled APK still needs one manual install from BackOffice; every later version must keep the same signing certificate and increment `ApplicationVersion`.
 
 ## Recent validation

@@ -13,7 +13,7 @@
            HasShadow="False"
            BackgroundColor="White">
 
-        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" VerticalOptions="Center">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" RowDefinitions="Auto,Auto" VerticalOptions="Center">
 
             <!-- Image -->
             <Image Source="{Binding Product.UrlImage}"
@@ -64,6 +64,27 @@
                     BackgroundColor="{StaticResource Tertiary}"
                     Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=IncreaseQuantityCommand}"
                     CommandParameter="{Binding .}" />
+
+            <!-- Total de ligne : sur sa propre rangée pour laisser la place aux boutons -->
+            <Grid Grid.Row="1"
+                  Grid.ColumnSpan="5"
+                  ColumnDefinitions="*,Auto"
+                  ColumnSpacing="8"
+                  Margin="0,5,0,0">
+                <Label Text="{Binding PromotionLabel}"
+                       IsVisible="{Binding HasPromotionApplied}"
+                       VerticalOptions="Center"
+                       FontSize="13"
+                       FontAttributes="Bold"
+                       LineBreakMode="TailTruncation"
+                       TextColor="{StaticResource Tertiary}" />
+                <Label Text="{Binding Total, StringFormat='{}{0:F2} €'}"
+                       Grid.Column="1"
+                       VerticalOptions="Center"
+                       FontSize="16"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource Primary}" />
+            </Grid>
         </Grid>
     </Frame>
 </ContentView>

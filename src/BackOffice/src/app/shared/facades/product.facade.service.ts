@@ -1,7 +1,7 @@
 import {inject, Injectable} from '@angular/core';
 import {AxiosService} from "../services/axios.service";
 import {MethodEnum} from "../enums/method.enum";
-import {ProductModel} from "../models/product.model";
+import {ProductModel, PromotionModel} from "../models/product.model";
 
 @Injectable({
   providedIn: 'root'
@@ -20,6 +20,10 @@ export class ProductFacadeService {
 
   public putUpdateProduct$(productId: string, updateProductForm: FormData): Promise<ProductModel> {
     return this.axiosService.request$(MethodEnum.PUT, `/product/${productId}`, updateProductForm, {}, true);
+  }
+
+  public putPromotions$(productId: string, promotions: PromotionModel[]): Promise<ProductModel> {
+    return this.axiosService.request$(MethodEnum.PUT, `/product/${productId}/promotions`, {promotions});
   }
 
   public reorderBookProducts$(productIds: string[]): Promise<void> {

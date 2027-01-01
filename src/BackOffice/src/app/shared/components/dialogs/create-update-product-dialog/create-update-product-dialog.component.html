@@ -17,9 +17,55 @@
     <div class="w-full">
       <mat-form-field subscriptSizing="dynamic" appearance="fill" class="w-full">
         <mat-label>Prix</mat-label>
-        <input class="w-full" formControlName="price" matInput>
+        <input class="w-full" formControlName="price" inputmode="decimal" matInput>
       </mat-form-field>
     </div>
+
+    <fieldset class="flex min-w-0 flex-col gap-3" formArrayName="promotions" aria-describedby="promotions-help">
+      <legend class="font-mono text-[11px] font-medium uppercase tracking-[.1em] text-slate-3">Promotions</legend>
+      <p id="promotions-help" class="mt-2 text-[13px] text-slate-3">
+        Exemple : 2 pour 5 €. La caisse applique la promotion toute seule dès que la quantité est atteinte.
+      </p>
+
+      @for (row of promotions.controls; track row; let i = $index) {
+        <div class="flex flex-col gap-1" [formGroupName]="i" data-testid="promotion-row">
+          <div class="flex items-center gap-2">
+            <!-- Les largeurs sont portées par des conteneurs : le thème Material impose la sienne au champ. -->
+            <div class="w-28 shrink-0">
+              <mat-form-field subscriptSizing="dynamic" appearance="fill" class="w-full">
+                <mat-label>Quantité</mat-label>
+                <input formControlName="quantity" inputmode="numeric" maxlength="4" autocomplete="off" matInput>
+              </mat-form-field>
+            </div>
+            <div class="min-w-0 flex-1">
+              <mat-form-field subscriptSizing="dynamic" appearance="fill" class="w-full">
+                <mat-label>Prix du lot (€)</mat-label>
+                <input formControlName="discountedPrice" inputmode="decimal" autocomplete="off" matInput>
+              </mat-form-field>
+            </div>
+            <button (click)="removePromotion(i)" type="button"
+                    [attr.aria-label]="'Supprimer la promotion ' + (i + 1)"
+                    class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-danger/30 bg-white text-danger hover:bg-danger-soft">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 7h14M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2M7 7l1 12.5A1.5 1.5 0 0 0 9.5 21h5a1.5 1.5 0 0 0 1.5-1.5L17 7"/>
+              </svg>
+            </button>
+          </div>
+          @if (promotionError(i); as error) {
+            <p class="text-xs font-medium text-danger" role="alert">{{ error }}</p>
+          }
+        </div>
+      }
+
+      @if (promotions.length < MAX_PROMOTIONS) {
+        <button (click)="addPromotion()" type="button" data-testid="add-promotion"
+                class="self-start rounded-full border border-mist px-4 py-1.5 text-xs font-semibold text-blue hover:bg-blue/5">
+          Ajouter une promotion
+        </button>
+      } @else {
+        <p class="text-[13px] text-slate-3">{{ MAX_PROMOTIONS }} promotions au maximum par produit.</p>
+      }
+    </fieldset>
 
     <div class="flex flex-col gap-3">
       <div class="flex items-center gap-3">
@@ -94,6 +140,11 @@
     </div>
   </form>
 </mat-dialog-content>
+@if (promotionsNotSaved()) {
+  <p class="border-t border-danger/20 bg-danger-soft px-6 py-3 text-sm text-danger" role="alert">
+    Le produit est enregistré, mais pas ses promotions. Réessayez, ou fermez pour les saisir plus tard.
+  </p>
+}
 @if (hasValidationErrors()) {
   <p class="border-t border-danger/20 bg-danger-soft px-6 py-3 text-sm text-danger">
     Certains champs sont incomplets ou mal remplis : ils sont signalés en rouge ci-dessus.
@@ -105,7 +156,7 @@
   } @else {
     <button (click)="onNoClick()" cdkFocusInitial type="button"
             class="rounded-full px-5 py-2.5 text-sm font-semibold text-slate-2 hover:text-ink-2">
-      Annuler
+      {{ promotionsNotSaved() ? "Fermer" : "Annuler" }}
     </button>
     <app-pill-button (click)="onYesClick()" type="button" [small]="true">{{ updateProduct() !== null ? "Modifier" : "Créer" }}</app-pill-button>
   }

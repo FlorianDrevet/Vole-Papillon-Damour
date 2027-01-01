@@ -363,6 +363,19 @@ public class EndpointAuthorizationTests
             .OnlyContain(data => data.Policy == "IsAdmin");
     }
 
+    [Fact]
+    public void Replacing_product_promotions_requires_the_admin_policy()
+    {
+        var endpoint = RegisteredEndpoints()
+            .Single(endpoint => RouteOf(endpoint) == "/product/{id:guid}/promotions");
+
+        HttpMethods(endpoint).Should().BeEquivalentTo("PUT");
+        endpoint.Metadata
+            .GetOrderedMetadata<IAuthorizeData>()
+            .Should()
+            .Contain(data => data.Policy == "IsAdmin");
+    }
+
     private static IReadOnlyList<RouteEndpoint> MutatingEndpoints() =>
         RegisteredEndpoints()
             .Where(endpoint => HttpMethods(endpoint).Intersect(MutatingMethods).Any())
