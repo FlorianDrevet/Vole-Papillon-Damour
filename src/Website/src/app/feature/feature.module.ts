@@ -41,6 +41,8 @@ import {AgendaFiltersComponent} from './vpd-events/components/agenda-filters/age
 import {AgendaCalendarComponent} from './vpd-events/components/agenda-calendrier/agenda-calendrier.component';
 import {AgendaViewToggleComponent} from './vpd-events/components/agenda-view-toggle/agenda-view-toggle.component';
 import {VpdCitrouilleComponent} from '../shared/components/mascots/vpd-citrouille.component';
+import {VpdBouleFeteComponent} from '../shared/components/mascots/fete/vpd-boule-fete.component';
+import {VpdFeuArtificeComponent} from '../shared/components/mascots/fete/vpd-feu-artifice.component';
 import {VpdFantomeComponent} from '../shared/components/mascots/vpd-fantome.component';
 import {VpdBouleBingoComponent} from '../shared/components/mascots/boule-bingo.component';
 import {VpdPapillonComponent} from '../shared/components/mascots/papillon.component';
@@ -155,6 +157,8 @@ import {TableauNewYearComponent} from './tableau/new-year/tableau-new-year.compo
     AgendaCalendarComponent,
     AgendaViewToggleComponent,
     VpdCitrouilleComponent,
+    VpdBouleFeteComponent,
+    VpdFeuArtificeComponent,
     VpdFantomeComponent,
     VpdBouleBingoComponent,
     VpdPapillonComponent,

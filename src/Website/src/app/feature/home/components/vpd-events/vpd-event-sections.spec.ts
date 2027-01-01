@@ -17,7 +17,7 @@ describe('VpdEventSections', () => {
     eventType: string,
     dateStart: string,
     hourOpenDoors: string | null = null,
-    liveTheme: 'Classic' | 'Halloween' = 'Classic',
+    liveTheme: 'Classic' | 'Halloween' | 'NewYear' = 'Classic',
   ) => ({
     id,
     eventType,
@@ -139,6 +139,21 @@ describe('VpdEventSections', () => {
     expect(cards[0].querySelector('vpd-citrouille')).not.toBeNull();
     expect(cards[1].querySelector('vpd-papillon')).not.toBeNull();
     expect(cards[2].querySelector('vpd-boule-bingo')).not.toBeNull();
+  });
+
+  it('dresses a NewYear loto card with the year of the event instead of the blue ball', async () => {
+    configureRequests([
+      createEventResponse('new-year', 'Bingo', '2027-01-03T14:00:00Z', null, 'NewYear'),
+    ]);
+
+    await createComponent();
+
+    const card = fixture.nativeElement.querySelector('.home-event-card') as HTMLElement;
+    expect(card.classList).toContain('home-event-card--new-year');
+    expect(card.getAttribute('data-zone')).toBe('E7-carte-nouvel-an');
+    expect(card.querySelector('.home-event-card__year')?.textContent?.trim()).toBe('2027');
+    expect(card.querySelector('vpd-boule-fete')).not.toBeNull();
+    expect(card.querySelector('vpd-boule-bingo')).toBeNull();
   });
 
   it('should keep upcomingEvents empty when the request fails', async () => {

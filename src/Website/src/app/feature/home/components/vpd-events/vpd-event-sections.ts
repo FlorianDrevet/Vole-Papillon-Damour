@@ -5,6 +5,7 @@ import {AxiosService} from "../../../../shared/services/axios.service";
 import {MethodEnum} from "../../../../shared/enums/method.enum";
 import {countdownLabel} from '../../../../shared/events/countdown';
 import {eventIdentity, EventIdentity} from '../../../../shared/events/event-identity';
+import {eventYear} from '../../../../shared/events/event-year';
 import {HalloweenPreferences} from '../../../../shared/components/mascots/halloween-preferences';
 
 /** Nombre de cartes de la bande « Prochains rendez-vous » sur l'accueil. */
@@ -72,8 +73,16 @@ export class VpdEventSections implements OnInit {
     return new Date(event.dateStart);
   }
 
-  protected identity(event: VpdEventModel): EventIdentity {
+  /** Le Nouvel An n'habille que cette carte : ailleurs le loto garde son identité ordinaire (NA-06). */
+  protected identity(event: VpdEventModel): EventIdentity | 'new-year' {
+    if (event.eventType === VpdEventEnum.Bingo && event.liveTheme === 'NewYear') {
+      return 'new-year';
+    }
     return eventIdentity(event);
+  }
+
+  protected year(event: VpdEventModel): string | null {
+    return eventYear(event);
   }
 
   protected countdown(event: VpdEventModel): string | null {
