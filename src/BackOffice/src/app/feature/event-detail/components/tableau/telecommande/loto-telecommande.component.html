@@ -10,6 +10,13 @@
         {{ connectionLabel() }}
       </span>
     </div>
+    @if (fullscreenAvailable) {
+      <button type="button" class="remote-fullscreen"
+              [attr.aria-label]="fullscreen() ? 'Quitter le plein écran' : 'Plein écran'"
+              (click)="action.emit({type: 'fullscreen'})">
+        <app-icon [name]="fullscreen() ? 'fullscreen-exit' : 'fullscreen'" [size]="24"></app-icon>
+      </button>
+    }
   </header>
 
   <div class="remote-grid" aria-label="Grille des numéros 1 à 90">
